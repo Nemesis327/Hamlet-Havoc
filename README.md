@@ -1,0 +1,77 @@
+**Projet de SAE de Semestre 5 en BUT informatique**
+
+
+
+***Groupe :***
+
+Andy Hainaut - Parcours A - Groupe Dév 1.2
+
+Ilyes Sandli - Parcours A - Groupe Dév 1.2
+
+Théo Pasquier - Parcours A - Groupe Dév 1.2
+
+Tarik Benrabah - Parcours C - Groupe BD
+
+**PAS DE MEMBRE EN RESEAU**
+
+
+*Principe général :* 
+
+Jeu vidéo multijoueur en ligne de création et attaque de village d’un autre joueur.
+
+
+
+*Comment le jeu se joue :*
+
+Les joueurs se connectent à leur compte et lancent une partie. Une fois leur adversaire trouvé par Matchmaking, ces deux joueurs se voient s’affronter dans une partie en 2 phases distinctes.
+
+***Phase 1 :*** 
+
+Phase de création d’un village avec ressources limitées, dans le but de défendre leur bâtiment central (ex : tour ou château)
+
+***Phase 2 :***
+
+Phase d'attaque : chaque joueur envoie des troupes qui se déplacent et attaquent les bâtiments sans ordre du joueur.
+
+
+
+*Comment gagner :*
+
+Celui qui fait le score le plus élevé (en détruisant des bâtiments du village) ou détruit le bâtiment central en premier gagne la manche.
+Plus de ressources sont attribuées à chaque manche pour faire des villages plus grands et/ou plus sophistiqués.
+Nous envisageons de faire à ce que chaque partie soit divisée en 2 ou 3 manches gagnantes.
+
+
+
+Plus le joueur détruit de bâtiments, plus son score augmente et si il détruit le bâtiment central il gagne instantanément. Cependant, chaque phase *‘attaque’* ne dure qu’une certaine durée limitée. Si aucun des bâtiments centraux ne sont détruits, le joueur avec le plus haut score l’emporte.
+
+Les 2 attaques se déroulent simultanément.
+
+
+
+**Comment nous envisageons le projet :**
+
+*Partie dev :* 
+
+• Utilisation du moteur de jeu Unity et programmation en C#
+
+• Le système de placement des bâtiments, les différentes unités et leurs effets, pareil pour les bâtiments
+UI/UX
+
+*Partie bd :* 
+
+• Stockage des informations de base (infos joueurs, stats…)
+
+• Calcul de parcours de graphes pour gérer le mouvement des unités (cibles prioritaires, cibles plus proches…)
+
+*Partie réseau :* 
+
+• Jeu en ligne
+
+• Sécurisation des comptes
+
+• Installation de l’environnement Docker
+
+• Sécurisation du Matchmaking pour que personne ne puisse y interférer
+
+• Eventuellement : Création de divers types de matchmaking (partie rapide, privée, classée…)
