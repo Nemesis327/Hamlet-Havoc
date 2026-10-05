@@ -28,7 +28,7 @@ public class Inputs : MonoBehaviour
     public InputAction getCameraMovement() { return cameraMovement; }
     public InputAction getCameraZoom() { return cameraZoom; }
 
-    private Vector2 getMousePos() { return mousePos; }
+    public Vector2 getMousePos() { return mousePos; }
     public InputAction getClick() { return click; }
     public InputAction getTestButton() { return testButton; }
 
@@ -56,8 +56,8 @@ public class Inputs : MonoBehaviour
     // Désactivation des entrées
     private void OnDisable()
     {
-        cameraMovement.Enable();
-        cameraZoom.Enable();
+        cameraMovement.Disable();
+        cameraZoom.Disable();
 
         click.Disable();
         testButton.Disable();
