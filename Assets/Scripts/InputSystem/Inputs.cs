@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
 
 public class Inputs : MonoBehaviour
 {
@@ -27,8 +29,7 @@ public class Inputs : MonoBehaviour
     // Getters
     public InputAction getCameraMovement() { return cameraMovement; }
     public InputAction getCameraZoom() { return cameraZoom; }
-
-    private Vector2 getMousePos() { return mousePos; }
+    public Vector2 getMousePos() { return mousePos; }
     public InputAction getClick() { return click; }
     public InputAction getTestButton() { return testButton; }
 
@@ -56,13 +57,12 @@ public class Inputs : MonoBehaviour
     // Désactivation des entrées
     private void OnDisable()
     {
-        cameraMovement.Enable();
-        cameraZoom.Enable();
+        cameraMovement.Disable();
+        cameraZoom.Disable();
 
         click.Disable();
         testButton.Disable();
     }
-
 
     private void Update()
     {
@@ -70,4 +70,5 @@ public class Inputs : MonoBehaviour
         mousePos = Camera.main
             .ScreenToWorldPoint(Mouse.current.position.ReadValue());
     }
+
 }
