@@ -2,7 +2,6 @@
 
 public abstract class UnitObject : MonoBehaviour
 {
-    [SerializeField] private string unitName;
     [SerializeField] private int unitHpMax;
     [SerializeField] private int unitHp;
     [SerializeField] private int unitAtkOnEnemy;
@@ -11,25 +10,25 @@ public abstract class UnitObject : MonoBehaviour
     [SerializeField] private int price;
 
     //Getters
-    public string GetName(string name)
+    public int GetHpMax()
     {
-        return unitName = name;
+        return unitHpMax;
     }
-    public int GetHp(int hp)
+    public int GetHp()
     {
-        return unitHpMax = hp;
+        return unitHp;
     }
-    public int GetAtkOnEnemy(int atk)
+    public int GetAtkOnEnemy()
     {
-        return unitAtkOnEnemy = atk;
+        return unitAtkOnEnemy;
     }
-    public int GetAtkOnBuilding(int atk)
+    public int GetAtkOnBuilding()
     {
-        return unitAtkOnBuilding = atk;
+        return unitAtkOnBuilding;
     }
-    public float GetAtkSpeed(float atkSpeed)
+    public float GetAtkSpeed()
     {
-        return unitAtkSpeed = atkSpeed;
+        return unitAtkSpeed;
     }
     public float GetDpsOnEnemy()
     {
@@ -39,9 +38,9 @@ public abstract class UnitObject : MonoBehaviour
     {
         return unitAtkOnBuilding/ unitAtkSpeed;
     }
-    public int GetPrice(int price)
+    public int GetPrice()
     {
-        return this.price = price;
+        return price;
     }
 
     //Héritage
