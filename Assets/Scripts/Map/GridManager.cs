@@ -4,7 +4,7 @@ public class GridManager : MonoBehaviour
 {
     public static GridManager Instance { get; private set; }
 
-    [Header("Taille de la carte")]
+    [Header("Map Size")]
     public int width = 20;
     public int height = 20;
 
@@ -47,5 +47,15 @@ public class GridManager : MonoBehaviour
         {
             gridData[x, y].isOccupied = true;
         }
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.yellow;
+
+        Vector3 center = transform.position + new Vector3(width / 2f, height / 2f, -1f);
+        Vector3 size = new Vector3(width, height, 1f);
+
+        Gizmos.DrawWireCube(center, size);
     }
 }
