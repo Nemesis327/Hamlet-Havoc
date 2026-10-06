@@ -1,9 +1,11 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
 
 public class Inputs : MonoBehaviour
 {
-    // Gestionnaire d'entrées, s'utilise avec les getters
+    // Gestionnaire d'entrÃ©es, s'utilise avec les getters
     // s'utilise comme ceci :
     //
     // private void Start() {
@@ -33,7 +35,7 @@ public class Inputs : MonoBehaviour
     public InputAction getTestButton() { return testButton; }
 
 
-    // Initialisation des entrées
+    // Initialisation des entrÃ©es
     private void Awake()
     {
         actions = new PlayerInputs();
@@ -44,7 +46,7 @@ public class Inputs : MonoBehaviour
         click = actions.Player.click;
         testButton = actions.Player.testButton;
     }
-    // Activation des entrées
+    // Activation des entrÃ©es
     private void OnEnable()
     {
         cameraMovement.Enable();
@@ -53,7 +55,7 @@ public class Inputs : MonoBehaviour
         click.Enable();
         testButton.Enable();
     }
-    // Désactivation des entrées
+    // DÃ©sactivation des entrÃ©es
     private void OnDisable()
     {
         cameraMovement.Disable();
@@ -63,11 +65,11 @@ public class Inputs : MonoBehaviour
         testButton.Disable();
     }
 
-
     private void Update()
     {
-        // Position du curseur dans la scène Unity
+        // Position du curseur dans la scÃ¨ne Unity
         mousePos = Camera.main
             .ScreenToWorldPoint(Mouse.current.position.ReadValue());
     }
+
 }
