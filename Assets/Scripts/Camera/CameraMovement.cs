@@ -27,7 +27,7 @@ public class CameraMovement : MonoBehaviour
             inputs.getCameraMovement().ReadValue<Vector2>().x,
             inputs.getCameraMovement().ReadValue<Vector2>().y,
             0
-        ) * camSpeed * Time.deltaTime;
+        ) * camSpeed * Time.deltaTime * Camera.main.orthographicSize / 5;
         //Time.deltaTime est là afin que le mouvement soit le même quelque
         //soit le FPS
     }
