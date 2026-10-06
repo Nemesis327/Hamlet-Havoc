@@ -3,58 +3,54 @@ using UnityEngine;
 public class BuildingInventory : MonoBehaviour
 {
     [SerializeField] private GameObject[] buildings;
-    [SerializeField] private int[] amount;
 
-    public void ChangeBuildingAmountFromInventory(GameObject building, int amount)
+    public void AddBuildingInInventory(GameObject building)
     {
-        bool changed = false;
-        int i = 0;
+        GameObject[] temp = buildings;
+        buildings = new GameObject[temp.Length+1];
 
-        do
+        for(int i=0; i<temp.Length; i++)
         {
-            if (building == buildings[i])
-            {
-                this.amount[i] += amount;
+            buildings[i] = temp[i];
+        }
+        buildings[temp.Length] = building;
+    }
+    public void RemoveBuildingFromInventory(GameObject building)
+    {
+        if(BuildingInInventory(building))
+        {
+            GameObject[] temp = buildings;
+            buildings = new GameObject[temp.Length - 1];
 
-                changed = true;
+            bool removed = false;
+            int j = 0;
+            for (int i = 0; i < temp.Length; i++)
+            {
+                if (temp[i] != building || removed)
+                {
+                    buildings[j] = temp[i];
+                    j++;
+                }
+                else
+                    removed = true;
             }
-        } while (!changed);
+        }
+    }
+    public int getNumberOfBuildingsInInventory()
+    {
+        return buildings.Length;
     }
 
-    public int GetBuildingAmount(GameObject building)
-    {
-        int amount = -1;
-
-        bool isChecked = false;
-        int i = 0;
-
-        do
-        {
-            if (building == buildings[i])
-            {
-                amount = this.amount[i];
-
-                isChecked = true;
-            }
-
-            i++;
-        } while (!isChecked && i<buildings.Length);
-
-        return amount;
-    }
     public bool BuildingInInventory(GameObject building)
     {
         bool res = false;
         int i = 0;
-
         do
         {
             if (building == buildings[i])
-                res = amount[i] > 0;
-
+                res = true;
             i++;
-        } while (!res && i<buildings.Length);
-
+        } while (!res && i < buildings.Length);
         return res;
     }
 }
