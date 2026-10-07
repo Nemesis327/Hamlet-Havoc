@@ -1,5 +1,5 @@
 using UnityEngine;
-    
+
 
 public abstract class buildingObject : MonoBehaviour
 {
@@ -58,8 +58,14 @@ public abstract class buildingObject : MonoBehaviour
         }
     }
 
+    [ContextMenu("JustDie LOL")]
     protected virtual void Die()
     {
+        PlacementSystem placementSystem =
+            GameObject.FindGameObjectWithTag("GameManager")
+            .GetComponent<PlacementSystem>();
+        placementSystem.DestroyBuilding(gameObject);
+
         Destroy(gameObject);
     }
 
