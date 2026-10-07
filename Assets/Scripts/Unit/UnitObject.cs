@@ -12,9 +12,10 @@ public abstract class UnitObject : MonoBehaviour
     [SerializeField] private int unitAtkOnEnemy;
     [SerializeField] private int unitAtkOnBuilding;
     [SerializeField] private float unitAtkSpeed;
-    [SerializeField] private float unitSpeed;
+    [SerializeField] private float unitMoveSpeed;
     [SerializeField] private float unitRange;
-    
+
+    private int unitIdPlayer;   //A relier a l'id du joueur
     private GameObject target;
     private int currentHp;
 
@@ -47,9 +48,9 @@ public abstract class UnitObject : MonoBehaviour
     {
         return unitAtkSpeed;
     }
-    public float GetSpeed()
+    public float GetMoveSpeed()
     {
-        return unitSpeed;
+        return unitMoveSpeed;
     }
     public float GetRange()
     {

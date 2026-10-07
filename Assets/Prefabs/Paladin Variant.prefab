@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
+      propertyPath: m_Radius
+      value: 0.1
+      objectReference: {fileID: 0}
     - target: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Name
       value: Paladin Variant
@@ -19,6 +23,18 @@ PrefabInstance:
     - target: {fileID: 2056737543166292367, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_GravityScale
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3834315853354289691, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 1688173162796275254, guid: c74aa01b5813b1e47a82c30cf9abe378, type: 3}
+    - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.x
@@ -67,9 +83,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2155070739832583378}
-    - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: -5321081153552461322}
   m_SourcePrefab: {fileID: 100100000, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
 --- !u!1 &8392473905358029445 stripped
 GameObject:
@@ -95,18 +108,5 @@ MonoBehaviour:
   unitAtkOnEnemy: 25
   unitAtkOnBuilding: 10
   unitAtkSpeed: 1
-  unitSpeed: 2
+  unitMoveSpeed: 0
   unitRange: 1
---- !u!114 &-5321081153552461322
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8392473905358029445}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d06140fd3c4ef854797f09af351bd3bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Targetable
-  isBuilding: 0

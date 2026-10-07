@@ -1,7 +1,7 @@
 using UnityEngine;
     
 
-public abstract class buildingObject : MonoBehaviour
+public abstract class BuildingObject : MonoBehaviour
 {
     [Header("Identity")]
     [SerializeField] private string buildingName;
@@ -14,6 +14,7 @@ public abstract class buildingObject : MonoBehaviour
     [SerializeField] private float buildingAtkSpeed;
     [SerializeField] private float buildingRange;
 
+    private int buildingIdPlayer;   //A relier a l'id du joueur
     private GameObject target;
     private int currentHp;
 

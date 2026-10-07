@@ -27,7 +27,7 @@ public class UnitObjectUI : MonoBehaviour
             "\nAttack speed : " + unit.GetAtkSpeed() +
             "\nDPS On Enemy : " + unit.GetDpsOnEnemy().ToString("F1") +
             "\nDPS On Building : " + unit.GetDpsOnBuilding().ToString("F1") +
-            "\nSpeed : " + unit.GetSpeed() +
+            "\nSpeed : " + unit.GetMoveSpeed() +
             "\nRange : " + unit.GetRange();
     }
 }

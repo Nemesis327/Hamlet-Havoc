@@ -2,7 +2,7 @@
 
 public class Paladin : UnitObject
 {
-    private Transform target;
+    private BuildingObject target;
     private float attackTimer;
 
     private void Update()
@@ -12,67 +12,61 @@ public class Paladin : UnitObject
 
     public override void Behaviour()
     {
-        // Pas de cible → on cherche
+        // Pas de cible : on en cherche une
         if (target == null)
         {
             FindTarget();
             return;
         }
 
+        // Distance entre le Paladin et le bâtiment
         float distance = Vector2.Distance(
             transform.position,
-            target.position
+            target.transform.position
         );
 
-        // Trop loin → déplacement
-        if (distance > GetRange())
+        // On est à portée
+        if (distance <= GetRange())
+        {
+            AttackTarget();
+        } else
         {
             MoveToTarget();
         }
-        // À portée → attaque
-        else
-        {
-            AttackTarget();
-        }
     }
-
-    //Code temporaire --> A voir si Tarik s'occupe du Find en plus du Move
 
     [System.Obsolete]
     private void FindTarget()
     {
-        Targetable[] targets = FindObjectsByType<Targetable>(
-            FindObjectsSortMode.None
-        );
+        BuildingObject[] buildings =
+            FindObjectsByType<BuildingObject>(
+                FindObjectsSortMode.None
+            );
 
         float closestDistance = Mathf.Infinity;
-        Targetable closestTarget = null;
+        BuildingObject closestBuilding = null;
 
-        foreach (Targetable potentialTarget in targets)
+        foreach (BuildingObject building in buildings)
         {
-            // Ne pas se cibler lui-même
-            if (potentialTarget.gameObject == gameObject)
-                continue;
-
             float distance = Vector2.Distance(
                 transform.position,
-                potentialTarget.transform.position
+                building.transform.position
             );
 
             if (distance < closestDistance)
             {
                 closestDistance = distance;
-                closestTarget = potentialTarget;
+                closestBuilding = building;
             }
         }
 
-        if (closestTarget != null)
+        if (closestBuilding != null)
         {
-            target = closestTarget.transform;
+            target = closestBuilding;
 
             Debug.Log(
                 GetName() + " cible : " +
-                closestTarget.gameObject.name
+                target.GetName()
             );
         }
     }
@@ -81,7 +75,7 @@ public class Paladin : UnitObject
     {
         float distance = Vector2.Distance(
             transform.position,
-            target.position
+            target.transform.position
         );
 
         // On est suffisamment proche
@@ -92,52 +86,33 @@ public class Paladin : UnitObject
 
         // Direction vers la cible
         Vector2 direction = (
-            target.position - transform.position
+            target.transform.position - transform.position
         ).normalized;
 
         // Déplacement
         transform.position +=
-            (Vector3)(direction * GetSpeed() * Time.deltaTime);
+            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
     }
 
     private void AttackTarget()
     {
-        // Le timer empêche d'attaquer à chaque frame
         attackTimer -= Time.deltaTime;
 
         if (attackTimer > 0f)
             return;
 
-        Targetable targetObject =
-            target.GetComponent<Targetable>();
+        //faire que selon le type de target, la bonne methode de degat soit appliqué
 
-        if (targetObject == null)
-        {
-            target = null;
-            return;
-        }
+        target.TakeDamage(GetAtkOnBuilding());  //Phase de test sur building
 
-        int damage;
-
-        // Dégâts différents selon le type de cible
-        if (targetObject.IsBuilding())
-        {
-            damage = GetAtkOnBuilding();
-        }
-        else
-        {
-            damage = GetAtkOnEnemy();
-        }
-
-        //J'ai pas encore le système de PV des bâtiments/ennemis
-        //C'est juste textuelle
         Debug.Log(
             GetName() + " attaque " +
-            target.gameObject.name +
-            " pour " + damage + " dégâts."
+            target.GetName() +
+            " pour " +
+            GetAtkOnBuilding() +
+            " dégâts."
         );
 
-        // Temps avant la prochaine attaque
         attackTimer = GetAtkSpeed();
     }
 }
