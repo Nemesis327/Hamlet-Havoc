@@ -1,18 +1,18 @@
 using UnityEngine;
     
 
-public abstract class buldingObject : MonoBehaviour
+public abstract class buildingObject : MonoBehaviour
 {
     [Header("Identity")]
-    [SerializeField] private string buldingName;
-    [SerializeField] private Sprite buldingSprite;
+    [SerializeField] private string buildingName;
+    [SerializeField] private Sprite buildingSprite;
     [SerializeField] private int price;
 
     [Header("Stats")]
-    [SerializeField] private int buldingHpMax;
-    [SerializeField] private int buldingAtkOnEnemy;
-    [SerializeField] private float buldingAtkSpeed;
-    [SerializeField] private float buldingRange;
+    [SerializeField] private int buildingHpMax;
+    [SerializeField] private int buildingAtkOnEnemy;
+    [SerializeField] private float buildingAtkSpeed;
+    [SerializeField] private float buildingRange;
 
     private GameObject target;
     private int currentHp;
@@ -20,15 +20,15 @@ public abstract class buldingObject : MonoBehaviour
     // GETTERS
     public string GetName()
     {
-        return buldingName;
+        return buildingName;
     }
     public Sprite GetSprite()
     {
-        return buldingSprite;
+        return buildingSprite;
     }
     public int GetHpMax()
     {
-        return buldingHpMax;
+        return buildingHpMax;
     }
     public int GetHp()
     {
@@ -36,16 +36,15 @@ public abstract class buldingObject : MonoBehaviour
     }
     public int GetAtkOnEnemy()
     {
-        return buldingAtkOnEnemy;
+        return buildingAtkOnEnemy;
     }
-
     public float GetAtkSpeed()
     {
-        return buldingAtkSpeed;
+        return buildingAtkSpeed;
     }
     public float GetRange()
     {
-        return buldingRange;
+        return buildingRange;
     }
     public int GetPrice()
     {
@@ -53,13 +52,13 @@ public abstract class buldingObject : MonoBehaviour
     }
     public float GetDpsOnEnemy()
     {
-        return buldingAtkOnEnemy / buldingAtkSpeed;
+        return buildingAtkOnEnemy / buildingAtkSpeed;
     }
    
     // INITIALISATION
     protected virtual void Start()
     {
-        currentHp = buldingHpMax;
+        currentHp = buildingHpMax;
     }
 
     // COMBAT
