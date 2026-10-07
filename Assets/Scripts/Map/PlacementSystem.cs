@@ -11,20 +11,31 @@ public class PlacementSystem : MonoBehaviour
     [SerializeField] private buildingObject buildingPrefab;
 
     [Header("Paramètres du Bâtiment")]
-    
     [SerializeField] private Vector2Int buildingSize = new Vector2Int(1, 1);
 
+
+    private Transform BuildingInHand;
     private void Start()
     {
         inputs =
             GameObject.FindGameObjectWithTag("InputManager").GetComponent<Inputs>();
 
-        inputs.getClick().performed += PlaceBulding;
+        inputs.getClick().performed += HandleClick;
 
         gridManager = GetComponent<GridManager>();
 
         resourcesManager =
             GameObject.FindGameObjectWithTag("ResourcesManager").GetComponent<Money>();
+    }
+
+
+    private void Update()
+    {
+        if (BuildingInHand != null)
+        {
+            Vector2 mouseWorldPos = inputs.getMousePos();
+            BuildingInHand.position = mouseWorldPos;
+        }
     }
 
     public void SwitchBuilding(buildingObject building)
@@ -34,27 +45,63 @@ public class PlacementSystem : MonoBehaviour
         buildingSize = building.GetSize();
     }
 
-    private void PlaceBulding(InputAction.CallbackContext context)
+    private void HandleClick(InputAction.CallbackContext context)
     {
         Vector2 mouseWorldPos = inputs.getMousePos();
         Vector3Int cellPos = grid.WorldToCell(mouseWorldPos);
 
-        if (canPlaceBulding(cellPos.x, cellPos.y)
-            && resourcesManager.getBuildingMoney()
-            >= buildingPrefab.GetComponent<buildingObject>()
-            .GetPrice())
+        // Si on a DÉJÀ un bâtiment en main
+        if (BuildingInHand != null)
         {
+            if (canHandleClick(cellPos.x, cellPos.y))
+            {
+                Vector3 positionPlacement = grid.CellToWorld(cellPos);
+                BuildingInHand.position = positionPlacement; // On déplace l'objet tenu
 
-            Vector3 positionPlacement = grid.CellToWorld(cellPos);
-            Instantiate(buildingPrefab, positionPlacement, Quaternion.identity);
+                LockCases(cellPos.x, cellPos.y);
 
-            LockCases(cellPos.x, cellPos.y);
-
-            resourcesManager.LoseBuildingMoney(buildingPrefab.GetPrice());
+                BuildingInHand = null; // On relâche le bâtiment
+            }
         }
+        // Si on a les mains vides, mais qu'on clique sur un bâtiment existant
+        else if (Physics2D.OverlapPoint(mouseWorldPos) != null)
+        {
+            Collider2D HittingBuilding = Physics2D.OverlapPoint(mouseWorldPos);
+            BuildingInHand = HittingBuilding.transform;
 
+            // on met à jour la mémoire avec la taille du bâtiment qu'on vient d'attraper
+            buildingSize = BuildingInHand.GetComponent<buildingObject>().GetSize();
+
+            // on calcule la case d'origine en utilisant la position du bâtiment
+            Vector3Int buildingOriginCell = grid.WorldToCell(BuildingInHand.position);
+
+            // On nettoie la grille à partir de la bonne case de départ
+            UnlockCases(buildingOriginCell.x, buildingOriginCell.y);
+        }
+        // Si on a les mains vides et qu'on clique sur l'herbe (on a acheté un batiment avant)
+        else
+        {
+            buildingSize = buildingPrefab.GetComponent<buildingObject>().GetSize();
+            if (canHandleClick(cellPos.x, cellPos.y)
+                        && resourcesManager.getBuildingMoney()
+                        >= buildingPrefab.GetComponent<buildingObject>()
+                        .GetPrice())
+            {
+                Vector3 positionPlacement = grid.CellToWorld(cellPos);
+                Instantiate(buildingPrefab, positionPlacement, Quaternion.identity);
+
+                LockCases(cellPos.x, cellPos.y);
+
+                resourcesManager.LoseBuildingMoney(buildingPrefab.GetComponent<buildingObject>().GetPrice());
+            }
+        }
     }
-    private bool canPlaceBulding(int startX, int startY)
+
+
+
+
+
+    private bool canHandleClick(int startX, int startY)
     {
         for (int x = 0; x < buildingSize.x; x++)
         {
@@ -79,8 +126,22 @@ public class PlacementSystem : MonoBehaviour
             }
         }
     }
+
+    private void UnlockCases(int startX, int startY)
+    {
+        for (int x = 0; x < buildingSize.x; x++)
+        {
+            for (int y = 0; y < buildingSize.y; y++)
+            {
+                gridManager.SetCellFree(startX + x, startY + y);
+            }
+        }
+    }
+
+
+
     private void OnDestroy()
     {
-        inputs.getClick().performed -= PlaceBulding;
+        inputs.getClick().performed -= HandleClick;
     }
 }
