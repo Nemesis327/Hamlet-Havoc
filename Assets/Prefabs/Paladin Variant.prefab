@@ -67,9 +67,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2155070739832583378}
-    - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: -5321081153552461322}
   m_SourcePrefab: {fileID: 100100000, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
 --- !u!1 &8392473905358029445 stripped
 GameObject:
@@ -97,16 +94,3 @@ MonoBehaviour:
   unitAtkSpeed: 1
   unitSpeed: 2
   unitRange: 1
---- !u!114 &-5321081153552461322
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8392473905358029445}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d06140fd3c4ef854797f09af351bd3bb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Targetable
-  isBuilding: 0
