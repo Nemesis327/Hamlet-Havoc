@@ -1,7 +1,7 @@
 using UnityEngine;
     
 
-public abstract class buldingObject : MonoBehaviour
+public abstract class buildingObject : MonoBehaviour
 {
     [Header("Identity")]
     [SerializeField] private string buldingName;
