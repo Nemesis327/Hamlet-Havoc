@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class UnitInventory : MonoBehaviour
 {
-    [SerializeField] private GameObject[] units;
+    [SerializeField] private UnitObject[] units;
 
-    public void AddUnitInInventory(GameObject unit)
+    public void AddUnitInInventory(UnitObject unit)
     {
-        GameObject[] temp = units;
-        units = new GameObject[temp.Length+1];
+        UnitObject[] temp = units;
+        units = new UnitObject[temp.Length+1];
 
         for(int i=0; i<temp.Length; i++)
         {
@@ -19,8 +19,8 @@ public class UnitInventory : MonoBehaviour
     {
         if(isUnitInInventory(unit))
         {
-            GameObject[] temp = units;
-            units = new GameObject[temp.Length - 1];
+            UnitObject[] temp = units;
+            units = new UnitObject[temp.Length - 1];
 
             bool removed = false;
             int j = 0;

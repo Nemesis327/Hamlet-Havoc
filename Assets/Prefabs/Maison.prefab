@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5755568747098098725}
   - component: {fileID: 4332562289183324816}
+  - component: {fileID: 2197177256617151876}
   m_Layer: 0
   m_Name: Maison
   m_TagString: Untagged
@@ -92,3 +93,20 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &2197177256617151876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8157947218976121645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21877ed844d384945bbf278493fa94f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
+  buildingName: maison
+  buildingSprite: {fileID: 0}
+  price: 100
+  size: {x: 4, y: 4}
+  buildingHpMax: 150
