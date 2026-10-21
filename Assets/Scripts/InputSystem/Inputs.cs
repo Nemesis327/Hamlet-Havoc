@@ -23,6 +23,7 @@ public class Inputs : MonoBehaviour
 
     private Vector2 mousePos;
     private InputAction click;
+    private InputAction rightClick;
     private InputAction testButton;
 
 
@@ -32,6 +33,7 @@ public class Inputs : MonoBehaviour
 
     public Vector2 getMousePos() { return mousePos; }
     public InputAction getClick() { return click; }
+    public InputAction getRightClick() { return rightClick; }
     public InputAction getTestButton() { return testButton; }
 
 
@@ -44,6 +46,7 @@ public class Inputs : MonoBehaviour
         cameraZoom = actions.Player.cameraZoom;
 
         click = actions.Player.click;
+        rightClick = actions.Player.rightClick;
         testButton = actions.Player.testButton;
     }
     // Activation des entrées
@@ -53,6 +56,7 @@ public class Inputs : MonoBehaviour
         cameraZoom.Enable();
 
         click.Enable();
+        rightClick.Enable();
         testButton.Enable();
     }
     // Désactivation des entrées
@@ -62,6 +66,7 @@ public class Inputs : MonoBehaviour
         cameraZoom.Disable();
 
         click.Disable();
+        rightClick.Disable();
         testButton.Disable();
     }
 
