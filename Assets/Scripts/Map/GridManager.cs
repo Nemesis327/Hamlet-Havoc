@@ -49,7 +49,8 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    public void SetCellUnoccupied(int x, int y)
+
+    public void SetCellFree(int x, int y)
     {
         if (x >= 0 && x < width && y >= 0 && y < height)
         {
