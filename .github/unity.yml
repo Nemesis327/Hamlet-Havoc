@@ -1,0 +1,167 @@
+# Pipeline Unity : tests (EditMode + PlayMode) puis builds Windows et Linux via GameCI.
+# Sur un tag v*, les builds sont joints à une Release GitHub.
+#
+# Secrets requis (Settings > Secrets and variables > Actions) :
+#   UNITY_LICENSE  contenu du fichier .ulf de la licence Unity
+#   UNITY_EMAIL    e-mail du compte Unity
+#   UNITY_PASSWORD mot de passe du compte Unity
+# Sans UNITY_LICENSE, les jobs Unity sont ignorés (avec un avertissement) au lieu d'échouer.
+name: Unity (tests + build)
+
+on:
+  push:
+    branches: [main, develop, network]
+    tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+      - ".github/dependabot.yml"
+  pull_request:
+    branches: [main, develop]
+    paths-ignore:
+      - "**.md"
+      - ".github/dependabot.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  license:
+    name: Vérification de la licence
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Unity ignoré::Secret UNITY_LICENSE absent : tests et builds Unity non exécutés."
+          fi
+
+  test:
+    name: Tests Unity
+    needs: license
+    if: needs.license.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write # rapport de tests dans l'onglet Checks
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-test-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-test-
+            Library-
+
+      - name: Lancement des tests
+        id: tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: all
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Résultats des tests Unity
+
+      - name: Résultats des tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ${{ steps.tests.outputs.artifactsPath }}
+          if-no-files-found: ignore
+
+  build:
+    name: Build ${{ matrix.targetPlatform }}
+    needs: [license, test]
+    if: needs.license.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        targetPlatform:
+          - StandaloneWindows64
+          - StandaloneLinux64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0 # nécessaire au versioning sémantique à partir des tags
+
+      # L'image Docker d'Unity est volumineuse : on libère de la place sur le runner
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          tool-cache: false
+
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-${{ matrix.targetPlatform }}-
+            Library-
+
+      - name: Build du jeu
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: SAE-BUT3
+          versioning: Semantic
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SAE-BUT3-${{ matrix.targetPlatform }}
+          path: build/${{ matrix.targetPlatform }}
+          retention-days: 14
+
+  release:
+    name: Release GitHub
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: SAE-BUT3-*
+          path: dist
+
+      - name: Archivage des builds
+        working-directory: dist
+        run: |
+          for d in */; do
+            name="${d%/}"
+            (cd "$name" && zip -qr "../${name}-${GITHUB_REF_NAME}.zip" .)
+          done
+          ls -lh ./*.zip
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
