@@ -1,4 +1,5 @@
-# Pipeline Unity : tests (EditMode + PlayMode) puis builds Windows et Linux via GameCI.
+# Pipeline Unity : contrôle qualité du dépôt, tests (EditMode + PlayMode)
+# puis builds Windows et Linux via GameCI.
 # Sur un tag v*, les builds sont joints à une Release GitHub.
 #
 # Secrets requis (Settings > Secrets and variables > Actions) :
@@ -6,7 +7,7 @@
 #   UNITY_EMAIL    e-mail du compte Unity
 #   UNITY_PASSWORD mot de passe du compte Unity
 # Sans UNITY_LICENSE, les jobs Unity sont ignorés (avec un avertissement) au lieu d'échouer.
-name: Unity (tests + build)
+name: SAE-BUT3 CI/CD
 
 on:
   push:
@@ -30,8 +31,72 @@ permissions:
   contents: read
 
 jobs:
+  # Vérifications rapides du dépôt, sans licence Unity : tourne sur chaque push/PR.
+  quality:
+    name: Contrôle Qualité Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4 # sans LFS : les pointeurs suffisent ici
+
+      - name: Dossiers générés par Unity non versionnés
+        run: |
+          bad=0
+          for d in Library Temp Obj Build Builds Logs UserSettings MemoryCaptures; do
+            if [ -n "$(git ls-files -- "$d/" | head -1)" ]; then
+              echo "::error::Le dossier $d/ est versionné : il doit être dans .gitignore"
+              bad=1
+            fi
+          done
+          exit "$bad"
+
+      - name: Fichiers .meta
+        run: |
+          missing=0
+          # Chaque fichier ou dossier de Assets/ doit avoir son .meta (hors éléments cachés, ignorés par Unity)
+          while IFS= read -r -d '' f; do
+            if [ ! -f "$f.meta" ]; then
+              echo "::error file=$f::.meta manquant (créez-le en ouvrant le projet dans Unity, puis commitez-le)"
+              missing=1
+            fi
+          done < <(find Assets -mindepth 1 \( -name '.*' -o -name '*~' -o -name '*.meta' \) -prune -o -print0)
+
+          # Un .meta sans fichier associé laisse des références cassées
+          while IFS= read -r -d '' m; do
+            [ -e "${m%.meta}" ] || echo "::warning file=$m::.meta orphelin : le fichier associé n'existe pas"
+          done < <(find Assets -name '*.meta' -print0)
+          exit "$missing"
+
+      - name: Fichiers Git LFS
+        run: |
+          # Les fichiers couverts par .gitattributes (images, audio, .dll...) doivent être stockés via LFS
+          expected=$(git ls-files ':(attr:filter=lfs)' | sort)
+          actual=$(git lfs ls-files -n | sort)
+          not_lfs=$(comm -23 <(echo "$expected") <(echo "$actual") | sed '/^$/d')
+          if [ -n "$not_lfs" ]; then
+            while IFS= read -r f; do
+              echo "::error file=$f::Fichier commité sans Git LFS (lancez 'git lfs install' puis 'git add --renormalize .')"
+            done <<< "$not_lfs"
+            exit 1
+          fi
+          echo "OK  $(echo "$actual" | sed '/^$/d' | wc -l) fichier(s) LFS"
+
+      - name: Gros fichiers hors LFS
+        run: |
+          # Évite de gonfler l'historique Git : au-delà de 10 Mo, passer par LFS
+          big=0
+          lfs=$(git lfs ls-files -n)
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            size=$(stat -c %s "$f")
+            if [ "$size" -gt 10485760 ] && ! grep -qxF -- "$f" <<< "$lfs"; then
+              echo "::error file=$f::$((size / 1048576)) Mo hors LFS : ajoutez son extension dans .gitattributes"
+              big=1
+            fi
+          done < <(git ls-files)
+          exit "$big"
+
   license:
-    name: Vérification de la licence
+    name: Licence Unity
     runs-on: ubuntu-latest
     outputs:
       available: ${{ steps.check.outputs.available }}
@@ -49,7 +114,7 @@ jobs:
 
   test:
     name: Tests Unity
-    needs: license
+    needs: [quality, license]
     if: needs.license.outputs.available == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -90,7 +155,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.targetPlatform }}
-    needs: [license, test]
+    needs: [quality, license, test]
     if: needs.license.outputs.available == 'true'
     runs-on: ubuntu-latest
     strategy:
