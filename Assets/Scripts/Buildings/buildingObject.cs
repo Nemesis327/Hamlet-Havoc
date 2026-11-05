@@ -39,6 +39,13 @@ public abstract class buildingObject : MonoBehaviour
     {
         return size;
     }
+
+    // SETTERS
+    public void SetName(string name) { this.name = name; this.buildingName = name; }
+    public void SetSprite(Sprite sprite) { this.buildingSprite = sprite; }
+    public void SetHpMax(int hpMax) { this.buildingHpMax = hpMax; }
+    public void SetPrice(int price) { this.price = price; }
+    public void SetSize(Vector2Int size) { this.size = size; }
    
     // INITIALISATION
     protected virtual void Start()
