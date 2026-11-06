@@ -1,19 +1,16 @@
+using System.IO;
 using UnityEngine;
 
 public class Village : MonoBehaviour
 {
+    [SerializeField] private GameObject[] prefabs;
     [SerializeField] private GameObject[] buildings;
     private PlacementSystem placementSystem;
     [System.Serializable]
     public class buildingInfo
     {
-        public string type;
+        public string prefabName;
         public Vector2 position;
-        public string name;
-        public Sprite sprite;
-        public int price;
-        public Vector2 size;
-        public int hpMax;
     }
     [System.Serializable]
     public class buildingsInfo
@@ -52,13 +49,9 @@ public class Village : MonoBehaviour
                 buildingObject.GetComponent<buildingObject>();
 
             buildingInfo buildingInfo = new buildingInfo();
-            buildingInfo.type = buildingScript.GetType().ToString();
+            //Ajout des infos
+            buildingInfo.prefabName = buildingObject.name;
             buildingInfo.position = buildingObject.transform.position;
-            buildingInfo.name = buildingScript.GetName();
-            buildingInfo.sprite = buildingScript.GetSprite();
-            buildingInfo.price = buildingScript.GetPrice();
-            buildingInfo.size = buildingScript.GetSize();
-            buildingInfo.hpMax = buildingScript.GetHpMax();
 
             buildingsToJson.buildings[i] = buildingInfo;
 
@@ -66,57 +59,62 @@ public class Village : MonoBehaviour
         }
 
         string json = JsonUtility.ToJson(buildingsToJson);
+
+        File.WriteAllText("village.json", json);
+
         Debug.Log(json);
 
         //Envoyer (à voir avec réseau)
     }
 
-    public void LoadVillage(string json)
+    public void LoadVillage(string jsonFile)
     {
         //Suppression du village courant
         ClearVillage();
 
         //Recréation du village à partir du JSON
+        string json = File.ReadAllText(jsonFile);
         buildingsInfo buildingsInJson = JsonUtility.FromJson<buildingsInfo>(json);
         foreach(buildingInfo buildingInfo in buildingsInJson.buildings)
         {
             //Placement des bâtiments
-            GameObject building = new GameObject();
-            buildingObject buildingScript;
-            building.AddComponent<SpriteRenderer>();
-            buildingScript = building.AddComponent<buildingObject>();
-
-            switch (buildingInfo.type)
+            GameObject building;
+            //ATTENTION : - NE PAS OUBLIER DE RAJOUTER (Clone)
+            //            - NE PAS OUBLIER DE VERIFIER QU'ON PREND
+            //            LA BONNE PREFAB
+            switch (buildingInfo.prefabName)
             {
-                case "BaseBuilding":
-                    buildingScript = building.AddComponent<BaseBuilding>();
+                case "Canon(Clone)":
+                    building = prefabs[0];
+                    break;
+                case "Elexir(Clone)":
+                    building = prefabs[1];
+                    break;
+                case "Maison(Clone)":
+                    building = prefabs[2];
                     break;
                 default:
-                    Debug.LogError("No type set");
+                    building = new GameObject();
+                    Debug.LogError("building '" + buildingInfo.prefabName
+                        + "' not found");
                     break;
             }
-
+            
             building.transform.position = buildingInfo.position;
-            buildingScript.SetName(buildingInfo.name);
-            buildingScript.SetSprite(buildingInfo.sprite);
-                building.GetComponent<SpriteRenderer>().sprite =
-                buildingScript.GetSprite();
-            buildingScript.SetPrice(buildingInfo.price);
-            buildingScript.SetSize(new Vector2Int((int)buildingInfo.size.x, (int)buildingInfo.size.y));
-            buildingScript.SetHpMax(buildingInfo.hpMax);
-            building.tag = "Building";
-
+            
             //Lock des cases correspondantes
             placementSystem.LockCases(
                 new Vector2Int(
-                    (int)buildingInfo.position.x,
-                    (int)buildingInfo.position.y
+                    (int)building.transform.position.x,
+                    (int)building.transform.position.y
                 ),
                 new Vector2Int(
-                    (int)buildingInfo.size.x,
-                    (int)buildingInfo.size.y
+                    (int)building.GetComponent<buildingObject>().GetSize().x,
+                    (int)building.GetComponent<buildingObject>().GetSize().y
                 )
             );
+
+            Instantiate(building);
         }
     }
     public void ClearVillage()
@@ -139,5 +137,10 @@ public class Village : MonoBehaviour
 
         //Remise à 0 de l'inventaire
         buildings = new GameObject[0];
+    }
+    [ContextMenu("erase json")]
+    public void EraseJson()
+    {
+        File.Delete("village.json");
     }
 }
