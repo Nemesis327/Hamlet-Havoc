@@ -9,6 +9,7 @@ public class GameRules : MonoBehaviour
     [SerializeField] private int phase;
     [SerializeField] private int round;
     [SerializeField] private int maxRounds;
+    [SerializeField] private int maxPhases;
     [Header("Info")]
     [SerializeField] private int winsP1;
     [SerializeField] private int winsP2;

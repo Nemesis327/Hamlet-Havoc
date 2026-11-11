@@ -4,7 +4,11 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "PlayerResources"
+        "PlayerResources",
+        "Buildings",
+        "Map",
+        "Unit",
+        "GameRules"
     ],
     "includePlatforms": [
         "Editor"

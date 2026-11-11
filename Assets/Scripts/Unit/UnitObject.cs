@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using UnityEditor.Profiling.Memory.Experimental;
+using UnityEngine;
 
 public abstract class UnitObject : MonoBehaviour
 {
@@ -67,6 +68,54 @@ public abstract class UnitObject : MonoBehaviour
     {
         return unitAtkOnBuilding / unitAtkSpeed;
     }
+    // SETTERS
+    public void SetName(string name)
+    {
+        this.unitName = name;
+    }
+    public void SetSprite(Sprite sprite)
+    {
+        this.unitSprite = sprite;
+    }
+    public void SetHpMax(int hpMax)
+    {
+        this.unitHpMax = (hpMax > 0) ? hpMax : this.unitHpMax;
+    }
+    public void SetHp(int hp)
+    {
+        if(hp >= 0 && hp <= unitHpMax)
+            this.currentHp = hp;
+    }
+    public void SetAtkOnEnemy(int atk)
+    {
+        this.unitAtkOnEnemy = (atk > 0)
+            ? atk: this.unitAtkOnEnemy;
+    }
+    public void SetAtkOnBuilding(int atk)
+    {
+        this.unitAtkOnBuilding = (atk > 0)
+            ? atk : this.unitAtkOnBuilding;
+    }
+    public void SetAtkSpeed(float speed)
+    {
+        this.unitAtkSpeed = (speed > 0)
+            ? speed : this.unitAtkSpeed;
+    }
+    public void SetSpeed(float speed)
+    {
+        this.unitSpeed = (speed > 0)
+            ? speed : this.unitSpeed;
+    }
+    public void SetRange(float range)
+    {
+        this.unitRange = (range > 0)
+            ? range : this.unitRange;
+    }
+    public void SetPrice(int price)
+    {
+        this.price = (price >= 0)
+            ? price : this.price;
+    }
 
     // INITIALISATION
     protected virtual void Start()
@@ -77,7 +126,7 @@ public abstract class UnitObject : MonoBehaviour
     // COMBAT
     public void TakeDamage(int damage)
     {
-        currentHp -= damage;
+        currentHp -= (damage > 0) ? damage : 0;
 
         if (currentHp <= 0)
         {

@@ -1,0 +1,16 @@
+{
+    "name": "Buildings",
+    "rootNamespace": "",
+    "references": [
+        "DestroyBuilding"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
