@@ -739,12 +739,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2054429818}
-        m_TargetAssemblyTypeName: SystemePlacement, Assembly-CSharp
+        m_TargetAssemblyTypeName: PlacementSystem, Map
         m_MethodName: SwitchBuilding
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 9117353500972383301, guid: 387f177221ecded4fb0d74fe475eae85, type: 3}
-          m_ObjectArgumentAssemblyTypeName: buildingObject, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: buildingObject, Buildings
           m_IntArgument: 5
           m_FloatArgument: 0
           m_StringArgument: 
@@ -1922,12 +1922,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2054429818}
-        m_TargetAssemblyTypeName: SystemePlacement, Assembly-CSharp
+        m_TargetAssemblyTypeName: PlacementSystem, Map
         m_MethodName: SwitchBuilding
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 413486757298575831, guid: 94977593b713d7b44b13f5fafdce39a4, type: 3}
-          m_ObjectArgumentAssemblyTypeName: buildingObject, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: buildingObject, Buildings
           m_IntArgument: 5
           m_FloatArgument: 0
           m_StringArgument: 
@@ -3307,12 +3307,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 2054429818}
-        m_TargetAssemblyTypeName: SystemePlacement, Assembly-CSharp
+        m_TargetAssemblyTypeName: PlacementSystem, Map
         m_MethodName: SwitchBuilding
         m_Mode: 2
         m_Arguments:
           m_ObjectArgument: {fileID: 2197177256617151876, guid: c1094f1a60fceab4290098aa3e257f84, type: 3}
-          m_ObjectArgumentAssemblyTypeName: buildingObject, Assembly-CSharp
+          m_ObjectArgumentAssemblyTypeName: buildingObject, Buildings
           m_IntArgument: 5
           m_FloatArgument: 0
           m_StringArgument: 

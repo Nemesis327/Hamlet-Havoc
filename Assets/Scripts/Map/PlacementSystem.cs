@@ -119,7 +119,6 @@ public class PlacementSystem : MonoBehaviour
         }
     }
 
-    // A refaire avec les collisions d'Ilyes
     private void RemoveBuilding(InputAction.CallbackContext context)
     {
         Vector2 mouseWorldPos = inputs.getMousePos();
