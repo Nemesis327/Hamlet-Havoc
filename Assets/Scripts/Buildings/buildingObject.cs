@@ -1,3 +1,4 @@
+using PlasticPipe.PlasticProtocol.Messages;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -82,8 +83,7 @@ public abstract class buildingObject : MonoBehaviour
     [ContextMenu("JustDie LOL")]
     protected virtual void Die()
     {
-        //Trouver un moyen de unlock les cases sans
-        //créer de dépendances cycliques
+        //Unlock des cases dans BuildingDestroyer.cs
 
         Destroy(gameObject);
     }

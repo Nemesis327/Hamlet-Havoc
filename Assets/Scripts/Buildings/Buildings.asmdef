@@ -1,9 +1,7 @@
 {
     "name": "Buildings",
     "rootNamespace": "",
-    "references": [
-        "DestroyBuilding"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
