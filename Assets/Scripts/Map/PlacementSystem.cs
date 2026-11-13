@@ -15,6 +15,9 @@ public class PlacementSystem : MonoBehaviour
 
 
     private Transform BuildingInHand;
+
+    public GridManager GetGridManager() { return gridManager; }
+
     private void Start()
     {
         inputs =
@@ -116,7 +119,6 @@ public class PlacementSystem : MonoBehaviour
         }
     }
 
-    // A refaire avec les collisions d'Ilyes
     private void RemoveBuilding(InputAction.CallbackContext context)
     {
         Vector2 mouseWorldPos = inputs.getMousePos();
@@ -176,6 +178,17 @@ public class PlacementSystem : MonoBehaviour
         }
     }
 
+    public void LockCases(Vector2Int pos, Vector2Int size)
+    {
+        for (int x = 0; x < size.x; x++)
+        {
+            for (int y = 0; y < size.y; y++)
+            {
+                gridManager.SetCellOccupied(pos.x + x, pos.y + y);
+            }
+        }
+    }
+
     private void UnlockCases(int startX, int startY)
     {
         for (int x = 0; x < buildingSize.x; x++)
@@ -183,6 +196,16 @@ public class PlacementSystem : MonoBehaviour
             for (int y = 0; y < buildingSize.y; y++)
             {
                 gridManager.SetCellFree(startX + x, startY + y);
+            }
+        }
+    }
+    public void UnlockCases(Vector2Int pos, Vector2Int size)
+    {
+        for (int x = 0; x < size.x; x++)
+        {
+            for (int y = 0; y < size.y; y++)
+            {
+                gridManager.SetCellFree(pos.x + x, pos.y + y);
             }
         }
     }

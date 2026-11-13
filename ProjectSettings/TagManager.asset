@@ -8,6 +8,7 @@ TagManager:
   - GameManager
   - GameRules
   - ResourcesManager
+  - Building
   layers:
   - Default
   - TransparentFX
