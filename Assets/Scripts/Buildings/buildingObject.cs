@@ -1,4 +1,6 @@
+using PlasticPipe.PlasticProtocol.Messages;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 
 public abstract class buildingObject : MonoBehaviour
@@ -39,6 +41,26 @@ public abstract class buildingObject : MonoBehaviour
     {
         return size;
     }
+
+    // SETTERS
+    public void SetName(string name) { this.buildingName = name; }
+    public void SetSprite(Sprite sprite) { this.buildingSprite = sprite; }
+    public void SetHpMax(int hpMax) {
+        this.buildingHpMax = (hpMax > 0) ? hpMax :
+            buildingHpMax;
+    }
+    public void SetHp(int hp)
+    {
+        if (hp >= 0 && hp <= buildingHpMax)
+            this.currentHp = hp;
+    }
+    public void SetPrice(int price) {
+        this.price = (price >= 0) ? price : this.price;
+    }
+    public void SetSize(Vector2Int size) {
+        if(size.x >= 0 && size.y >= 0)
+            this.size = size;
+    }
    
     // INITIALISATION
     protected virtual void Start()
@@ -49,7 +71,7 @@ public abstract class buildingObject : MonoBehaviour
     // COMBAT
     public void TakeDamage(int damage)
     {
-        currentHp -= damage;
+        currentHp -= (damage > 0) ? damage : 0;
 
         if (currentHp <= 0)
         {
@@ -61,10 +83,7 @@ public abstract class buildingObject : MonoBehaviour
     [ContextMenu("JustDie LOL")]
     protected virtual void Die()
     {
-        PlacementSystem placementSystem =
-            GameObject.FindGameObjectWithTag("GameManager")
-            .GetComponent<PlacementSystem>();
-        placementSystem.DestroyBuilding(gameObject);
+        //Unlock des cases dans BuildingDestroyer.cs
 
         Destroy(gameObject);
     }

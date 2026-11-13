@@ -2,7 +2,15 @@ using UnityEngine;
 
 public class UnitInventory : MonoBehaviour
 {
-    [SerializeField] private UnitObject[] units;
+    [SerializeField] private UnitObject[] units =
+        new UnitObject[0];
+
+    public UnitObject[] getUnits() { return units; }
+
+    public void EmptyUnits()
+    {
+        units = new UnitObject[0];
+    }
 
     public void AddUnitInInventory(UnitObject unit)
     {
@@ -15,7 +23,7 @@ public class UnitInventory : MonoBehaviour
         }
         units[temp.Length] = unit;
     }
-    public void RemoveUnitFromInventory(GameObject unit)
+    public void RemoveUnitFromInventory(UnitObject unit)
     {
         if(isUnitInInventory(unit))
         {
@@ -41,16 +49,20 @@ public class UnitInventory : MonoBehaviour
         return units.Length;
     }
 
-    public bool isUnitInInventory(GameObject unit)
+    public bool isUnitInInventory(UnitObject unit)
     {
         bool res = false;
-        int i = 0;
-        do
+        if (units.Length > 0)
         {
-            if (unit == units[i])
-                res = true;
-            i++;
-        } while (!res && i < units.Length);
+            int i = 0;
+            do
+            {
+                if (unit.GetType() == units[i].GetType())
+                    res = true;
+                i++;
+            } while (!res && i < units.Length);
+        }
+
         return res;
     }
 }
