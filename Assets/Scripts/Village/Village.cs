@@ -45,8 +45,8 @@ public class Village : MonoBehaviour
         buildingsToJson.buildings = new buildingInfo[buildings.Length];
         foreach (GameObject buildingObject in buildings)
         {
-            buildingObject buildingScript =
-                buildingObject.GetComponent<buildingObject>();
+            BuildingObject buildingScript =
+                buildingObject.GetComponent<BuildingObject>();
 
             buildingInfo buildingInfo = new buildingInfo();
             //Ajout des infos
@@ -109,8 +109,8 @@ public class Village : MonoBehaviour
                     (int)building.transform.position.y
                 ),
                 new Vector2Int(
-                    (int)building.GetComponent<buildingObject>().GetSize().x,
-                    (int)building.GetComponent<buildingObject>().GetSize().y
+                    (int)building.GetComponent<BuildingObject>().GetSize().x,
+                    (int)building.GetComponent<BuildingObject>().GetSize().y
                 )
             );
 
@@ -130,7 +130,7 @@ public class Village : MonoBehaviour
                     (int)building.transform.position.x,
                     (int)building.transform.position.y
                 ),
-                building.GetComponent<buildingObject>().GetSize()
+                building.GetComponent<BuildingObject>().GetSize()
             );
             Destroy(building);
         }

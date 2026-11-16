@@ -15,7 +15,7 @@ public class BuildingDestroyer : MonoBehaviour
             .Length)
         {
             //Trouver le building manquant et le détruire
-            buildingObject missingBuilding = null;
+            BuildingObject missingBuilding = null;
 
             bool found = false;
             int i = 0;
@@ -25,7 +25,7 @@ public class BuildingDestroyer : MonoBehaviour
                     GameObject.FindGameObjectsWithTag("Building")[i])
                 {
                     missingBuilding = buildingList[i]
-                        .GetComponent<buildingObject>();
+                        .GetComponent<BuildingObject>();
                     found = true;
                 }
 
@@ -35,7 +35,7 @@ public class BuildingDestroyer : MonoBehaviour
             DestroyBuilding(missingBuilding);
         }
     }
-    public void DestroyBuilding(buildingObject building)
+    public void DestroyBuilding(BuildingObject building)
     {
         placement.UnlockCases(new Vector2Int(
                 (int)building.transform.position.x,

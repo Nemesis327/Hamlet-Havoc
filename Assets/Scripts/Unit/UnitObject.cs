@@ -1,5 +1,4 @@
-﻿using UnityEditor.Profiling.Memory.Experimental;
-using UnityEngine;
+﻿using UnityEngine;
 
 public abstract class UnitObject : MonoBehaviour
 {
@@ -115,8 +114,8 @@ public abstract class UnitObject : MonoBehaviour
     }
     public void SetSpeed(float speed)
     {
-        this.unitSpeed = (speed > 0)
-            ? speed : this.unitSpeed;
+        this.unitMoveSpeed = (speed > 0)
+            ? speed : this.unitMoveSpeed;
     }
     public void SetRange(float range)
     {
