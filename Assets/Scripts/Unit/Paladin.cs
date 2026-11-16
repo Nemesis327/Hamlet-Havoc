@@ -2,7 +2,7 @@
 
 public class Paladin : UnitObject
 {
-    private BuildingObject target;
+    private GameObject target;
     private float attackTimer;
 
     private void Update()
@@ -12,86 +12,38 @@ public class Paladin : UnitObject
 
     public override void Behaviour()
     {
-        // Pas de cible : on en cherche une
         if (target == null)
         {
             FindTarget();
             return;
         }
 
-        // Distance entre le Paladin et le bâtiment
         float distance = Vector2.Distance(
             transform.position,
             target.transform.position
         );
 
-        // On est à portée
         if (distance <= GetRange())
         {
             AttackTarget();
-        } else
+        }
+        else
         {
-            MoveToTarget();
+            MoveToTarget(target.transform);
         }
     }
 
-    [System.Obsolete]
     private void FindTarget()
     {
-        BuildingObject[] buildings =
-            FindObjectsByType<BuildingObject>(
-                FindObjectsSortMode.None
-            );
+        target = FindClosestEnemyTarget();
 
-        float closestDistance = Mathf.Infinity;
-        BuildingObject closestBuilding = null;
-
-        foreach (BuildingObject building in buildings)
+        if (target != null)
         {
-            float distance = Vector2.Distance(
-                transform.position,
-                building.transform.position
-            );
-
-            if (distance < closestDistance)
-            {
-                closestDistance = distance;
-                closestBuilding = building;
-            }
-        }
-
-        if (closestBuilding != null)
-        {
-            target = closestBuilding;
-
             Debug.Log(
-                GetName() + " cible : " +
-                target.GetName()
+                GetName() + " a trouvé une cible : " +
+                target.name
             );
         }
-    }
-
-    private void MoveToTarget()
-    {
-        float distance = Vector2.Distance(
-            transform.position,
-            target.transform.position
-        );
-
-        // On est suffisamment proche
-        if (distance <= GetRange())
-        {
-            return;
-        }
-
-        // Direction vers la cible
-        Vector2 direction = (
-            target.transform.position - transform.position
-        ).normalized;
-
-        // Déplacement
-        transform.position +=
-            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
     }
 
     private void AttackTarget()
@@ -101,17 +53,21 @@ public class Paladin : UnitObject
         if (attackTimer > 0f)
             return;
 
-        //faire que selon le type de target, la bonne methode de degat soit appliqué
+        UnitObject unit = target.GetComponent<UnitObject>();
 
-        target.TakeDamage(GetAtkOnBuilding());  //Phase de test sur building
+        if (unit != null)
+        {
+            unit.TakeDamage(GetAtkOnEnemy());
+        }
+        else
+        {
+            BuildingObject building = target.GetComponent<BuildingObject>();
 
-        Debug.Log(
-            GetName() + " attaque " +
-            target.GetName() +
-            " pour " +
-            GetAtkOnBuilding() +
-            " dégâts."
-        );
+            if (building != null)
+            {
+                building.TakeDamage(GetAtkOnBuilding());
+            }
+        }
 
         attackTimer = GetAtkSpeed();
     }
