@@ -8,7 +8,7 @@ public class PlacementSystem : MonoBehaviour
     private GridManager gridManager;
     private Money resourcesManager;
     [SerializeField] private Grid grid;
-    [SerializeField] private buildingObject buildingPrefab;
+    [SerializeField] private BuildingObject buildingPrefab;
 
     [Header("Paramètres du Bâtiment")]
     [SerializeField] private Vector2Int buildingSize = new Vector2Int(1, 1);
@@ -42,7 +42,7 @@ public class PlacementSystem : MonoBehaviour
         }
     }
 
-    public void SwitchBuilding(buildingObject building)
+    public void SwitchBuilding(BuildingObject building)
     {
         buildingPrefab = building;
 
@@ -51,10 +51,10 @@ public class PlacementSystem : MonoBehaviour
 
     private void PlaceBuilding(Vector3Int cellPos)
     {
-        buildingSize = buildingPrefab.GetComponent<buildingObject>().GetSize();
+        buildingSize = buildingPrefab.GetComponent<BuildingObject>().GetSize();
         if (canPlaceBulding(cellPos.x, cellPos.y)
             && resourcesManager.getBuildingMoney()
-            >= buildingPrefab.GetComponent<buildingObject>()
+            >= buildingPrefab.GetComponent<BuildingObject>()
             .GetPrice())
         {
             Vector3 positionPlacement = grid.CellToWorld(cellPos);
@@ -62,7 +62,7 @@ public class PlacementSystem : MonoBehaviour
 
             LockCases(cellPos.x, cellPos.y);
 
-            resourcesManager.LoseBuildingMoney(buildingPrefab.GetComponent<buildingObject>().GetPrice());
+            resourcesManager.LoseBuildingMoney(buildingPrefab.GetComponent<BuildingObject>().GetPrice());
         }
     }
     private bool canHandleClick(int startX, int startY)
@@ -104,7 +104,7 @@ public class PlacementSystem : MonoBehaviour
             BuildingInHand = HittingBuilding.transform;
 
             // on met à jour la mémoire avec la taille du bâtiment qu'on vient d'attraper
-            buildingSize = BuildingInHand.GetComponent<buildingObject>().GetSize();
+            buildingSize = BuildingInHand.GetComponent<BuildingObject>().GetSize();
 
             // on calcule la case d'origine en utilisant la position du bâtiment
             Vector3Int buildingOriginCell = grid.WorldToCell(BuildingInHand.position);
@@ -127,7 +127,7 @@ public class PlacementSystem : MonoBehaviour
         if (Physics2D.OverlapPoint(mouseWorldPos) != null)
         {
             Collider2D HittingBuilding = Physics2D.OverlapPoint(mouseWorldPos);
-            buildingObject buildingToRemove = HittingBuilding.GetComponent<buildingObject>();
+            BuildingObject buildingToRemove = HittingBuilding.GetComponent<BuildingObject>();
 
             // on met à jour la mémoire avec la taille du bâtiment qu'on vient d'attraper
             buildingSize = buildingToRemove.GetSize();

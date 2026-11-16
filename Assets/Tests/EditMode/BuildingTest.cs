@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class BuildingTest
 {
-    buildingObject building = new BaseBuilding();
+    BuildingObject building = new BaseBuilding();
 
     [Test]
     public void TestName()

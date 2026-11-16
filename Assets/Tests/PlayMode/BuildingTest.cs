@@ -10,8 +10,8 @@ public class BuildingTest
     {
         GameObject unit = GameObject.CreatePrimitive(PrimitiveType.Cube);
         unit.AddComponent<BaseBuilding>();
-        buildingObject script =
-            unit.GetComponent<buildingObject>();
+        BuildingObject script =
+            unit.GetComponent<BuildingObject>();
         script.SetHpMax(50);
         script.SetHp(50);
         Assert.AreEqual(script.GetHp(), 50);
