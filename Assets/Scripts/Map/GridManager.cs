@@ -49,6 +49,15 @@ public class GridManager : MonoBehaviour
         }
     }
 
+
+    public void SetCellFree(int x, int y)
+    {
+        if (x >= 0 && x < width && y >= 0 && y < height)
+        {
+            gridData[x, y].isOccupied = false;
+        }
+    }
+
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.yellow;

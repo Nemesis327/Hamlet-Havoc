@@ -37,6 +37,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "rightClick",
+                    "type": "Button",
+                    "id": "bcb497d4-5344-4da5-96f8-181109145004",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "testButton",
                     "type": "Button",
                     "id": "b25bd6a7-e387-4aba-b170-ca77302c5e3a",
@@ -190,6 +200,17 @@
                     "action": "cameraZoom",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "6fdbff06-21df-42b5-b0b0-beed38fd81c3",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "rightClick",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         }
