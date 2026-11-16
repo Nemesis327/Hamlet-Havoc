@@ -2,12 +2,20 @@ using UnityEngine;
 
 public class UnitInventory : MonoBehaviour
 {
-    [SerializeField] private GameObject[] units;
+    [SerializeField] private UnitObject[] units =
+        new UnitObject[0];
 
-    public void AddUnitInInventory(GameObject unit)
+    public UnitObject[] getUnits() { return units; }
+
+    public void EmptyUnits()
     {
-        GameObject[] temp = units;
-        units = new GameObject[temp.Length+1];
+        units = new UnitObject[0];
+    }
+
+    public void AddUnitInInventory(UnitObject unit)
+    {
+        UnitObject[] temp = units;
+        units = new UnitObject[temp.Length+1];
 
         for(int i=0; i<temp.Length; i++)
         {
@@ -15,12 +23,12 @@ public class UnitInventory : MonoBehaviour
         }
         units[temp.Length] = unit;
     }
-    public void RemoveUnitFromInventory(GameObject unit)
+    public void RemoveUnitFromInventory(UnitObject unit)
     {
         if(isUnitInInventory(unit))
         {
-            GameObject[] temp = units;
-            units = new GameObject[temp.Length - 1];
+            UnitObject[] temp = units;
+            units = new UnitObject[temp.Length - 1];
 
             bool removed = false;
             int j = 0;
@@ -41,16 +49,20 @@ public class UnitInventory : MonoBehaviour
         return units.Length;
     }
 
-    public bool isUnitInInventory(GameObject unit)
+    public bool isUnitInInventory(UnitObject unit)
     {
         bool res = false;
-        int i = 0;
-        do
+        if (units.Length > 0)
         {
-            if (unit == units[i])
-                res = true;
-            i++;
-        } while (!res && i < units.Length);
+            int i = 0;
+            do
+            {
+                if (unit.GetType() == units[i].GetType())
+                    res = true;
+                i++;
+            } while (!res && i < units.Length);
+        }
+
         return res;
     }
 }

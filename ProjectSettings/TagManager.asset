@@ -5,6 +5,10 @@ TagManager:
   serializedVersion: 3
   tags:
   - InputManager
+  - GameManager
+  - GameRules
+  - ResourcesManager
+  - Building
   layers:
   - Default
   - TransparentFX
