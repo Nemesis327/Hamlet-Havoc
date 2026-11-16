@@ -114,7 +114,7 @@ public class UnitTest
     [Test]
     public void TestAtkSpeed()
     {
-        Assert.AreEqual(unit.GetSpeed(), 0);
+        Assert.AreEqual(unit.GetAtkSpeed(), 0);
 
         unit.SetAtkSpeed(100);
         Assert.AreEqual(unit.GetAtkSpeed(), 100);
@@ -128,16 +128,16 @@ public class UnitTest
     [Test]
     public void TestSpeed()
     {
-        Assert.AreEqual(unit.GetSpeed(), 0);
+        Assert.AreEqual(unit.GetMoveSpeed(), 0);
 
         unit.SetSpeed(100);
-        Assert.AreEqual(unit.GetSpeed(), 100);
+        Assert.AreEqual(unit.GetMoveSpeed(), 100);
 
         unit.SetSpeed(-100);
-        Assert.AreEqual(unit.GetSpeed(), 100);
+        Assert.AreEqual(unit.GetMoveSpeed(), 100);
 
         unit.SetSpeed(0);
-        Assert.AreEqual(unit.GetSpeed(), 100);
+        Assert.AreEqual(unit.GetMoveSpeed(), 100);
     }
     [Test]
     public void TestRange()
