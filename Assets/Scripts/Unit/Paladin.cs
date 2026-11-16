@@ -2,7 +2,7 @@
 
 public class Paladin : UnitObject
 {
-    private Transform target;
+    private GameObject target;
     private float attackTimer;
 
     private void Update()
@@ -12,7 +12,6 @@ public class Paladin : UnitObject
 
     public override void Behaviour()
     {
-        // Pas de cible → on cherche
         if (target == null)
         {
             FindTarget();
@@ -21,123 +20,55 @@ public class Paladin : UnitObject
 
         float distance = Vector2.Distance(
             transform.position,
-            target.position
+            target.transform.position
         );
 
-        // Trop loin → déplacement
-        if (distance > GetRange())
-        {
-            MoveToTarget();
-        }
-        // À portée → attaque
-        else
+        if (distance <= GetRange())
         {
             AttackTarget();
         }
+        else
+        {
+            MoveToTarget(target.transform);
+        }
     }
 
-    //Code temporaire --> A voir si Tarik s'occupe du Find en plus du Move
-
-    [System.Obsolete]
     private void FindTarget()
     {
-        Targetable[] targets = FindObjectsByType<Targetable>(
-            FindObjectsSortMode.None
-        );
+        target = FindClosestEnemyTarget();
 
-        float closestDistance = Mathf.Infinity;
-        Targetable closestTarget = null;
-
-        foreach (Targetable potentialTarget in targets)
+        if (target != null)
         {
-            // Ne pas se cibler lui-même
-            if (potentialTarget.gameObject == gameObject)
-                continue;
-
-            float distance = Vector2.Distance(
-                transform.position,
-                potentialTarget.transform.position
-            );
-
-            if (distance < closestDistance)
-            {
-                closestDistance = distance;
-                closestTarget = potentialTarget;
-            }
-        }
-
-        if (closestTarget != null)
-        {
-            target = closestTarget.transform;
-
             Debug.Log(
-                GetName() + " cible : " +
-                closestTarget.gameObject.name
+                GetName() + " a trouvé une cible : " +
+                target.name
             );
         }
-    }
-
-    private void MoveToTarget()
-    {
-        float distance = Vector2.Distance(
-            transform.position,
-            target.position
-        );
-
-        // On est suffisamment proche
-        if (distance <= GetRange())
-        {
-            return;
-        }
-
-        // Direction vers la cible
-        Vector2 direction = (
-            target.position - transform.position
-        ).normalized;
-
-        // Déplacement
-        transform.position +=
-            (Vector3)(direction * GetSpeed() * Time.deltaTime);
     }
 
     private void AttackTarget()
     {
-        // Le timer empêche d'attaquer à chaque frame
         attackTimer -= Time.deltaTime;
 
         if (attackTimer > 0f)
             return;
 
-        Targetable targetObject =
-            target.GetComponent<Targetable>();
+        UnitObject unit = target.GetComponent<UnitObject>();
 
-        if (targetObject == null)
+        if (unit != null)
         {
-            target = null;
-            return;
-        }
-
-        int damage;
-
-        // Dégâts différents selon le type de cible
-        if (targetObject.IsBuilding())
-        {
-            damage = GetAtkOnBuilding();
+            unit.TakeDamage(GetAtkOnEnemy());
         }
         else
         {
-            damage = GetAtkOnEnemy();
+            BuildingObject building = target.GetComponent<BuildingObject>();
+
+            if (building != null)
+            {
+                building.TakeDamage(GetAtkOnBuilding());
+            }
         }
 
-        //J'ai pas encore le système de PV des bâtiments/ennemis
-        //C'est juste textuelle
-        Debug.Log(
-            GetName() + " attaque " +
-            target.gameObject.name +
-            " pour " + damage + " dégâts."
-        );
-
-        // Temps avant la prochaine attaque
         attackTimer = GetAtkSpeed();
     }
 }

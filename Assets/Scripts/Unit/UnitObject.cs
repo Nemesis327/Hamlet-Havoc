@@ -7,17 +7,20 @@ public abstract class UnitObject : MonoBehaviour
     [SerializeField] private string unitName;
     [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
+    [SerializeField] private TargetType targetType;
 
     [Header("Stats")]
     [SerializeField] private int unitHpMax;
     [SerializeField] private int unitAtkOnEnemy;
     [SerializeField] private int unitAtkOnBuilding;
     [SerializeField] private float unitAtkSpeed;
-    [SerializeField] private float unitSpeed;
+    [SerializeField] private float unitMoveSpeed;
     [SerializeField] private float unitRange;
-    
-    private GameObject target;
+
+    [SerializeField] private int unitIdPlayer; // À relier à l'id du joueur (donc plus serializefield)
     private int currentHp;
+    private float moveSpeedMultiplier = 1f;
+    private float atkSpeedMultiplier = 1f;
 
     // GETTERS
     public string GetName()
@@ -46,11 +49,11 @@ public abstract class UnitObject : MonoBehaviour
     }
     public float GetAtkSpeed()
     {
-        return unitAtkSpeed;
+        return unitAtkSpeed * atkSpeedMultiplier;
     }
-    public float GetSpeed()
+    public float GetMoveSpeed()
     {
-        return unitSpeed;
+        return unitMoveSpeed * moveSpeedMultiplier;
     }
     public float GetRange()
     {
@@ -68,6 +71,15 @@ public abstract class UnitObject : MonoBehaviour
     {
         return unitAtkOnBuilding / unitAtkSpeed;
     }
+    public TargetType GetTargetType()
+    {
+        return targetType;
+    }
+    public int GetUnitIdPlayer()
+    {
+        return unitIdPlayer;
+    }
+
     // SETTERS
     public void SetName(string name)
     {
@@ -116,6 +128,10 @@ public abstract class UnitObject : MonoBehaviour
         this.price = (price >= 0)
             ? price : this.price;
     }
+    public void SetTargetType(TargetType targetType)
+    {
+        this.targetType = targetType;
+    }
 
     // INITIALISATION
     protected virtual void Start()
@@ -123,7 +139,101 @@ public abstract class UnitObject : MonoBehaviour
         currentHp = unitHpMax;
     }
 
+    // DEPLACEMENT
+    protected void MoveToTarget(Transform target)
+    {
+        float distance = Vector2.Distance(
+            transform.position,
+            target.position
+        );
+
+        if (distance <= GetRange())
+        {
+            return;
+        }
+
+        Vector2 direction = (
+            target.position - transform.position
+        ).normalized;
+
+        transform.position +=
+            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
+    }
+
+    public void AddMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier *= multiplier;
+    }
+    public void RemoveMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier /= multiplier;
+    }
+
+    public void AddAtkSpeedMultiplier(float multiplier)
+    {
+        atkSpeedMultiplier *= multiplier;
+    }
+    public void RemoveAtkSpeedMultiplier(float multiplier)
+    {
+        atkSpeedMultiplier /= multiplier;
+    }
+
     // COMBAT
+    protected GameObject FindClosestEnemyTarget()
+    {
+        GameObject closestTarget = null;
+        float closestDistance = Mathf.Infinity;
+
+        // Cherche les unités ennemies
+        if (targetType == TargetType.Unit || targetType == TargetType.Both)
+        {
+            UnitObject[] units = FindObjectsByType<UnitObject>();
+
+            foreach (UnitObject unit in units)
+            {
+                // Ne se cible pas lui-même
+                if (unit == this)
+                    continue;
+
+                // Même joueur = allié
+                if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
+                    continue;
+
+                float distance = Vector2.Distance(
+                    transform.position,
+                    unit.transform.position
+                );
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestTarget = unit.gameObject;
+                }
+            }
+        }
+
+        // Cherche les bâtiments ennemis
+        if (targetType == TargetType.Building || targetType == TargetType.Both)
+        {
+            BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
+
+            foreach (BuildingObject building in buildings)
+            {
+                float distance = Vector2.Distance(
+                    transform.position,
+                    building.transform.position
+                );
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestTarget = building.gameObject;
+                }
+            }
+        }
+
+        return closestTarget;
+    }
     public void TakeDamage(int damage)
     {
         currentHp -= (damage > 0) ? damage : 0;
@@ -134,7 +244,6 @@ public abstract class UnitObject : MonoBehaviour
             Die();
         }
     }
-
     protected virtual void Die()
     {
         Destroy(gameObject);
