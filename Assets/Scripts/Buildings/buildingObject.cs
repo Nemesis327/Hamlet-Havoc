@@ -1,9 +1,6 @@
-using PlasticPipe.PlasticProtocol.Messages;
 using UnityEngine;
-using UnityEngine.UIElements;
 
-
-public abstract class buildingObject : MonoBehaviour
+public abstract class BuildingObject : MonoBehaviour
 {
     [Header("Identity")]
     [SerializeField] private string buildingName;
