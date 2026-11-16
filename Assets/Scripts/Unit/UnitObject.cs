@@ -6,6 +6,7 @@ public abstract class UnitObject : MonoBehaviour
     [SerializeField] private string unitName;
     [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
+    [SerializeField] private TargetType targetType;
 
     [Header("Stats")]
     [SerializeField] private int unitHpMax;
@@ -15,8 +16,7 @@ public abstract class UnitObject : MonoBehaviour
     [SerializeField] private float unitMoveSpeed;
     [SerializeField] private float unitRange;
 
-    private int unitIdPlayer;   //A relier a l'id du joueur
-    private GameObject target;
+    private int unitIdPlayer; // À relier à l'id du joueur
     private int currentHp;
 
     // GETTERS
@@ -68,6 +68,40 @@ public abstract class UnitObject : MonoBehaviour
     {
         return unitAtkOnBuilding / unitAtkSpeed;
     }
+    public TargetType GetTargetType()
+    {
+        return targetType;
+    }
+    public int GetUnitIdPlayer()
+    {
+        return unitIdPlayer;
+    }
+
+    // SETTERS
+    public void SetAtkOnEnemy(int atk)
+    {
+        this.unitAtkOnEnemy = (atk >= 0) ? atk : this.unitAtkOnEnemy;
+    }
+    public void SetAtkOnBuilding(int atk)
+    {
+        this.unitAtkOnBuilding = (atk >= 0) ? atk : this.unitAtkOnBuilding;
+    }
+    public void SetAtkSpeed(float atkSpeed)
+    {
+        this.unitAtkSpeed = (atkSpeed > 0) ? atkSpeed : this.unitAtkSpeed;
+    }
+    public void SetMoveSpeed(float moveSpeed)
+    {
+        this.unitMoveSpeed = (moveSpeed > 0) ? moveSpeed : this.unitMoveSpeed;
+    }
+    public void SetRange(float range)
+    {
+        this.unitRange = (range >= 0) ? range : this.unitRange;
+    }
+    public void SetPrice(int price)
+    {
+        this.price = (price > 0) ? price : this.price;
+    }
 
     // INITIALISATION
     protected virtual void Start()
@@ -75,7 +109,83 @@ public abstract class UnitObject : MonoBehaviour
         currentHp = unitHpMax;
     }
 
+    // DEPLACEMENT
+    protected void MoveToTarget(Transform target)
+    {
+        float distance = Vector2.Distance(
+            transform.position,
+            target.position
+        );
+
+        if (distance <= GetRange())
+        {
+            return;
+        }
+
+        Vector2 direction = (
+            target.position - transform.position
+        ).normalized;
+
+        transform.position +=
+            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
+    }
+
     // COMBAT
+    protected GameObject FindClosestEnemyTarget()
+    {
+        GameObject closestTarget = null;
+        float closestDistance = Mathf.Infinity;
+
+        // Cherche les unités ennemies
+        if (targetType == TargetType.Unit || targetType == TargetType.Both)
+        {
+            UnitObject[] units = FindObjectsByType<UnitObject>();
+
+            foreach (UnitObject unit in units)
+            {
+                // Ne se cible pas lui-même
+                if (unit == this)
+                    continue;
+
+                // Même joueur = allié
+                if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
+                    continue;
+
+                float distance = Vector2.Distance(
+                    transform.position,
+                    unit.transform.position
+                );
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestTarget = unit.gameObject;
+                }
+            }
+        }
+
+        // Cherche les bâtiments ennemis
+        if (targetType == TargetType.Building || targetType == TargetType.Both)
+        {
+            BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
+
+            foreach (BuildingObject building in buildings)
+            {
+                float distance = Vector2.Distance(
+                    transform.position,
+                    building.transform.position
+                );
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestTarget = building.gameObject;
+                }
+            }
+        }
+
+        return closestTarget;
+    }
     public void TakeDamage(int damage)
     {
         currentHp -= damage;
@@ -86,7 +196,6 @@ public abstract class UnitObject : MonoBehaviour
             Die();
         }
     }
-
     protected virtual void Die()
     {
         Destroy(gameObject);
