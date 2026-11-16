@@ -16,8 +16,10 @@ public abstract class UnitObject : MonoBehaviour
     [SerializeField] private float unitMoveSpeed;
     [SerializeField] private float unitRange;
 
-    private int unitIdPlayer; // À relier à l'id du joueur
+    [SerializeField] private int unitIdPlayer; // À relier à l'id du joueur (donc plus serializefield)
     private int currentHp;
+    private float moveSpeedMultiplier = 1f;
+    private float atkSpeedMultiplier = 1f;
 
     // GETTERS
     public string GetName()
@@ -46,11 +48,11 @@ public abstract class UnitObject : MonoBehaviour
     }
     public float GetAtkSpeed()
     {
-        return unitAtkSpeed;
+        return unitAtkSpeed * atkSpeedMultiplier;
     }
     public float GetMoveSpeed()
     {
-        return unitMoveSpeed;
+        return unitMoveSpeed * moveSpeedMultiplier;
     }
     public float GetRange()
     {
@@ -128,6 +130,24 @@ public abstract class UnitObject : MonoBehaviour
 
         transform.position +=
             (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
+    }
+
+    public void AddMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier *= multiplier;
+    }
+    public void RemoveMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier /= multiplier;
+    }
+
+    public void AddAtkSpeedMultiplier(float multiplier)
+    {
+        atkSpeedMultiplier *= multiplier;
+    }
+    public void RemoveAtkSpeedMultiplier(float multiplier)
+    {
+        atkSpeedMultiplier /= multiplier;
     }
 
     // COMBAT
