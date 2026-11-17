@@ -110,6 +110,7 @@ MonoBehaviour:
   buildingSprite: {fileID: 0}
   price: 50
   size: {x: 2, y: 2}
+  exclusionRadius: 1
   buildingHpMax: 150
 --- !u!61 &-3542167968887440110
 BoxCollider2D:
