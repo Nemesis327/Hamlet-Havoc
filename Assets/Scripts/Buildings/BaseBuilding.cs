@@ -1,8 +1,8 @@
 using UnityEngine;
 
-public class BaseBuilding : buildingObject
+public class BaseBuilding : BuildingObject
 {
-    private void Start()
+    private void Awake()
     {
         Behaviour();
     }
