@@ -110,6 +110,7 @@ MonoBehaviour:
   buildingSprite: {fileID: 0}
   price: 50
   size: {x: 2, y: 2}
+  exclusionRadius: 1
   buildingHpMax: 150
 --- !u!61 &-3542167968887440110
 BoxCollider2D:
@@ -141,11 +142,11 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.9375, y: 1}
+  m_Offset: {x: 1, y: 1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -155,5 +156,5 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.875, y: 2}
+  m_Size: {x: 2, y: 2}
   m_EdgeRadius: 0
