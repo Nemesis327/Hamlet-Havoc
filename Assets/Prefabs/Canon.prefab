@@ -103,15 +103,27 @@ MonoBehaviour:
   m_GameObject: {fileID: 6255057455088110160}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 21877ed844d384945bbf278493fa94f5, type: 3}
+  m_Script: {fileID: 11500000, guid: d143961939519dc4cafb16cbb28d6935, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
-  buildingName: canon
+  teamId: 1
+  armor: 2
+  showHealthBar: 1
+  buildingName: Canon
+  description: "D\xE9fense qui tire des boulets sur les unit\xE9s ennemies \xE0 port\xE9e."
   buildingSprite: {fileID: 0}
-  price: 5
+  price: 150
   size: {x: 1, y: 1}
-  exclusionRadius: 1
-  buildingHpMax: 50
+  exclusionRadius: 0
+  buildingHpMax: 300
+  scoreValue: 2
+  isCentral: 0
+  attackDamage: 20
+  attackRange: 6
+  attackCooldown: 1.5
+  splashRadius: 0.6
+  projectilePrefab: {fileID: 6033121156326411599, guid: e6e6f4d43cf740f4d97a4b09107c0af8, type: 3}
+  projectileSpeed: 8
 --- !u!61 &6078491130905586835
 BoxCollider2D:
   m_ObjectHideFlags: 0

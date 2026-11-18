@@ -197,17 +197,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e44f432a738cca4988782d23553706c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Archer
+  teamId: 2
+  armor: 0
+  showHealthBar: 1
   unitName: Archer
+  description: "Tireur \xE0 distance. Ses fl\xE8ches peuvent empoisonner, br\xFBler ou paralyser."
   unitSprite: {fileID: -7132172409892320828, guid: 8c134053738b0f64c8aff348501fe0a1, type: 3}
   price: 50
   targetType: 2
-  unitHpMax: 50
-  unitAtkOnEnemy: 25
-  unitAtkOnBuilding: 10
+  housingSpace: 1
+  unitHpMax: 60
+  unitAtkOnEnemy: 18
+  unitAtkOnBuilding: 12
   unitAtkSpeed: 1
   unitMoveSpeed: 2
-  unitRange: 5
+  unitRange: 4.5
   arrowPrefab: {fileID: 5497433493876480907, guid: 88e58b753fd253c4997a369f4561fcf2, type: 3}
+  arrowSpeed: 11
+  effectChance: 30
+  poisonChance: 33.3
+  burnChance: 33.4
+  paralysisChance: 33.3
 --- !u!4 &3555419938402518726 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}

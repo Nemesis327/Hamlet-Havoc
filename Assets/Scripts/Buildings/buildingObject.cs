@@ -1,103 +1,92 @@
+using System;
 using UnityEngine;
 
-public abstract class BuildingObject : MonoBehaviour
+/// <summary>
+/// Base de tous les bâtiments : identité, coût, emprise sur la grille, PV et score.
+/// Les comportements (défense, piège, passif) sont dans les classes filles.
+/// </summary>
+public abstract class BuildingObject : Combatant
 {
+    /// <summary>Déclenché quand le GameObject est détruit (mort, revente, nettoyage) : sert à libérer la grille.</summary>
+    public event Action<BuildingObject> Destroyed;
+
+    /// <summary>Déclenché quand un bâtiment est détruit au combat (pas lors d'une revente) : sert au score.</summary>
+    public static event Action<BuildingObject> BuildingKilled;
+
     [Header("Identity")]
     [SerializeField] private string buildingName;
+    [SerializeField, TextArea(2, 4)] private string description;
     [SerializeField] private Sprite buildingSprite;
     [SerializeField] private int price;
     [SerializeField] private Vector2Int size;
-    [SerializeField, Min(0)] private int exclusionRadius = 1;
+    [Tooltip("Cases libres imposées autour du bâtiment (0 = les bâtiments peuvent se coller).")]
+    [SerializeField, Min(0)] private int exclusionRadius;
 
     [Header("Stats")]
     [SerializeField] private int buildingHpMax;
+    [Tooltip("Points gagnés par l'attaquant quand ce bâtiment est détruit.")]
+    [SerializeField, Min(0)] private int scoreValue = 1;
+    [Tooltip("Bâtiment central : sa destruction fait gagner la manche immédiatement.")]
+    [SerializeField] private bool isCentral;
 
-    private int currentHp;
+    public override int MaxHealth => buildingHpMax;
+    public override bool IsBuilding => true;
+    /// <summary>Vrai pour les bâtiments qui attaquent (ciblés en priorité par certaines unités).</summary>
+    public virtual bool IsDefensive => false;
+    /// <summary>Catégorie affichée dans l'interface.</summary>
+    public virtual string CategoryLabel => "Passif";
+    /// <summary>Vrai si on peut en poser plusieurs en maintenant le clic (ex. remparts).</summary>
+    public virtual bool SupportsDragPlacement => false;
 
-    public string GetName()
-    {
-        return buildingName;
-    }
-
-    public Sprite GetSprite()
-    {
-        return buildingSprite;
-    }
-
-    public int GetHpMax()
-    {
-        return buildingHpMax;
-    }
-
-    public int GetHp()
-    {
-        return currentHp;
-    }
-
-    public int GetPrice()
-    {
-        return price;
-    }
-
-    public Vector2Int GetSize()
-    {
-        return size;
-    }
-
-    public int GetExclusionRadius()
-    {
-        return exclusionRadius;
-    }
+    // GETTERS
+    public string GetName() { return buildingName; }
+    public string GetDescription() { return description; }
+    public Sprite GetSprite() { return buildingSprite; }
+    public int GetHpMax() { return buildingHpMax; }
+    public int GetHp() { return CurrentHealth; }
+    public int GetPrice() { return price; }
+    public Vector2Int GetSize() { return size; }
+    public int GetExclusionRadius() { return exclusionRadius; }
+    public int GetScoreValue() { return scoreValue; }
+    public bool IsCentral() { return isCentral; }
 
     // SETTERS
-    public void SetName(string name) { this.buildingName = name; }
-    public void SetSprite(Sprite sprite) { this.buildingSprite = sprite; }
-    public void SetHpMax(int hpMax) {
-        this.buildingHpMax = (hpMax > 0) ? hpMax :
-            buildingHpMax;
-    }
-    public void SetHp(int hp)
+    public void SetName(string name) { buildingName = name; }
+    public void SetDescription(string text) { description = text; }
+    public void SetSprite(Sprite sprite) { buildingSprite = sprite; }
+    public void SetHpMax(int hpMax) { buildingHpMax = (hpMax > 0) ? hpMax : buildingHpMax; }
+    public void SetHp(int hp) { SetCurrentHealth(hp); }
+    public void SetPrice(int value) { price = (value >= 0) ? value : price; }
+    public void SetSize(Vector2Int value)
     {
-        if (hp >= 0 && hp <= buildingHpMax)
-            this.currentHp = hp;
+        if (value.x >= 0 && value.y >= 0)
+            size = value;
     }
-    public void SetPrice(int price) {
-        this.price = (price >= 0) ? price : this.price;
-    }
-    public void SetSize(Vector2Int size) {
-        if(size.x >= 0 && size.y >= 0)
-            this.size = size;
-    }
-   
-    // INITIALISATION
-    protected virtual void Start()
-    {
-        currentHp = buildingHpMax;
-    }
-
-    public void TakeDamage(int damage)
-    {
-        currentHp -= (damage > 0) ? damage : 0;
-
-        if (currentHp <= 0)
-        {
-            currentHp = 0;
-            Die();
-        }
-    }
+    public void SetExclusionRadius(int value) { if (value >= 0) exclusionRadius = value; }
+    public void SetScoreValue(int value) { if (value >= 0) scoreValue = value; }
+    public void SetCentral(bool value) { isCentral = value; }
 
     [ContextMenu("JustDie LOL")]
-    protected virtual void Die()
-    {
-        //Unlock des cases dans BuildingDestroyer.cs
+    private void DebugKill() => TakeDamage(CurrentHealth + Armor);
 
-        Destroy(gameObject);
+    protected override void Die()
+    {
+        BuildingKilled?.Invoke(this);
+        base.Die();
     }
 
     protected virtual void OnDestroy()
     {
-        if (GridManager.Instance != null)
-            GridManager.Instance.UnregisterBuilding(this);
+        Destroyed?.Invoke(this);
+    }
+
+    public override string GetStatsDescription()
+    {
+        string text = base.GetStatsDescription();
+        text += "\nTaille : " + size.x + "x" + size.y;
+        if (scoreValue > 0) text += "\nScore : " + scoreValue;
+        if (isCentral) text += "\nBâtiment central";
+        return text;
     }
 
     public abstract void Behaviour();
