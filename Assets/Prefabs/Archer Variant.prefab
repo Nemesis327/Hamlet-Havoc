@@ -207,7 +207,12 @@ MonoBehaviour:
   unitAtkSpeed: 1
   unitMoveSpeed: 2
   unitRange: 5
+  unitIdPlayer: 0
   arrowPrefab: {fileID: 5497433493876480907, guid: 88e58b753fd253c4997a369f4561fcf2, type: 3}
+  effectChance: 30
+  poisonChance: 33.3
+  burnChance: 33.4
+  paralysisChance: 33.3
 --- !u!4 &3555419938402518726 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}

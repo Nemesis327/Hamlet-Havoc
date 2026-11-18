@@ -220,3 +220,4 @@ MonoBehaviour:
   unitAtkSpeed: 1
   unitMoveSpeed: 1
   unitRange: 1
+  unitIdPlayer: 0
