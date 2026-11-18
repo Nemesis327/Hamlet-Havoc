@@ -39,7 +39,7 @@ public class Arrow : MonoBehaviour
         if (unit != null)
         {
             unit.TakeDamage(damage);
-            ApplyEffect(unit);
+            ApplyEffect(other.gameObject);
 
             Destroy(gameObject);
             return;
@@ -50,36 +50,26 @@ public class Arrow : MonoBehaviour
         if (building != null)
         {
             building.TakeDamage(damage);
-            ApplyEffect(building);
+            ApplyEffect(other.gameObject);
 
             Destroy(gameObject);
         }
     }
 
-    private void ApplyEffect(UnitObject unit)
+    private void ApplyEffect(GameObject target)
     {
         ArrowEffectHandler handler =
-            unit.GetComponent<ArrowEffectHandler>();
+            target.GetComponent<ArrowEffectHandler>();
 
         if (handler == null)
         {
-            handler = unit.gameObject.AddComponent<ArrowEffectHandler>();
+            handler = target.AddComponent<ArrowEffectHandler>();
         }
 
-        handler.ApplyEffect(effectType);
-    }
-
-    private void ApplyEffect(BuildingObject building)
-    {
-        if (effectType != ArrowEffectType.Burn)
-            return;
-
-        ArrowEffectHandler handler =
-            building.GetComponent<ArrowEffectHandler>();
-
-        if (handler == null)
+        if (target.GetComponent<BuildingObject>() != null &&
+            effectType != ArrowEffectType.Burn)
         {
-            handler = building.gameObject.AddComponent<ArrowEffectHandler>();
+            return;
         }
 
         handler.ApplyEffect(effectType);
