@@ -1,253 +1,213 @@
 ﻿using UnityEngine;
 
-public abstract class UnitObject : MonoBehaviour
+/// <summary>
+/// Base de toutes les unités : caractéristiques, recherche de cible, déplacement et cadence d'attaque.
+/// Les classes filles définissent seulement la façon d'attaquer (<see cref="Attack"/>).
+/// </summary>
+public abstract class UnitObject : Combatant
 {
+    private const float RetargetInterval = 0.5f;
+
     [Header("Identity")]
     [SerializeField] private string unitName;
+    [SerializeField, TextArea(2, 4)] private string description;
     [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
     [SerializeField] private TargetType targetType;
+    [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
+    [SerializeField, Min(1)] private int housingSpace = 1;
 
     [Header("Stats")]
     [SerializeField] private int unitHpMax;
     [SerializeField] private int unitAtkOnEnemy;
     [SerializeField] private int unitAtkOnBuilding;
+    [Tooltip("Secondes entre deux attaques (plus petit = plus rapide).")]
     [SerializeField] private float unitAtkSpeed;
+    [Tooltip("Cases par seconde.")]
     [SerializeField] private float unitMoveSpeed;
+    [Tooltip("Portée en cases, mesurée jusqu'au bord de la cible.")]
     [SerializeField] private float unitRange;
 
-    [SerializeField] private int unitIdPlayer; // À relier à l'id du joueur (donc plus serializefield)
-    private int currentHp;
     private float moveSpeedMultiplier = 1f;
     private float atkSpeedMultiplier = 1f;
+    private Combatant target;
+    private float attackTimer;
+    private float retargetTimer;
+    private SpriteRenderer visual;
+
+    public override int MaxHealth => unitHpMax;
+    protected Combatant CurrentTarget => target;
 
     // GETTERS
-    public string GetName()
-    {
-        return unitName;
-    }
-    public Sprite GetSprite()
-    {
-        return unitSprite;
-    }
-    public int GetHpMax()
-    {
-        return unitHpMax;
-    }
-    public int GetHp()
-    {
-        return currentHp;
-    }
-    public int GetAtkOnEnemy()
-    {
-        return unitAtkOnEnemy;
-    }
-    public int GetAtkOnBuilding()
-    {
-        return unitAtkOnBuilding;
-    }
-    public float GetAtkSpeed()
-    {
-        return unitAtkSpeed * atkSpeedMultiplier;
-    }
-    public float GetMoveSpeed()
-    {
-        return unitMoveSpeed * moveSpeedMultiplier;
-    }
-    public float GetRange()
-    {
-        return unitRange;
-    }
-    public int GetPrice()
-    {
-        return price;
-    }
-    public float GetDpsOnEnemy()
-    {
-        return unitAtkOnEnemy / unitAtkSpeed;
-    }
-    public float GetDpsOnBuilding()
-    {
-        return unitAtkOnBuilding / unitAtkSpeed;
-    }
-    public TargetType GetTargetType()
-    {
-        return targetType;
-    }
-    public int GetUnitIdPlayer()
-    {
-        return unitIdPlayer;
-    }
+    public string GetName() { return unitName; }
+    public string GetDescription() { return description; }
+    public Sprite GetSprite() { return unitSprite; }
+    public int GetHpMax() { return unitHpMax; }
+    public int GetHp() { return CurrentHealth; }
+    public int GetAtkOnEnemy() { return unitAtkOnEnemy; }
+    public int GetAtkOnBuilding() { return unitAtkOnBuilding; }
+    public float GetAtkSpeed() { return unitAtkSpeed * atkSpeedMultiplier; }
+    public float GetMoveSpeed() { return unitMoveSpeed * moveSpeedMultiplier; }
+    public float GetRange() { return unitRange; }
+    public int GetPrice() { return price; }
+    public int GetHousingSpace() { return housingSpace; }
+    public float GetDpsOnEnemy() { return unitAtkSpeed > 0f ? unitAtkOnEnemy / unitAtkSpeed : 0f; }
+    public float GetDpsOnBuilding() { return unitAtkSpeed > 0f ? unitAtkOnBuilding / unitAtkSpeed : 0f; }
+    public TargetType GetTargetType() { return targetType; }
+    public int GetUnitIdPlayer() { return TeamId; }
 
     // SETTERS
-    public void SetName(string name)
+    public void SetName(string name) { unitName = name; }
+    public void SetDescription(string text) { description = text; }
+    public void SetSprite(Sprite sprite) { unitSprite = sprite; }
+    public void SetHpMax(int hpMax) { unitHpMax = (hpMax > 0) ? hpMax : unitHpMax; }
+    public void SetHp(int hp) { SetCurrentHealth(hp); }
+    public void SetAtkOnEnemy(int atk) { unitAtkOnEnemy = (atk > 0) ? atk : unitAtkOnEnemy; }
+    public void SetAtkOnBuilding(int atk) { unitAtkOnBuilding = (atk > 0) ? atk : unitAtkOnBuilding; }
+    public void SetAtkSpeed(float speed) { unitAtkSpeed = (speed > 0) ? speed : unitAtkSpeed; }
+    public void SetSpeed(float speed) { unitMoveSpeed = (speed > 0) ? speed : unitMoveSpeed; }
+    public void SetRange(float range) { unitRange = (range > 0) ? range : unitRange; }
+    public void SetPrice(int value) { price = (value >= 0) ? value : price; }
+    public void SetHousingSpace(int value) { if (value > 0) housingSpace = value; }
+    public void SetTargetType(TargetType value) { targetType = value; }
+    public void SetUnitIdPlayer(int id) { SetTeamId(id); }
+
+    public void AddMoveSpeedMultiplier(float multiplier) { if (multiplier > 0f) moveSpeedMultiplier *= multiplier; }
+    public void RemoveMoveSpeedMultiplier(float multiplier) { if (multiplier > 0f) moveSpeedMultiplier /= multiplier; }
+    public void AddAtkSpeedMultiplier(float multiplier) { if (multiplier > 0f) atkSpeedMultiplier *= multiplier; }
+    public void RemoveAtkSpeedMultiplier(float multiplier) { if (multiplier > 0f) atkSpeedMultiplier /= multiplier; }
+
+    protected override void Awake()
     {
-        this.unitName = name;
-    }
-    public void SetSprite(Sprite sprite)
-    {
-        this.unitSprite = sprite;
-    }
-    public void SetHpMax(int hpMax)
-    {
-        this.unitHpMax = (hpMax > 0) ? hpMax : this.unitHpMax;
-    }
-    public void SetHp(int hp)
-    {
-        if(hp >= 0 && hp <= unitHpMax)
-            this.currentHp = hp;
-    }
-    public void SetAtkOnEnemy(int atk)
-    {
-        this.unitAtkOnEnemy = (atk > 0)
-            ? atk: this.unitAtkOnEnemy;
-    }
-    public void SetAtkOnBuilding(int atk)
-    {
-        this.unitAtkOnBuilding = (atk > 0)
-            ? atk : this.unitAtkOnBuilding;
-    }
-    public void SetAtkSpeed(float speed)
-    {
-        this.unitAtkSpeed = (speed > 0)
-            ? speed : this.unitAtkSpeed;
-    }
-    public void SetSpeed(float speed)
-    {
-        this.unitMoveSpeed = (speed > 0)
-            ? speed : this.unitMoveSpeed;
-    }
-    public void SetRange(float range)
-    {
-        this.unitRange = (range > 0)
-            ? range : this.unitRange;
-    }
-    public void SetPrice(int price)
-    {
-        this.price = (price >= 0)
-            ? price : this.price;
-    }
-    public void SetTargetType(TargetType targetType)
-    {
-        this.targetType = targetType;
+        base.Awake();
+        visual = FindVisual();
     }
 
-    // INITIALISATION
-    protected virtual void Start()
+    private SpriteRenderer FindVisual()
     {
-        currentHp = unitHpMax;
-    }
-
-    // DEPLACEMENT
-    protected void MoveToTarget(Transform target)
-    {
-        float distance = Vector2.Distance(
-            transform.position,
-            target.position
-        );
-
-        if (distance <= GetRange())
+        SpriteRenderer found = null;
+        foreach (SpriteRenderer spriteRenderer in GetComponentsInChildren<SpriteRenderer>(true))
         {
-            return;
+            if (spriteRenderer.sprite == null) continue;
+            // Les unités passent devant les bâtiments.
+            spriteRenderer.sortingOrder = Mathf.Max(spriteRenderer.sortingOrder, 10);
+            if (found == null) found = spriteRenderer;
+        }
+        return found;
+    }
+
+    protected virtual void Update() => Behaviour();
+
+    public virtual void Behaviour()
+    {
+        attackTimer -= Time.deltaTime;
+        retargetTimer -= Time.deltaTime;
+
+        bool targetLost = target == null || !target.IsAlive;
+        if (targetLost || retargetTimer <= 0f)
+        {
+            // On ne lâche pas une cible qu'on est en train de frapper.
+            if (targetLost || !IsInRange(target)) target = FindTarget();
+            retargetTimer = RetargetInterval;
         }
 
-        Vector2 direction = (
-            target.position - transform.position
-        ).normalized;
+        if (target == null) return;
 
-        transform.position +=
-            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
-    }
-
-    public void AddMoveSpeedMultiplier(float multiplier)
-    {
-        moveSpeedMultiplier *= multiplier;
-    }
-    public void RemoveMoveSpeedMultiplier(float multiplier)
-    {
-        moveSpeedMultiplier /= multiplier;
-    }
-
-    public void AddAtkSpeedMultiplier(float multiplier)
-    {
-        atkSpeedMultiplier *= multiplier;
-    }
-    public void RemoveAtkSpeedMultiplier(float multiplier)
-    {
-        atkSpeedMultiplier /= multiplier;
-    }
-
-    // COMBAT
-    protected GameObject FindClosestEnemyTarget()
-    {
-        GameObject closestTarget = null;
-        float closestDistance = Mathf.Infinity;
-
-        // Cherche les unités ennemies
-        if (targetType == TargetType.Unit || targetType == TargetType.Both)
+        if (IsInRange(target))
         {
-            UnitObject[] units = FindObjectsByType<UnitObject>();
-
-            foreach (UnitObject unit in units)
+            if (attackTimer <= 0f)
             {
-                // Ne se cible pas lui-même
-                if (unit == this)
-                    continue;
-
-                // Même joueur = allié
-                if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
-                    continue;
-
-                float distance = Vector2.Distance(
-                    transform.position,
-                    unit.transform.position
-                );
-
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTarget = unit.gameObject;
-                }
+                FaceTowards(target.AimPoint);
+                Attack(target);
+                attackTimer = Mathf.Max(0.05f, GetAtkSpeed());
             }
         }
-
-        // Cherche les bâtiments ennemis
-        if (targetType == TargetType.Building || targetType == TargetType.Both)
+        else
         {
-            BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
-
-            foreach (BuildingObject building in buildings)
-            {
-                float distance = Vector2.Distance(
-                    transform.position,
-                    building.transform.position
-                );
-
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTarget = building.gameObject;
-                }
-            }
-        }
-
-        return closestTarget;
-    }
-    public void TakeDamage(int damage)
-    {
-        currentHp -= (damage > 0) ? damage : 0;
-
-        if (currentHp <= 0)
-        {
-            currentHp = 0;
-            Die();
+            MoveTowards(target);
         }
     }
-    protected virtual void Die()
+
+    protected bool IsInRange(Combatant other)
     {
-        Destroy(gameObject);
+        return other != null && other.DistanceFrom(AimPoint) <= unitRange;
     }
 
-    // COMPORTEMENT
-    public abstract void Behaviour();
+    /// <summary>Choisit la cible selon <see cref="targetType"/>.</summary>
+    protected virtual Combatant FindTarget()
+    {
+        Vector2 from = AimPoint;
+        switch (targetType)
+        {
+            case TargetType.Unit:
+                return FindClosestEnemy(TeamId, from, float.PositiveInfinity, c => !c.IsBuilding);
+            case TargetType.Building:
+                return FindClosestEnemy(TeamId, from, float.PositiveInfinity, c => c.IsBuilding);
+            case TargetType.Defense:
+                Combatant defense = FindClosestEnemy(TeamId, from, float.PositiveInfinity, c => c is BuildingObject b && b.IsDefensive);
+                return defense != null ? defense : FindClosestEnemy(TeamId, from, float.PositiveInfinity, c => c.IsBuilding);
+            default:
+                return FindClosestEnemy(TeamId, from, float.PositiveInfinity);
+        }
+    }
+
+    protected void MoveTowards(Combatant other)
+    {
+        float speed = GetMoveSpeed();
+        if (other == null || speed <= 0f) return;
+
+        Vector3 destination = other.VisualBounds.ClosestPoint(AimPoint);
+        Vector2 delta = destination - AimPoint;
+        if (delta.sqrMagnitude < 0.0001f) return;
+
+        float step = Mathf.Min(speed * Time.deltaTime, Mathf.Max(0f, delta.magnitude - unitRange * 0.9f));
+        transform.position += (Vector3)(delta.normalized * step);
+        FaceTowards(destination);
+    }
+
+    // Ancienne API conservée pour les scripts existants.
+    protected void MoveToTarget(Transform targetTransform)
+    {
+        if (targetTransform == null) return;
+        Combatant other = targetTransform.GetComponent<Combatant>();
+        if (other != null) MoveTowards(other);
+    }
+
+    protected void FaceTowards(Vector3 point)
+    {
+        if (visual == null) return;
+        float dx = point.x - transform.position.x;
+        if (Mathf.Abs(dx) > 0.01f) visual.flipX = dx < 0f;
+    }
+
+    /// <summary>Dégâts adaptés au type de cible.</summary>
+    protected int GetDamageAgainst(Combatant other)
+    {
+        return other != null && other.IsBuilding ? unitAtkOnBuilding : unitAtkOnEnemy;
+    }
+
+    /// <summary>Réalise une attaque sur une cible à portée.</summary>
+    protected abstract void Attack(Combatant other);
+
+    public override string GetStatsDescription()
+    {
+        string text = base.GetStatsDescription();
+        text += "\nAttaque unités : " + unitAtkOnEnemy + " (" + GetDpsOnEnemy().ToString("0.#") + "/s)";
+        text += "\nAttaque bâtiments : " + unitAtkOnBuilding + " (" + GetDpsOnBuilding().ToString("0.#") + "/s)";
+        text += "\nVitesse : " + unitMoveSpeed.ToString("0.#") + "  Portée : " + unitRange.ToString("0.#");
+        text += "\nCible : " + TargetLabel(targetType);
+        text += "\nPlace : " + housingSpace;
+        return text;
+    }
+
+    private static string TargetLabel(TargetType type)
+    {
+        switch (type)
+        {
+            case TargetType.Unit: return "unités";
+            case TargetType.Building: return "bâtiments";
+            case TargetType.Defense: return "défenses";
+            default: return "tout";
+        }
+    }
 }

@@ -184,3 +184,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a751045a00c9ed4d8e843fc17f3ba85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Arrow
+  spriteAngleOffset: 0
+  rotateTowardsTarget: 1
+  arcHeight: 0.3
