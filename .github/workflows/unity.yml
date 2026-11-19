@@ -125,6 +125,37 @@ jobs:
         with:
           lfs: true
 
+      # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
+      # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          tool-cache: true
+          docker-images: true
+          swap-storage: true
+
+      # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
+      # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
+      # classique (overlay2, une seule copie) sur le disque qui a le plus de place (/ ou /mnt).
+      - name: Stockage Docker
+        run: |
+          echo "Avant :"; df -h / /mnt
+          root_free=$(df --output=avail -B1 / | tail -1)
+          mnt_free=$(df --output=avail -B1 /mnt | tail -1)
+          if [ "$mnt_free" -gt "$root_free" ]; then data_root=/mnt/docker; else data_root=/var/lib/docker; fi
+          sudo systemctl stop docker.socket docker
+          sudo mkdir -p "$data_root"
+          conf=/etc/docker/daemon.json
+          [ -s "$conf" ] || echo '{}' | sudo tee "$conf" > /dev/null
+          sudo jq --arg r "$data_root" '. + {"data-root": $r, "features": {"containerd-snapshotter": false}}' "$conf" | sudo tee "$conf.new" > /dev/null
+          sudo mv "$conf.new" "$conf"
+          sudo systemctl start docker
+          docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
+          echo "Après :"; df -h / /mnt
+
       - uses: actions/cache@v4
         with:
           path: Library
@@ -170,14 +201,36 @@ jobs:
           lfs: true
           fetch-depth: 0 # nécessaire au versioning sémantique à partir des tags
 
-      # L'image Docker d'Unity est volumineuse : on libère de la place sur le runner
+      # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
+      # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
       - uses: jlumbroso/free-disk-space@v1.3.1
         with:
           android: true
           dotnet: true
           haskell: true
-          large-packages: false
-          tool-cache: false
+          large-packages: true
+          tool-cache: true
+          docker-images: true
+          swap-storage: true
+
+      # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
+      # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
+      # classique (overlay2, une seule copie) sur le disque qui a le plus de place (/ ou /mnt).
+      - name: Stockage Docker
+        run: |
+          echo "Avant :"; df -h / /mnt
+          root_free=$(df --output=avail -B1 / | tail -1)
+          mnt_free=$(df --output=avail -B1 /mnt | tail -1)
+          if [ "$mnt_free" -gt "$root_free" ]; then data_root=/mnt/docker; else data_root=/var/lib/docker; fi
+          sudo systemctl stop docker.socket docker
+          sudo mkdir -p "$data_root"
+          conf=/etc/docker/daemon.json
+          [ -s "$conf" ] || echo '{}' | sudo tee "$conf" > /dev/null
+          sudo jq --arg r "$data_root" '. + {"data-root": $r, "features": {"containerd-snapshotter": false}}' "$conf" | sudo tee "$conf.new" > /dev/null
+          sudo mv "$conf.new" "$conf"
+          sudo systemctl start docker
+          docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
+          echo "Après :"; df -h / /mnt
 
       - uses: actions/cache@v4
         with:
