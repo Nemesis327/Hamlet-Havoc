@@ -137,19 +137,24 @@ jobs:
           docker-images: true
           swap-storage: true
 
-      # Le disque principal reste trop petit pour l'image Unity 6 (stockage containerd :
-      # couches compressées + extraites). On place Docker sur le second disque /mnt.
-      - name: Stockage Docker sur /mnt
+      # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
+      # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
+      # classique (overlay2, une seule copie) sur le disque qui a le plus de place (/ ou /mnt).
+      - name: Stockage Docker
         run: |
-          df -h / /mnt
-          sudo systemctl stop docker.socket docker containerd
-          for d in docker containerd; do
-            sudo mkdir -p "/mnt/$d" "/var/lib/$d"
-            sudo mount --bind "/mnt/$d" "/var/lib/$d"
-          done
-          sudo systemctl start containerd docker
+          echo "Avant :"; df -h / /mnt
+          root_free=$(df --output=avail -B1 / | tail -1)
+          mnt_free=$(df --output=avail -B1 /mnt | tail -1)
+          if [ "$mnt_free" -gt "$root_free" ]; then data_root=/mnt/docker; else data_root=/var/lib/docker; fi
+          sudo systemctl stop docker.socket docker
+          sudo mkdir -p "$data_root"
+          conf=/etc/docker/daemon.json
+          [ -s "$conf" ] || echo '{}' | sudo tee "$conf" > /dev/null
+          sudo jq --arg r "$data_root" '. + {"data-root": $r, "features": {"containerd-snapshotter": false}}' "$conf" | sudo tee "$conf.new" > /dev/null
+          sudo mv "$conf.new" "$conf"
+          sudo systemctl start docker
           docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
-          df -h / /mnt
+          echo "Après :"; df -h / /mnt
 
       - uses: actions/cache@v4
         with:
@@ -208,19 +213,24 @@ jobs:
           docker-images: true
           swap-storage: true
 
-      # Le disque principal reste trop petit pour l'image Unity 6 (stockage containerd :
-      # couches compressées + extraites). On place Docker sur le second disque /mnt.
-      - name: Stockage Docker sur /mnt
+      # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
+      # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
+      # classique (overlay2, une seule copie) sur le disque qui a le plus de place (/ ou /mnt).
+      - name: Stockage Docker
         run: |
-          df -h / /mnt
-          sudo systemctl stop docker.socket docker containerd
-          for d in docker containerd; do
-            sudo mkdir -p "/mnt/$d" "/var/lib/$d"
-            sudo mount --bind "/mnt/$d" "/var/lib/$d"
-          done
-          sudo systemctl start containerd docker
+          echo "Avant :"; df -h / /mnt
+          root_free=$(df --output=avail -B1 / | tail -1)
+          mnt_free=$(df --output=avail -B1 /mnt | tail -1)
+          if [ "$mnt_free" -gt "$root_free" ]; then data_root=/mnt/docker; else data_root=/var/lib/docker; fi
+          sudo systemctl stop docker.socket docker
+          sudo mkdir -p "$data_root"
+          conf=/etc/docker/daemon.json
+          [ -s "$conf" ] || echo '{}' | sudo tee "$conf" > /dev/null
+          sudo jq --arg r "$data_root" '. + {"data-root": $r, "features": {"containerd-snapshotter": false}}' "$conf" | sudo tee "$conf.new" > /dev/null
+          sudo mv "$conf.new" "$conf"
+          sudo systemctl start docker
           docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
-          df -h / /mnt
+          echo "Après :"; df -h / /mnt
 
       - uses: actions/cache@v4
         with:
