@@ -125,6 +125,18 @@ jobs:
         with:
           lfs: true
 
+      # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
+      # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          tool-cache: true
+          docker-images: true
+          swap-storage: true
+
       - uses: actions/cache@v4
         with:
           path: Library
@@ -170,14 +182,17 @@ jobs:
           lfs: true
           fetch-depth: 0 # nécessaire au versioning sémantique à partir des tags
 
-      # L'image Docker d'Unity est volumineuse : on libère de la place sur le runner
+      # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
+      # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
       - uses: jlumbroso/free-disk-space@v1.3.1
         with:
           android: true
           dotnet: true
           haskell: true
-          large-packages: false
-          tool-cache: false
+          large-packages: true
+          tool-cache: true
+          docker-images: true
+          swap-storage: true
 
       - uses: actions/cache@v4
         with:
