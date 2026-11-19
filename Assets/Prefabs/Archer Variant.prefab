@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 64251644545802386}
   - component: {fileID: 9185653414072009830}
+  - component: {fileID: 4081870601140410205}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -27,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3, y: 3, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3555419938402518726}
@@ -79,9 +80,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7132172409892320828, guid: 8c134053738b0f64c8aff348501fe0a1, type: 3}
+  m_Sprite: {fileID: -13943045, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -92,6 +93,18 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &4081870601140410205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7924764972668387581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66c892bea26d6f44b9504680810c80dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Buildings::SpriteAnimator
 --- !u!1001 &536293876607547143
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -179,6 +192,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6159437640724973487}
+    - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3870586748272095775}
   m_SourcePrefab: {fileID: 100100000, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
 --- !u!1 &103179372825632487 stripped
 GameObject:
@@ -202,7 +218,7 @@ MonoBehaviour:
   showHealthBar: 1
   unitName: Archer
   description: "Tireur \xE0 distance. Ses fl\xE8ches peuvent empoisonner, br\xFBler ou paralyser."
-  unitSprite: {fileID: -7132172409892320828, guid: 8c134053738b0f64c8aff348501fe0a1, type: 3}
+  unitSprite: {fileID: -13943045, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
   price: 50
   targetType: 2
   housingSpace: 1
@@ -218,6 +234,60 @@ MonoBehaviour:
   poisonChance: 33.3
   burnChance: 33.4
   paralysisChance: 33.3
+--- !u!114 &3870586748272095775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 103179372825632487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ecfd3a05e4c44742a66cfedfe755447, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unit::UnitVisual
+  animator: {fileID: 4081870601140410205}
+  hitFlashColor: {r: 1, g: 0.45, b: 0.45, a: 1}
+  hitFlashDuration: 0.12
+  hitShake: 0.06
+  idle:
+    frames:
+    - {fileID: -13943045, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: 1200168440, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    framesPerSecond: 3
+    loop: 1
+  walk:
+    frames:
+    - {fileID: -1781179381, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: 1904687477, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -872658071, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: 1011307661, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    framesPerSecond: 8
+    loop: 1
+  attack:
+    frames:
+    - {fileID: -1265051074, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -143038406, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: 1361040822, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -221930270, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    framesPerSecond: 12
+    loop: 0
+  hit:
+    frames:
+    - {fileID: 1707748592, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -1540234295, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    framesPerSecond: 10
+    loop: 0
+  death:
+    frames:
+    - {fileID: 904738982, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -712813625, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -1292479574, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -1632031651, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    - {fileID: -632573851, guid: 13dafd12aeddbfb438e3cd55b583b563, type: 3}
+    framesPerSecond: 8
+    loop: 0
+  corpseFadeDuration: 0.8
 --- !u!4 &3555419938402518726 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}

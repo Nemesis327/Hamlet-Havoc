@@ -19,6 +19,9 @@ public class HealthBar : MonoBehaviour
         Combatant owner = GetComponent<Combatant>();
         Bounds bounds = owner != null ? owner.VisualBounds : new Bounds(transform.position, Vector3.one);
         width = Mathf.Clamp(bounds.size.x * 0.8f, 0.6f, 3f);
+        // La barre se place au-dessus du dessin (toit, tête...), pas seulement de la zone de collision.
+        foreach (SpriteRenderer spriteRenderer in GetComponentsInChildren<SpriteRenderer>())
+            if (spriteRenderer.sprite != null) bounds.Encapsulate(spriteRenderer.bounds.max);
 
         root = new GameObject("Health Bar").transform;
         root.SetParent(transform, false);

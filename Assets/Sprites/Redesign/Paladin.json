@@ -1,0 +1,130 @@
+{
+ "name": "Paladin",
+ "cellWidth": 28,
+ "cellHeight": 24,
+ "pivotX": 0.5,
+ "pivotY": 0.375,
+ "pixelsPerUnit": 16,
+ "textureHeight": 120,
+ "cells": [
+  {
+   "name": "Paladin_idle_0",
+   "anim": "idle",
+   "index": 0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "Paladin_idle_1",
+   "anim": "idle",
+   "index": 1,
+   "x": 28,
+   "y": 0
+  },
+  {
+   "name": "Paladin_walk_0",
+   "anim": "walk",
+   "index": 0,
+   "x": 0,
+   "y": 24
+  },
+  {
+   "name": "Paladin_walk_1",
+   "anim": "walk",
+   "index": 1,
+   "x": 28,
+   "y": 24
+  },
+  {
+   "name": "Paladin_walk_2",
+   "anim": "walk",
+   "index": 2,
+   "x": 56,
+   "y": 24
+  },
+  {
+   "name": "Paladin_walk_3",
+   "anim": "walk",
+   "index": 3,
+   "x": 84,
+   "y": 24
+  },
+  {
+   "name": "Paladin_attack_0",
+   "anim": "attack",
+   "index": 0,
+   "x": 0,
+   "y": 48
+  },
+  {
+   "name": "Paladin_attack_1",
+   "anim": "attack",
+   "index": 1,
+   "x": 28,
+   "y": 48
+  },
+  {
+   "name": "Paladin_attack_2",
+   "anim": "attack",
+   "index": 2,
+   "x": 56,
+   "y": 48
+  },
+  {
+   "name": "Paladin_attack_3",
+   "anim": "attack",
+   "index": 3,
+   "x": 84,
+   "y": 48
+  },
+  {
+   "name": "Paladin_hit_0",
+   "anim": "hit",
+   "index": 0,
+   "x": 0,
+   "y": 72
+  },
+  {
+   "name": "Paladin_hit_1",
+   "anim": "hit",
+   "index": 1,
+   "x": 28,
+   "y": 72
+  },
+  {
+   "name": "Paladin_death_0",
+   "anim": "death",
+   "index": 0,
+   "x": 0,
+   "y": 96
+  },
+  {
+   "name": "Paladin_death_1",
+   "anim": "death",
+   "index": 1,
+   "x": 28,
+   "y": 96
+  },
+  {
+   "name": "Paladin_death_2",
+   "anim": "death",
+   "index": 2,
+   "x": 56,
+   "y": 96
+  },
+  {
+   "name": "Paladin_death_3",
+   "anim": "death",
+   "index": 3,
+   "x": 84,
+   "y": 96
+  },
+  {
+   "name": "Paladin_death_4",
+   "anim": "death",
+   "index": 4,
+   "x": 112,
+   "y": 96
+  }
+ ]
+}

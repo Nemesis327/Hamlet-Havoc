@@ -1,0 +1,186 @@
+{
+ "name": "Elixir",
+ "cellWidth": 32,
+ "cellHeight": 44,
+ "pivotX": 0.5,
+ "pivotY": 0.0,
+ "pixelsPerUnit": 16,
+ "textureHeight": 220,
+ "cells": [
+  {
+   "name": "Elixir_stage0_0",
+   "anim": "stage0",
+   "index": 0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "Elixir_stage0_1",
+   "anim": "stage0",
+   "index": 1,
+   "x": 32,
+   "y": 0
+  },
+  {
+   "name": "Elixir_stage0_2",
+   "anim": "stage0",
+   "index": 2,
+   "x": 64,
+   "y": 0
+  },
+  {
+   "name": "Elixir_stage0_3",
+   "anim": "stage0",
+   "index": 3,
+   "x": 96,
+   "y": 0
+  },
+  {
+   "name": "Elixir_stage0_4",
+   "anim": "stage0",
+   "index": 4,
+   "x": 128,
+   "y": 0
+  },
+  {
+   "name": "Elixir_stage0_5",
+   "anim": "stage0",
+   "index": 5,
+   "x": 160,
+   "y": 0
+  },
+  {
+   "name": "Elixir_stage1_0",
+   "anim": "stage1",
+   "index": 0,
+   "x": 0,
+   "y": 44
+  },
+  {
+   "name": "Elixir_stage1_1",
+   "anim": "stage1",
+   "index": 1,
+   "x": 32,
+   "y": 44
+  },
+  {
+   "name": "Elixir_stage1_2",
+   "anim": "stage1",
+   "index": 2,
+   "x": 64,
+   "y": 44
+  },
+  {
+   "name": "Elixir_stage1_3",
+   "anim": "stage1",
+   "index": 3,
+   "x": 96,
+   "y": 44
+  },
+  {
+   "name": "Elixir_stage1_4",
+   "anim": "stage1",
+   "index": 4,
+   "x": 128,
+   "y": 44
+  },
+  {
+   "name": "Elixir_stage1_5",
+   "anim": "stage1",
+   "index": 5,
+   "x": 160,
+   "y": 44
+  },
+  {
+   "name": "Elixir_stage2_0",
+   "anim": "stage2",
+   "index": 0,
+   "x": 0,
+   "y": 88
+  },
+  {
+   "name": "Elixir_stage2_1",
+   "anim": "stage2",
+   "index": 1,
+   "x": 32,
+   "y": 88
+  },
+  {
+   "name": "Elixir_stage2_2",
+   "anim": "stage2",
+   "index": 2,
+   "x": 64,
+   "y": 88
+  },
+  {
+   "name": "Elixir_stage2_3",
+   "anim": "stage2",
+   "index": 3,
+   "x": 96,
+   "y": 88
+  },
+  {
+   "name": "Elixir_stage2_4",
+   "anim": "stage2",
+   "index": 4,
+   "x": 128,
+   "y": 88
+  },
+  {
+   "name": "Elixir_stage2_5",
+   "anim": "stage2",
+   "index": 5,
+   "x": 160,
+   "y": 88
+  },
+  {
+   "name": "Elixir_stage3_0",
+   "anim": "stage3",
+   "index": 0,
+   "x": 0,
+   "y": 132
+  },
+  {
+   "name": "Elixir_stage3_1",
+   "anim": "stage3",
+   "index": 1,
+   "x": 32,
+   "y": 132
+  },
+  {
+   "name": "Elixir_stage3_2",
+   "anim": "stage3",
+   "index": 2,
+   "x": 64,
+   "y": 132
+  },
+  {
+   "name": "Elixir_stage3_3",
+   "anim": "stage3",
+   "index": 3,
+   "x": 96,
+   "y": 132
+  },
+  {
+   "name": "Elixir_stage3_4",
+   "anim": "stage3",
+   "index": 4,
+   "x": 128,
+   "y": 132
+  },
+  {
+   "name": "Elixir_stage3_5",
+   "anim": "stage3",
+   "index": 5,
+   "x": 160,
+   "y": 132
+  },
+  {
+   "name": "Elixir_rubble_0",
+   "anim": "rubble",
+   "index": 0,
+   "x": 0,
+   "y": 176
+  }
+ ]
+}

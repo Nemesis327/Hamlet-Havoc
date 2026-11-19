@@ -1,0 +1,32 @@
+{
+ "name": "Rempart",
+ "cellWidth": 16,
+ "cellHeight": 16,
+ "pivotX": 0.5,
+ "pivotY": 0.0,
+ "pixelsPerUnit": 16,
+ "textureHeight": 48,
+ "cells": [
+  {
+   "name": "Rempart_stage0_0",
+   "anim": "stage0",
+   "index": 0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "Rempart_stage1_0",
+   "anim": "stage1",
+   "index": 0,
+   "x": 0,
+   "y": 16
+  },
+  {
+   "name": "Rempart_stage2_0",
+   "anim": "stage2",
+   "index": 0,
+   "x": 0,
+   "y": 32
+  }
+ ]
+}

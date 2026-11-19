@@ -1,0 +1,46 @@
+{
+ "name": "Puff",
+ "cellWidth": 12,
+ "cellHeight": 12,
+ "pivotX": 0.5,
+ "pivotY": 0.5,
+ "pixelsPerUnit": 16,
+ "textureHeight": 12,
+ "cells": [
+  {
+   "name": "Puff_puff_0",
+   "anim": "puff",
+   "index": 0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "Puff_puff_1",
+   "anim": "puff",
+   "index": 1,
+   "x": 12,
+   "y": 0
+  },
+  {
+   "name": "Puff_puff_2",
+   "anim": "puff",
+   "index": 2,
+   "x": 24,
+   "y": 0
+  },
+  {
+   "name": "Puff_puff_3",
+   "anim": "puff",
+   "index": 3,
+   "x": 36,
+   "y": 0
+  },
+  {
+   "name": "Puff_puff_4",
+   "anim": "puff",
+   "index": 4,
+   "x": 48,
+   "y": 0
+  }
+ ]
+}

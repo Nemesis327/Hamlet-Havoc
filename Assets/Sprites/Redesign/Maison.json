@@ -1,0 +1,130 @@
+{
+ "name": "Maison",
+ "cellWidth": 64,
+ "cellHeight": 90,
+ "pivotX": 0.5,
+ "pivotY": 0.0,
+ "pixelsPerUnit": 16,
+ "textureHeight": 450,
+ "cells": [
+  {
+   "name": "Maison_stage0_0",
+   "anim": "stage0",
+   "index": 0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "Maison_stage0_1",
+   "anim": "stage0",
+   "index": 1,
+   "x": 64,
+   "y": 0
+  },
+  {
+   "name": "Maison_stage0_2",
+   "anim": "stage0",
+   "index": 2,
+   "x": 128,
+   "y": 0
+  },
+  {
+   "name": "Maison_stage0_3",
+   "anim": "stage0",
+   "index": 3,
+   "x": 192,
+   "y": 0
+  },
+  {
+   "name": "Maison_stage1_0",
+   "anim": "stage1",
+   "index": 0,
+   "x": 0,
+   "y": 90
+  },
+  {
+   "name": "Maison_stage1_1",
+   "anim": "stage1",
+   "index": 1,
+   "x": 64,
+   "y": 90
+  },
+  {
+   "name": "Maison_stage1_2",
+   "anim": "stage1",
+   "index": 2,
+   "x": 128,
+   "y": 90
+  },
+  {
+   "name": "Maison_stage1_3",
+   "anim": "stage1",
+   "index": 3,
+   "x": 192,
+   "y": 90
+  },
+  {
+   "name": "Maison_stage2_0",
+   "anim": "stage2",
+   "index": 0,
+   "x": 0,
+   "y": 180
+  },
+  {
+   "name": "Maison_stage2_1",
+   "anim": "stage2",
+   "index": 1,
+   "x": 64,
+   "y": 180
+  },
+  {
+   "name": "Maison_stage2_2",
+   "anim": "stage2",
+   "index": 2,
+   "x": 128,
+   "y": 180
+  },
+  {
+   "name": "Maison_stage2_3",
+   "anim": "stage2",
+   "index": 3,
+   "x": 192,
+   "y": 180
+  },
+  {
+   "name": "Maison_stage3_0",
+   "anim": "stage3",
+   "index": 0,
+   "x": 0,
+   "y": 270
+  },
+  {
+   "name": "Maison_stage3_1",
+   "anim": "stage3",
+   "index": 1,
+   "x": 64,
+   "y": 270
+  },
+  {
+   "name": "Maison_stage3_2",
+   "anim": "stage3",
+   "index": 2,
+   "x": 128,
+   "y": 270
+  },
+  {
+   "name": "Maison_stage3_3",
+   "anim": "stage3",
+   "index": 3,
+   "x": 192,
+   "y": 270
+  },
+  {
+   "name": "Maison_rubble_0",
+   "anim": "rubble",
+   "index": 0,
+   "x": 0,
+   "y": 360
+  }
+ ]
+}
