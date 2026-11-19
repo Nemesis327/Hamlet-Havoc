@@ -38,9 +38,12 @@ public class ArrowEffectHandler : MonoBehaviour
 
     private IEnumerator DamageOverTime(Color tint)
     {
-        SpriteRenderer spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        // Avec un visuel animé, on passe par lui (sinon la teinte entre en conflit avec le flash de coup).
+        CombatantVisual visual = GetComponent<CombatantVisual>();
+        SpriteRenderer spriteRenderer = visual == null ? GetComponentInChildren<SpriteRenderer>() : null;
         Color original = spriteRenderer != null ? spriteRenderer.color : Color.white;
-        if (spriteRenderer != null) spriteRenderer.color = tint;
+        if (visual != null) visual.SetStatusTint(tint);
+        else if (spriteRenderer != null) spriteRenderer.color = tint;
 
         for (float timer = 0f; timer < EffectDuration; timer += 1f)
         {
@@ -49,7 +52,8 @@ public class ArrowEffectHandler : MonoBehaviour
             combatant.TakeDamage(DamagePerTick);
         }
 
-        if (spriteRenderer != null) spriteRenderer.color = original;
+        if (visual != null) visual.SetStatusTint(Color.white);
+        else if (spriteRenderer != null) spriteRenderer.color = original;
         damageRoutine = null;
     }
 

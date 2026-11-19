@@ -1,0 +1,60 @@
+{
+ "name": "Canon",
+ "cellWidth": 28,
+ "cellHeight": 18,
+ "pivotX": 0.42857142857142855,
+ "pivotY": 0.0,
+ "pixelsPerUnit": 16,
+ "textureHeight": 36,
+ "cells": [
+  {
+   "name": "Canon_idle_0",
+   "anim": "idle",
+   "index": 0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "name": "Canon_idle_1",
+   "anim": "idle",
+   "index": 1,
+   "x": 28,
+   "y": 0
+  },
+  {
+   "name": "Canon_fire_0",
+   "anim": "fire",
+   "index": 0,
+   "x": 0,
+   "y": 18
+  },
+  {
+   "name": "Canon_fire_1",
+   "anim": "fire",
+   "index": 1,
+   "x": 28,
+   "y": 18
+  },
+  {
+   "name": "Canon_fire_2",
+   "anim": "fire",
+   "index": 2,
+   "x": 56,
+   "y": 18
+  },
+  {
+   "name": "Canon_fire_3",
+   "anim": "fire",
+   "index": 3,
+   "x": 84,
+   "y": 18
+  },
+  {
+   "name": "Canon_fire_4",
+   "anim": "fire",
+   "index": 4,
+   "x": 112,
+   "y": 18
+  }
+ ]
+}

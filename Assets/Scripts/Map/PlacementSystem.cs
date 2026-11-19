@@ -224,7 +224,6 @@ public class PlacementSystem : MonoBehaviour
         if (CheckPlacement(prefab, cell, true) != PlacementResult.Valid) return;
 
         BuildingObject placed = Instantiate(prefab, grid.CellToWorld(cell), Quaternion.identity);
-        placed.name = prefab.name;
         placed.SetTeamId(playerTeam);
         gridManager.RegisterBuilding(placed, cell);
         resourcesManager.LoseBuildingMoney(prefab.GetPrice());
