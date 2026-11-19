@@ -137,6 +137,20 @@ jobs:
           docker-images: true
           swap-storage: true
 
+      # Le disque principal reste trop petit pour l'image Unity 6 (stockage containerd :
+      # couches compressées + extraites). On place Docker sur le second disque /mnt.
+      - name: Stockage Docker sur /mnt
+        run: |
+          df -h / /mnt
+          sudo systemctl stop docker.socket docker containerd
+          for d in docker containerd; do
+            sudo mkdir -p "/mnt/$d" "/var/lib/$d"
+            sudo mount --bind "/mnt/$d" "/var/lib/$d"
+          done
+          sudo systemctl start containerd docker
+          docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
+          df -h / /mnt
+
       - uses: actions/cache@v4
         with:
           path: Library
@@ -193,6 +207,20 @@ jobs:
           tool-cache: true
           docker-images: true
           swap-storage: true
+
+      # Le disque principal reste trop petit pour l'image Unity 6 (stockage containerd :
+      # couches compressées + extraites). On place Docker sur le second disque /mnt.
+      - name: Stockage Docker sur /mnt
+        run: |
+          df -h / /mnt
+          sudo systemctl stop docker.socket docker containerd
+          for d in docker containerd; do
+            sudo mkdir -p "/mnt/$d" "/var/lib/$d"
+            sudo mount --bind "/mnt/$d" "/var/lib/$d"
+          done
+          sudo systemctl start containerd docker
+          docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
+          df -h / /mnt
 
       - uses: actions/cache@v4
         with:
