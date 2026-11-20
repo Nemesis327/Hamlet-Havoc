@@ -12,6 +12,9 @@ public class Archer : UnitObject
 
     private void Update()
     {
+        if (IsDead())
+            return;
+
         Behaviour();
     }
 
