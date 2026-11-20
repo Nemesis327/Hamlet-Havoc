@@ -20,6 +20,14 @@ public abstract class UnitObject : MonoBehaviour
     private int currentHp;
     private float moveSpeedMultiplier = 1f;
     private float atkSpeedMultiplier = 1f;
+    private float atkMultiplier = 1f;
+    private float hpMultiplier = 1f;
+    private bool isBuffed = false;
+
+    public bool IsBuffed()
+    {
+        return isBuffed;
+    }
 
     // GETTERS
     public string GetName()
@@ -32,7 +40,7 @@ public abstract class UnitObject : MonoBehaviour
     }
     public int GetHpMax()
     {
-        return unitHpMax;
+        return Mathf.RoundToInt(unitHpMax * hpMultiplier);
     }
     public int GetHp()
     {
@@ -40,11 +48,11 @@ public abstract class UnitObject : MonoBehaviour
     }
     public int GetAtkOnEnemy()
     {
-        return unitAtkOnEnemy;
+        return Mathf.RoundToInt(unitAtkOnEnemy * atkMultiplier);
     }
     public int GetAtkOnBuilding()
     {
-        return unitAtkOnBuilding;
+        return Mathf.RoundToInt(unitAtkOnBuilding * atkMultiplier);
     }
     public float GetAtkSpeed()
     {
@@ -64,11 +72,11 @@ public abstract class UnitObject : MonoBehaviour
     }
     public float GetDpsOnEnemy()
     {
-        return unitAtkOnEnemy / unitAtkSpeed;
+        return GetAtkOnEnemy() / GetAtkSpeed();
     }
     public float GetDpsOnBuilding()
     {
-        return unitAtkOnBuilding / unitAtkSpeed;
+        return GetAtkOnBuilding() / GetAtkSpeed();
     }
     public TargetType GetTargetType()
     {
@@ -130,6 +138,33 @@ public abstract class UnitObject : MonoBehaviour
     public void SetTargetType(TargetType targetType)
     {
         this.targetType = targetType;
+    }
+    public void SetMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier = multiplier;
+    }
+    public void SetAtkSpeedMultiplier(float multiplier)
+    {
+        atkSpeedMultiplier = multiplier;
+    }
+    public void SetAtkMultiplier(float multiplier)
+    {
+        atkMultiplier = multiplier;
+    }
+    public void SetHpMultiplier(float multiplier)
+    {
+        float hpPercentage = (float)currentHp / GetHpMax();
+
+        hpMultiplier = multiplier;
+
+        currentHp = Mathf.RoundToInt(
+            GetHpMax() * hpPercentage
+        );
+    }
+
+    public void SetBuffed(bool value)
+    {
+        isBuffed = value;
     }
 
     // INITIALISATION
