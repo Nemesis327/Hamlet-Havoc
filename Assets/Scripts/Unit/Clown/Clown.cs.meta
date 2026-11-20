@@ -1,2 +1,13 @@
 fileFormatVersion: 2
 guid: 433c97cb0bb45a04aab6143405b7a8fe
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - unitSprite: {fileID: 8846528971978518673, guid: bf7a31dc4bef18a479a9e0e481b8f862, type: 3}
+  - bombePrefab: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
