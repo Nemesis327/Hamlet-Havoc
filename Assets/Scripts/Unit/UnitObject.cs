@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 public abstract class UnitObject : MonoBehaviour
 {
@@ -15,19 +16,19 @@ public abstract class UnitObject : MonoBehaviour
     [SerializeField] private float unitAtkSpeed;
     [SerializeField] private float unitMoveSpeed;
     [SerializeField] private float unitRange;
+    [SerializeField] private int unitIdPlayer; // À relier à l'id d'un truc du joueur (donc plus serializefield)
 
-    [SerializeField] private int unitIdPlayer; // À relier à l'id du joueur (donc plus serializefield)
+    [Header("Mort")]
+    [SerializeField] private float corpseDuration = 4f;
+
     private int currentHp;
     private float moveSpeedMultiplier = 1f;
     private float atkSpeedMultiplier = 1f;
     private float atkMultiplier = 1f;
     private float hpMultiplier = 1f;
     private bool isBuffed = false;
-
-    public bool IsBuffed()
-    {
-        return isBuffed;
-    }
+    private bool isDead = false;
+    private Coroutine deathCoroutine;
 
     // GETTERS
     public string GetName()
@@ -85,6 +86,14 @@ public abstract class UnitObject : MonoBehaviour
     public int GetUnitIdPlayer()
     {
         return unitIdPlayer;
+    }
+    public bool IsBuffed()
+    {
+        return isBuffed;
+    }
+    public bool IsDead()
+    {
+        return isDead;
     }
 
     // SETTERS
@@ -229,6 +238,10 @@ public abstract class UnitObject : MonoBehaviour
                 if (unit == this)
                     continue;
 
+                // Ne cible pas les morts
+                if (unit.IsDead())
+                    continue;
+
                 // Même joueur = allié
                 if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
                     continue;
@@ -270,7 +283,10 @@ public abstract class UnitObject : MonoBehaviour
     }
     public void TakeDamage(int damage)
     {
-        currentHp -= (damage > 0) ? damage : 0;
+        if (isDead)
+            return;
+
+        currentHp -= damage;
 
         if (currentHp <= 0)
         {
@@ -278,9 +294,49 @@ public abstract class UnitObject : MonoBehaviour
             Die();
         }
     }
+    public void Heal(int amount)
+    {
+        currentHp += amount;
+
+        if (currentHp > GetHpMax())
+        {
+            currentHp = GetHpMax();
+        }
+    }
     protected virtual void Die()
     {
+        if (isDead)
+            return;
+
+        isDead = true;
+
+        deathCoroutine = StartCoroutine(DeathCoroutine());
+    }
+    private IEnumerator DeathCoroutine()
+    {
+        yield return new WaitForSeconds(corpseDuration);
+
         Destroy(gameObject);
+    }
+    public void Revive(int health)
+    {
+        if (!isDead)
+            return;
+
+        if (deathCoroutine != null)
+        {
+            StopCoroutine(deathCoroutine);
+            deathCoroutine = null;
+        }
+
+        isDead = false;
+
+        currentHp = Mathf.Min(health, GetHpMax());
+
+        Debug.Log(
+            GetName() + " est ressuscité avec " +
+            currentHp + " PV !"
+        );
     }
 
     // COMPORTEMENT

@@ -7,6 +7,9 @@ public class Paladin : UnitObject
 
     private void Update()
     {
+        if (IsDead())
+            return;
+
         Behaviour();
     }
 

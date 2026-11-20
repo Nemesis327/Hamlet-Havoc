@@ -10,6 +10,9 @@ public class Clown : UnitObject
 
     private void Update()
     {
+        if (IsDead())
+            return;
+
         Behaviour();
     }
 
