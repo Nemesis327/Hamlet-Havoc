@@ -24,6 +24,14 @@ public class Clown : UnitObject
             return;
         }
 
+        UnitObject targetUnit = target.GetComponent<UnitObject>();
+
+        if (targetUnit != null && targetUnit.IsDead())
+        {
+            target = null;
+            return;
+        }
+
         float distance = Vector2.Distance(
             transform.position,
             target.transform.position

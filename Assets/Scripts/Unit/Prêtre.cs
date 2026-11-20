@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using static UnityEngine.UI.CanvasScaler;
 
 public class Pretre : UnitObject
 {
@@ -48,6 +49,14 @@ public class Pretre : UnitObject
         if (target == null)
         {
             FindTarget();
+            return;
+        }
+
+        UnitObject targetUnit = target.GetComponent<UnitObject>();
+
+        if (targetUnit != null && targetUnit.IsDead())
+        {
+            target = null;
             return;
         }
 
@@ -115,6 +124,9 @@ public class Pretre : UnitObject
             return false;
 
         if (ally == this)
+            return false;
+
+        if (ally.IsDead())
             return false;
 
         if (ally.GetUnitIdPlayer() != GetUnitIdPlayer())
