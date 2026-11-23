@@ -127,7 +127,7 @@ jobs:
 
       # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
       # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
-      - uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@v2.0.0
         with:
           android: true
           dotnet: true
@@ -203,7 +203,7 @@ jobs:
 
       # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
       # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
-      - uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@v2.0.0
         with:
           android: true
           dotnet: true
