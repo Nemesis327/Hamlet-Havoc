@@ -178,7 +178,7 @@ jobs:
 
       - name: Résultats des tests
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: ${{ steps.tests.outputs.artifactsPath }}
@@ -251,7 +251,7 @@ jobs:
           buildName: SAE-BUT3
           versioning: Semantic
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SAE-BUT3-${{ matrix.targetPlatform }}
           path: build/${{ matrix.targetPlatform }}
