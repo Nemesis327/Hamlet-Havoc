@@ -156,7 +156,7 @@ jobs:
           docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
           echo "Après :"; df -h / /mnt
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: Library
           key: Library-test-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
@@ -232,7 +232,7 @@ jobs:
           docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
           echo "Après :"; df -h / /mnt
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: Library
           key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
