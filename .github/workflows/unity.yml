@@ -36,7 +36,7 @@ jobs:
     name: Contrôle Qualité Code
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4 # sans LFS : les pointeurs suffisent ici
+      - uses: actions/checkout@v7 # sans LFS : les pointeurs suffisent ici
 
       - name: Dossiers générés par Unity non versionnés
         run: |
@@ -121,7 +121,7 @@ jobs:
       contents: read
       checks: write # rapport de tests dans l'onglet Checks
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
 
@@ -196,7 +196,7 @@ jobs:
           - StandaloneWindows64
           - StandaloneLinux64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
           fetch-depth: 0 # nécessaire au versioning sémantique à partir des tags
