@@ -177,11 +177,11 @@ jobs:
           checkName: Résultats des tests Unity
 
       - name: Résultats des tests
-        if: always()
+        if: always() && steps.tests.outputs.artifactsPath != ''
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: ${{ steps.tests.outputs.artifactsPath }}
+          path: ${{ steps.tests.outputs.artifactsPath || 'artifacts' }}
           if-no-files-found: ignore
 
   build:
