@@ -135,7 +135,7 @@ jobs:
           large-packages: true
           tool-cache: true
           docker-images: true
-          swap-storage: true
+          swap-storage: true # le swap est recréé plus bas, à la bonne taille
 
       # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
       # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
@@ -155,6 +155,26 @@ jobs:
           sudo systemctl start docker
           docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
           echo "Après :"; df -h / /mnt
+
+      # Unity 6 dépasse les ~7 Go de RAM du runner : sans swap, le noyau tue Unity
+      # (exit code 137). On crée un fichier de swap (8 Go max) sur le disque le plus libre,
+      # en laissant 20 Go pour l'image Docker d'Unity et le build.
+      - name: Swap
+        run: |
+          sudo swapoff -a || true
+          root_free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          mnt_free=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
+          if [ "$mnt_free" -gt "$root_free" ]; then dir=/mnt; free=$mnt_free; else dir=; free=$root_free; fi
+          size=$((free - 20)); [ "$size" -gt 8 ] && size=8
+          if [ "$size" -lt 2 ]; then
+            echo "::warning title=Swap::Pas assez de disque libre pour un swap ($free Go)"
+            exit 0
+          fi
+          sudo fallocate -l "${size}G" "$dir/swapfile-ci"
+          sudo chmod 600 "$dir/swapfile-ci"
+          sudo mkswap "$dir/swapfile-ci"
+          sudo swapon "$dir/swapfile-ci"
+          free -h
 
       - uses: actions/cache@v4
         with:
@@ -176,12 +196,16 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Résultats des tests Unity
 
+      - name: Diagnostic mémoire
+        if: failure()
+        run: sudo dmesg | grep -iE 'out of memory|killed process' || echo "Aucun kill OOM trouvé"
+
       - name: Résultats des tests
-        if: always()
+        if: always() && steps.tests.outputs.artifactsPath != ''
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: ${{ steps.tests.outputs.artifactsPath }}
+          path: ${{ steps.tests.outputs.artifactsPath || 'artifacts' }}
           if-no-files-found: ignore
 
   build:
@@ -211,7 +235,7 @@ jobs:
           large-packages: true
           tool-cache: true
           docker-images: true
-          swap-storage: true
+          swap-storage: true # le swap est recréé plus bas, à la bonne taille
 
       # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
       # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
@@ -232,6 +256,26 @@ jobs:
           docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
           echo "Après :"; df -h / /mnt
 
+      # Unity 6 dépasse les ~7 Go de RAM du runner : sans swap, le noyau tue Unity
+      # (exit code 137). On crée un fichier de swap (8 Go max) sur le disque le plus libre,
+      # en laissant 20 Go pour l'image Docker d'Unity et le build.
+      - name: Swap
+        run: |
+          sudo swapoff -a || true
+          root_free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          mnt_free=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
+          if [ "$mnt_free" -gt "$root_free" ]; then dir=/mnt; free=$mnt_free; else dir=; free=$root_free; fi
+          size=$((free - 20)); [ "$size" -gt 8 ] && size=8
+          if [ "$size" -lt 2 ]; then
+            echo "::warning title=Swap::Pas assez de disque libre pour un swap ($free Go)"
+            exit 0
+          fi
+          sudo fallocate -l "${size}G" "$dir/swapfile-ci"
+          sudo chmod 600 "$dir/swapfile-ci"
+          sudo mkswap "$dir/swapfile-ci"
+          sudo swapon "$dir/swapfile-ci"
+          free -h
+
       - uses: actions/cache@v4
         with:
           path: Library
@@ -250,6 +294,10 @@ jobs:
           targetPlatform: ${{ matrix.targetPlatform }}
           buildName: SAE-BUT3
           versioning: Semantic
+
+      - name: Diagnostic mémoire
+        if: failure()
+        run: sudo dmesg | grep -iE 'out of memory|killed process' || echo "Aucun kill OOM trouvé"
 
       - uses: actions/upload-artifact@v4
         with:
