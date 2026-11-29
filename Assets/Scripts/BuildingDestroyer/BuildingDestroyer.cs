@@ -37,11 +37,7 @@ public class BuildingDestroyer : MonoBehaviour
     }
     public void DestroyBuilding(BuildingObject building)
     {
-        placement.UnlockCases(new Vector2Int(
-                (int)building.transform.position.x,
-                (int)building.transform.position.y
-            ),
-            building.GetSize());
+        placement.DestroyBuilding(building.gameObject);
     }
     private void FindBuildings()
     {
