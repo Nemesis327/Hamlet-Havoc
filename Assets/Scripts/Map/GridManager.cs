@@ -15,7 +15,7 @@ public class GridManager : MonoBehaviour
 
     private Node[,] gridData;
     private Tilemap terrainTilemap;
-    private readonly Dictionary<buildingObject, Vector3Int> buildingOrigins = new Dictionary<buildingObject, Vector3Int>();
+    private readonly Dictionary<BuildingObject, Vector3Int> buildingOrigins = new Dictionary<BuildingObject, Vector3Int>();
     private readonly Dictionary<Vector3Int, Color> originalTileColors = new Dictionary<Vector3Int, Color>();
     private readonly Dictionary<Vector3Int, TileFlags> originalTileFlags = new Dictionary<Vector3Int, TileFlags>();
     private bool existingBuildingsRegistered;
@@ -54,9 +54,9 @@ public class GridManager : MonoBehaviour
 
         terrainTilemap = grid.GetComponentInChildren<Tilemap>();
         existingBuildingsRegistered = true;
-        buildingObject[] buildings = FindObjectsByType<buildingObject>(FindObjectsSortMode.None);
+        BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
 
-        foreach (buildingObject building in buildings)
+        foreach (BuildingObject building in buildings)
         {
             if (building != null && !buildingOrigins.ContainsKey(building))
                 RegisterBuilding(building, grid.WorldToCell(building.transform.position));
@@ -104,7 +104,7 @@ public class GridManager : MonoBehaviour
         return true;
     }
 
-    public void RegisterBuilding(buildingObject building, Vector3Int origin)
+    public void RegisterBuilding(BuildingObject building, Vector3Int origin)
     {
         if (building == null)
             return;
@@ -114,23 +114,31 @@ public class GridManager : MonoBehaviour
         Vector2Int size = building.GetSize();
         int exclusionRadius = Mathf.Max(0, building.GetExclusionRadius());
         buildingOrigins.Add(building, origin);
+        building.Destroyed += HandleBuildingDestroyed;
 
         AdjustBuildingFootprint(origin.x, origin.y, size, 1);
         AdjustExclusionZone(origin.x, origin.y, size, exclusionRadius, 1);
     }
 
-    public bool UnregisterBuilding(buildingObject building)
+    public bool UnregisterBuilding(BuildingObject building)
     {
-        if (building == null || !buildingOrigins.TryGetValue(building, out Vector3Int origin))
+        // ReferenceEquals : "== null" serait vrai pour un bâtiment déjà détruit par Unity
+        if (ReferenceEquals(building, null) || !buildingOrigins.TryGetValue(building, out Vector3Int origin))
             return false;
 
         Vector2Int size = building.GetSize();
         int exclusionRadius = Mathf.Max(0, building.GetExclusionRadius());
+        building.Destroyed -= HandleBuildingDestroyed;
         buildingOrigins.Remove(building);
 
         AdjustBuildingFootprint(origin.x, origin.y, size, -1);
         AdjustExclusionZone(origin.x, origin.y, size, exclusionRadius, -1);
         return true;
+    }
+
+    private void HandleBuildingDestroyed(BuildingObject building)
+    {
+        UnregisterBuilding(building);
     }
 
     private void AdjustBuildingFootprint(int startX, int startY, Vector2Int size, int amount)
