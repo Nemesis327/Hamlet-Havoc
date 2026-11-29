@@ -14,6 +14,8 @@ public abstract class BuildingObject : MonoBehaviour
 
     private int currentHp;
 
+    public event System.Action<BuildingObject> Destroyed;
+
     public string GetName()
     {
         return buildingName;
@@ -89,15 +91,14 @@ public abstract class BuildingObject : MonoBehaviour
     [ContextMenu("JustDie LOL")]
     protected virtual void Die()
     {
-        //Unlock des cases dans BuildingDestroyer.cs
+        //Unlock des cases par GridManager, via l'event Destroyed
 
         Destroy(gameObject);
     }
 
     protected virtual void OnDestroy()
     {
-        if (GridManager.Instance != null)
-            GridManager.Instance.UnregisterBuilding(this);
+        Destroyed?.Invoke(this);
     }
 
     public abstract void Behaviour();
