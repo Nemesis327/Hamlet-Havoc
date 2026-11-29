@@ -94,27 +94,17 @@ public class Village : MonoBehaviour
                     building = prefabs[2];
                     break;
                 default:
-                    building = new GameObject();
                     Debug.LogError("building '" + buildingInfo.prefabName
                         + "' not found");
-                    break;
+                    continue;
             }
             
-            building.transform.position = buildingInfo.position;
             
             //Lock des cases correspondantes
-            placementSystem.LockCases(
-                new Vector2Int(
-                    (int)building.transform.position.x,
-                    (int)building.transform.position.y
-                ),
-                new Vector2Int(
-                    (int)building.GetComponent<BuildingObject>().GetSize().x,
-                    (int)building.GetComponent<BuildingObject>().GetSize().y
-                )
-            );
-
-            Instantiate(building);
+            GameObject placed = Instantiate(building,
+                buildingInfo.position, Quaternion.identity);
+            placementSystem.RegisterBuilding(
+                placed.GetComponent<BuildingObject>());
         }
     }
     public void ClearVillage()
@@ -125,13 +115,7 @@ public class Village : MonoBehaviour
         //Suppression des bâtiments
         foreach(GameObject building in buildings)
         {
-            placementSystem.UnlockCases(
-                new Vector2Int(
-                    (int)building.transform.position.x,
-                    (int)building.transform.position.y
-                ),
-                building.GetComponent<BuildingObject>().GetSize()
-            );
+            placementSystem.DestroyBuilding(building);
             Destroy(building);
         }
 
