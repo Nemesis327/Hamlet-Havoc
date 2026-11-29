@@ -12,7 +12,7 @@ Théo Pasquier - Parcours A - Groupe Dév 1.2
 
 Tarik Benrabah - Parcours C - Groupe BD
 
-**PAS DE MEMBRE EN RESEAU**
+Noa Arnould - Parcours B - Groupe réseau
 
 
 *Principe général :* 

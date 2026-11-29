@@ -1,0 +1,16 @@
+{
+    "name": "PlayerResources",
+    "rootNamespace": "",
+    "references": [
+        "GUID:8eb655b845f990047b052cf97a276b35"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

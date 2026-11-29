@@ -1,0 +1,253 @@
+﻿using UnityEngine;
+
+public abstract class UnitObject : MonoBehaviour
+{
+    [Header("Identity")]
+    [SerializeField] private string unitName;
+    [SerializeField] private Sprite unitSprite;
+    [SerializeField] private int price;
+    [SerializeField] private TargetType targetType;
+
+    [Header("Stats")]
+    [SerializeField] private int unitHpMax;
+    [SerializeField] private int unitAtkOnEnemy;
+    [SerializeField] private int unitAtkOnBuilding;
+    [SerializeField] private float unitAtkSpeed;
+    [SerializeField] private float unitMoveSpeed;
+    [SerializeField] private float unitRange;
+
+    [SerializeField] private int unitIdPlayer; // À relier à l'id du joueur (donc plus serializefield)
+    private int currentHp;
+    private float moveSpeedMultiplier = 1f;
+    private float atkSpeedMultiplier = 1f;
+
+    // GETTERS
+    public string GetName()
+    {
+        return unitName;
+    }
+    public Sprite GetSprite()
+    {
+        return unitSprite;
+    }
+    public int GetHpMax()
+    {
+        return unitHpMax;
+    }
+    public int GetHp()
+    {
+        return currentHp;
+    }
+    public int GetAtkOnEnemy()
+    {
+        return unitAtkOnEnemy;
+    }
+    public int GetAtkOnBuilding()
+    {
+        return unitAtkOnBuilding;
+    }
+    public float GetAtkSpeed()
+    {
+        return unitAtkSpeed * atkSpeedMultiplier;
+    }
+    public float GetMoveSpeed()
+    {
+        return unitMoveSpeed * moveSpeedMultiplier;
+    }
+    public float GetRange()
+    {
+        return unitRange;
+    }
+    public int GetPrice()
+    {
+        return price;
+    }
+    public float GetDpsOnEnemy()
+    {
+        return unitAtkOnEnemy / unitAtkSpeed;
+    }
+    public float GetDpsOnBuilding()
+    {
+        return unitAtkOnBuilding / unitAtkSpeed;
+    }
+    public TargetType GetTargetType()
+    {
+        return targetType;
+    }
+    public int GetUnitIdPlayer()
+    {
+        return unitIdPlayer;
+    }
+
+    // SETTERS
+    public void SetName(string name)
+    {
+        this.unitName = name;
+    }
+    public void SetSprite(Sprite sprite)
+    {
+        this.unitSprite = sprite;
+    }
+    public void SetHpMax(int hpMax)
+    {
+        this.unitHpMax = (hpMax > 0) ? hpMax : this.unitHpMax;
+    }
+    public void SetHp(int hp)
+    {
+        if(hp >= 0 && hp <= unitHpMax)
+            this.currentHp = hp;
+    }
+    public void SetAtkOnEnemy(int atk)
+    {
+        this.unitAtkOnEnemy = (atk > 0)
+            ? atk: this.unitAtkOnEnemy;
+    }
+    public void SetAtkOnBuilding(int atk)
+    {
+        this.unitAtkOnBuilding = (atk > 0)
+            ? atk : this.unitAtkOnBuilding;
+    }
+    public void SetAtkSpeed(float speed)
+    {
+        this.unitAtkSpeed = (speed > 0)
+            ? speed : this.unitAtkSpeed;
+    }
+    public void SetSpeed(float speed)
+    {
+        this.unitMoveSpeed = (speed > 0)
+            ? speed : this.unitMoveSpeed;
+    }
+    public void SetRange(float range)
+    {
+        this.unitRange = (range > 0)
+            ? range : this.unitRange;
+    }
+    public void SetPrice(int price)
+    {
+        this.price = (price >= 0)
+            ? price : this.price;
+    }
+    public void SetTargetType(TargetType targetType)
+    {
+        this.targetType = targetType;
+    }
+
+    // INITIALISATION
+    protected virtual void Start()
+    {
+        currentHp = unitHpMax;
+    }
+
+    // DEPLACEMENT
+    protected void MoveToTarget(Transform target)
+    {
+        float distance = Vector2.Distance(
+            transform.position,
+            target.position
+        );
+
+        if (distance <= GetRange())
+        {
+            return;
+        }
+
+        Vector2 direction = (
+            target.position - transform.position
+        ).normalized;
+
+        transform.position +=
+            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
+    }
+
+    public void AddMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier *= multiplier;
+    }
+    public void RemoveMoveSpeedMultiplier(float multiplier)
+    {
+        moveSpeedMultiplier /= multiplier;
+    }
+
+    public void AddAtkSpeedMultiplier(float multiplier)
+    {
+        atkSpeedMultiplier *= multiplier;
+    }
+    public void RemoveAtkSpeedMultiplier(float multiplier)
+    {
+        atkSpeedMultiplier /= multiplier;
+    }
+
+    // COMBAT
+    protected GameObject FindClosestEnemyTarget()
+    {
+        GameObject closestTarget = null;
+        float closestDistance = Mathf.Infinity;
+
+        // Cherche les unités ennemies
+        if (targetType == TargetType.Unit || targetType == TargetType.Both)
+        {
+            UnitObject[] units = FindObjectsByType<UnitObject>();
+
+            foreach (UnitObject unit in units)
+            {
+                // Ne se cible pas lui-même
+                if (unit == this)
+                    continue;
+
+                // Même joueur = allié
+                if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
+                    continue;
+
+                float distance = Vector2.Distance(
+                    transform.position,
+                    unit.transform.position
+                );
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestTarget = unit.gameObject;
+                }
+            }
+        }
+
+        // Cherche les bâtiments ennemis
+        if (targetType == TargetType.Building || targetType == TargetType.Both)
+        {
+            BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
+
+            foreach (BuildingObject building in buildings)
+            {
+                float distance = Vector2.Distance(
+                    transform.position,
+                    building.transform.position
+                );
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestTarget = building.gameObject;
+                }
+            }
+        }
+
+        return closestTarget;
+    }
+    public void TakeDamage(int damage)
+    {
+        currentHp -= (damage > 0) ? damage : 0;
+
+        if (currentHp <= 0)
+        {
+            currentHp = 0;
+            Die();
+        }
+    }
+    protected virtual void Die()
+    {
+        Destroy(gameObject);
+    }
+
+    // COMPORTEMENT
+    public abstract void Behaviour();
+}

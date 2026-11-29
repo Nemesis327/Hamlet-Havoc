@@ -36,7 +36,7 @@ jobs:
     name: Contrôle Qualité Code
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4 # sans LFS : les pointeurs suffisent ici
+      - uses: actions/checkout@v7 # sans LFS : les pointeurs suffisent ici
 
       - name: Dossiers générés par Unity non versionnés
         run: |
@@ -121,13 +121,13 @@ jobs:
       contents: read
       checks: write # rapport de tests dans l'onglet Checks
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
 
       # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
       # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
-      - uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@v2.0.0
         with:
           android: true
           dotnet: true
@@ -176,7 +176,7 @@ jobs:
           sudo swapon "$dir/swapfile-ci"
           free -h
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: Library
           # v2 : invalide l'ancien cache (Library du 19/11), suspect dans les kills d'Unity
@@ -202,7 +202,7 @@ jobs:
 
       - name: Résultats des tests
         if: always() && steps.tests.outputs.artifactsPath != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: ${{ steps.tests.outputs.artifactsPath || 'artifacts' }}
@@ -220,14 +220,14 @@ jobs:
           - StandaloneWindows64
           - StandaloneLinux64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
           fetch-depth: 0 # nécessaire au versioning sémantique à partir des tags
 
       # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
       # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
-      - uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@v2.0.0
         with:
           android: true
           dotnet: true
@@ -276,7 +276,7 @@ jobs:
           sudo swapon "$dir/swapfile-ci"
           free -h
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: Library
           # v2 : invalide l'ancien cache (Library du 19/11), suspect dans les kills d'Unity
@@ -285,7 +285,7 @@ jobs:
             Library-v2-${{ matrix.targetPlatform }}-
 
       - name: Build du jeu
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -299,7 +299,7 @@ jobs:
         if: failure()
         run: sudo dmesg | grep -iE 'out of memory|killed process' || echo "Aucun kill OOM trouvé"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SAE-BUT3-${{ matrix.targetPlatform }}
           path: build/${{ matrix.targetPlatform }}
@@ -313,7 +313,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: SAE-BUT3-*
           path: dist
@@ -327,7 +327,7 @@ jobs:
           done
           ls -lh ./*.zip
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: dist/*.zip
           generate_release_notes: true
