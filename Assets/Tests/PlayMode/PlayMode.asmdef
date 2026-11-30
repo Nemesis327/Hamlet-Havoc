@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "Unit",
         "Buildings",
-        "GameRules"
+        "GameRules",
+        "PlayerResources"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

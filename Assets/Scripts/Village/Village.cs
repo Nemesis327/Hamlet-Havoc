@@ -87,7 +87,7 @@ public class Village : MonoBehaviour
                 case "Canon(Clone)":
                     building = prefabs[0];
                     break;
-                case "Elexir(Clone)":
+                case "Ferme(Clone)":
                     building = prefabs[1];
                     break;
                 case "Maison(Clone)":

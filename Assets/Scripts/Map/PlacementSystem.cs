@@ -4,19 +4,22 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Placement des bâtiments sur la grille :
-/// - clic gauche avec un bâtiment sélectionné : le construire (si terrain libre et assez d'or),
+/// - clic gauche avec un bâtiment sélectionné : le construire (si terrain libre, assez d'argent et limite non atteinte),
 ///   clic maintenu pour les remparts ;
 /// - clic gauche sans sélection sur un bâtiment : le prendre pour le déplacer, re-clic pour le poser ;
-/// - clic droit / Échap : annuler le déplacement ou la sélection, sinon revendre le bâtiment visé.
+/// - clic droit / Échap : annuler le déplacement ou la sélection, sinon revendre le bâtiment visé
+///   (sauf le bâtiment principal, posé automatiquement au lancement).
 /// </summary>
 public class PlacementSystem : MonoBehaviour
 {
-    public enum PlacementResult { Valid, NoSelection, OutsideTerrain, Occupied, NotEnoughMoney }
+    public enum PlacementResult { Valid, NoSelection, OutsideTerrain, Occupied, NotEnoughMoney, LimitReached }
 
     [Header("References")]
     [SerializeField] private Grid grid;
     [Tooltip("Bâtiment sélectionné au lancement (optionnel).")]
     [SerializeField] private BuildingObject buildingPrefab;
+    [Tooltip("Bâtiment principal (Maison) posé gratuitement au centre du terrain au lancement.")]
+    [SerializeField] private BuildingObject centralBuildingPrefab;
 
     [Header("Rules")]
     [Tooltip("Équipe des bâtiments posés par ce joueur.")]
@@ -61,8 +64,36 @@ public class PlacementSystem : MonoBehaviour
         inputs.getClick().performed += HandleClick;
         inputs.getRightClick().performed += HandleRightClick;
         gridManager.RegisterExistingBuildings(grid);
+        EnsureCentralBuilding();
 
         if (buildingPrefab != null) SwitchBuilding(buildingPrefab);
+    }
+
+    /// <summary>Pose le bâtiment principal au plus près du centre du terrain s'il n'y en a pas encore.</summary>
+    private void EnsureCentralBuilding()
+    {
+        if (centralBuildingPrefab == null) return;
+        for (int i = 0; i < Combattant.All.Count; i++)
+        {
+            if (Combattant.All[i] is BuildingObject existing && existing.TeamId == playerTeam && existing.IsCentral())
+                return;
+        }
+
+        Vector2Int size = centralBuildingPrefab.GetSize();
+        Vector2Int center = gridManager.Origin + new Vector2Int((gridManager.width - size.x) / 2, (gridManager.height - size.y) / 2);
+        int maxRadius = Mathf.Max(gridManager.width, gridManager.height);
+        for (int radius = 0; radius <= maxRadius; radius++)
+        for (int dx = -radius; dx <= radius; dx++)
+        for (int dy = -radius; dy <= radius; dy++)
+        {
+            if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != radius) continue;
+            Vector3Int cell = new Vector3Int(center.x + dx, center.y + dy, 0);
+            if (CheckPlacement(centralBuildingPrefab, cell, false) != PlacementResult.Valid) continue;
+            Spawn(centralBuildingPrefab, cell);
+            return;
+        }
+
+        Debug.LogError("PlacementSystem : aucune place libre pour le bâtiment principal.", this);
     }
 
     private void OnDestroy()
@@ -160,6 +191,8 @@ public class PlacementSystem : MonoBehaviour
         Vector2Int size = building.GetSize();
         if (!gridManager.IsAreaOnTerrain(cell.x, cell.y, size)) return PlacementResult.OutsideTerrain;
         if (!gridManager.IsPlacementAreaFree(cell.x, cell.y, size, building.GetExclusionRadius())) return PlacementResult.Occupied;
+        if (payForIt && building.GetMaxCount() > 0 && BuildingObject.CountInTeam(building, playerTeam) >= building.GetMaxCount())
+            return PlacementResult.LimitReached;
         if (payForIt && resourcesManager.getBuildingMoney() < building.GetPrice()) return PlacementResult.NotEnoughMoney;
         return PlacementResult.Valid;
     }
@@ -224,12 +257,18 @@ public class PlacementSystem : MonoBehaviour
         BuildingObject prefab = PlacementCoordinator.SelectedBuilding;
         if (CheckPlacement(prefab, cell, true) != PlacementResult.Valid) return;
 
+        resourcesManager.LoseBuildingMoney(prefab.GetPrice());
+        Spawn(prefab, cell);
+    }
+
+    private BuildingObject Spawn(BuildingObject prefab, Vector3Int cell)
+    {
         BuildingObject placed = Instantiate(prefab, grid.CellToWorld(cell), Quaternion.identity);
         placed.name = prefab.name;
         placed.SetTeamId(playerTeam);
         gridManager.RegisterBuilding(placed, cell);
-        resourcesManager.LoseBuildingMoney(prefab.GetPrice());
         BuildingPlaced?.Invoke(placed);
+        return placed;
     }
 
     private BuildingObject GetOwnBuildingAt(Vector2 worldPosition)
@@ -275,7 +314,7 @@ public class PlacementSystem : MonoBehaviour
     private void SellBuilding(Vector2 mouseWorldPosition)
     {
         BuildingObject building = GetOwnBuildingAt(mouseWorldPosition);
-        if (building == null) return;
+        if (building == null || building.IsCentral()) return;
 
         gridManager.UnregisterBuilding(building);
         resourcesManager.GainBuildingMoney(building.GetPrice());

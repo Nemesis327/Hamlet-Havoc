@@ -21,6 +21,8 @@ public abstract class BuildingObject : Combattant
     [SerializeField] private Vector2Int size;
     [Tooltip("Cases libres imposées autour du bâtiment (0 = les bâtiments peuvent se coller).")]
     [SerializeField, Min(0)] private int exclusionRadius;
+    [Tooltip("Nombre maximum de ce bâtiment par joueur (0 = illimité).")]
+    [SerializeField, Min(0)] private int maxCount;
 
     [Header("Stats")]
     [SerializeField] private int buildingHpMax;
@@ -48,6 +50,7 @@ public abstract class BuildingObject : Combattant
     public Vector2Int GetSize() { return size; }
     public int GetExclusionRadius() { return exclusionRadius; }
     public int GetScoreValue() { return scoreValue; }
+    public int GetMaxCount() { return maxCount; }
     public bool IsCentral() { return isCentral; }
 
     // SETTERS
@@ -64,7 +67,25 @@ public abstract class BuildingObject : Combattant
     }
     public void SetExclusionRadius(int value) { if (value >= 0) exclusionRadius = value; }
     public void SetScoreValue(int value) { if (value >= 0) scoreValue = value; }
+    public void SetMaxCount(int value) { if (value >= 0) maxCount = value; }
     public void SetCentral(bool value) { isCentral = value; }
+
+    /// <summary>
+    /// Nombre de bâtiments du même type que <paramref name="prefab"/> dans l'équipe donnée
+    /// (les bâtiments posés portent le nom de leur prefab).
+    /// </summary>
+    public static int CountInTeam(BuildingObject prefab, int team)
+    {
+        if (prefab == null) return 0;
+        int count = 0;
+        for (int i = 0; i < All.Count; i++)
+        {
+            if (All[i] is BuildingObject building && building.TeamId == team && building.IsAlive
+                && building != prefab && building.name == prefab.name)
+                count++;
+        }
+        return count;
+    }
 
     [ContextMenu("JustDie LOL")]
     private void DebugKill() => TakeDamage(CurrentHealth + Armor);
@@ -85,7 +106,8 @@ public abstract class BuildingObject : Combattant
         string text = base.GetStatsDescription();
         text += "\nTaille : " + size.x + "x" + size.y;
         if (scoreValue > 0) text += "\nScore : " + scoreValue;
-        if (isCentral) text += "\nBâtiment central";
+        if (maxCount > 0) text += "\nLimite : " + maxCount;
+        if (isCentral) text += "\nBâtiment principal : sa destruction fait perdre la manche";
         return text;
     }
 

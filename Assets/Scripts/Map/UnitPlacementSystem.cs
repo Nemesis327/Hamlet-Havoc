@@ -4,11 +4,11 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Déploiement des unités : clic gauche avec une unité sélectionnée pour la poser,
-/// uniquement sur le terrain, hors des bâtiments, et si l'élixir suffit.
+/// uniquement sur le terrain, hors des bâtiments, et si la nourriture suffit.
 /// </summary>
 public class UnitPlacementSystem : MonoBehaviour
 {
-    public enum DeployResult { Valid, NoSelection, OutsideTerrain, OnBuilding, NotEnoughMoney }
+    public enum DeployResult { Valid, NoSelection, OutsideTerrain, OnBuilding, NotEnoughFood }
 
     [Tooltip("Équipe des unités déployées. Par défaut 2 : elles attaquent les bâtiments de l'équipe 1.")]
     [SerializeField, Min(0)] private int unitTeam = 2;
@@ -59,7 +59,7 @@ public class UnitPlacementSystem : MonoBehaviour
         Vector3Int cell = gridManager.Grid.WorldToCell(worldPosition);
         if (!gridManager.IsCellOnTerrain(cell.x, cell.y)) return DeployResult.OutsideTerrain;
         if (gridManager.HasBuildingOnCell(cell.x, cell.y)) return DeployResult.OnBuilding;
-        if (money.getUnitMoney() < unit.GetPrice()) return DeployResult.NotEnoughMoney;
+        if (money.GetFood() < unit.GetPrice()) return DeployResult.NotEnoughFood;
         return DeployResult.Valid;
     }
 
@@ -75,7 +75,7 @@ public class UnitPlacementSystem : MonoBehaviour
         UnitObject unit = Instantiate(prefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
         unit.name = prefab.name;
         unit.SetTeamId(unitTeam);
-        money.LoseUnitMoney(prefab.GetPrice());
+        money.LoseFood(prefab.GetPrice());
         UnitDeployed?.Invoke(unit);
     }
 }
