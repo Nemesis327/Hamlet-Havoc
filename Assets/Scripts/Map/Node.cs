@@ -3,12 +3,16 @@ public class Node
 {
     public int x;
     public int y;
-    public bool isOccupied;
+    public int buildingOccupants;
+    public int restrictedOccupants;
+
+    public bool isOccupied => buildingOccupants > 0 || restrictedOccupants > 0;
 
     public Node(int gridX, int gridY)
     {
         x = gridX;
         y = gridY;
-        isOccupied = false;
+        buildingOccupants = 0;
+        restrictedOccupants = 0;
     }
 }

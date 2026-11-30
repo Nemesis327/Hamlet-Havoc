@@ -1368,7 +1368,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalPosition: {x: 9.91, y: 8.92, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1386,8 +1386,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56e2091c00de649459ec2710ac94f3bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraMovement
-  camSpeed: 3
-  zoomSpeed: 2
+  camSpeed: 10
+  zoomSpeed: 10
   maxZoom: 10
   minZoom: 3
 --- !u!1 &564969907
@@ -2606,6 +2606,7 @@ RectTransform:
   - {fileID: 1171879666}
   - {fileID: 455361785}
   - {fileID: 873181956}
+  - {fileID: 1690207896}
   - {fileID: 271040005}
   - {fileID: 1716891879}
   m_Father: {fileID: 0}
@@ -4054,8 +4055,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a31a77e807bb2f4c9fcbde239bee714, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GridManager
-  width: 20
-  height: 20
+  width: 40
+  height: 40
+  restrictedGrassTint: {r: 0.28, g: 0.48, b: 0.24, a: 1}
 --- !u!4 &2054429817
 Transform:
   m_ObjectHideFlags: 0

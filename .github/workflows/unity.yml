@@ -1,0 +1,333 @@
+# Pipeline Unity : contrôle qualité du dépôt, tests (EditMode + PlayMode)
+# puis builds Windows et Linux via GameCI.
+# Sur un tag v*, les builds sont joints à une Release GitHub.
+#
+# Secrets requis (Settings > Secrets and variables > Actions) :
+#   UNITY_LICENSE  contenu du fichier .ulf de la licence Unity
+#   UNITY_EMAIL    e-mail du compte Unity
+#   UNITY_PASSWORD mot de passe du compte Unity
+# Sans UNITY_LICENSE, les jobs Unity sont ignorés (avec un avertissement) au lieu d'échouer.
+name: SAE-BUT3 CI/CD
+
+on:
+  push:
+    branches: [main, develop, network]
+    tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+      - ".github/dependabot.yml"
+  pull_request:
+    branches: [main, develop]
+    paths-ignore:
+      - "**.md"
+      - ".github/dependabot.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Vérifications rapides du dépôt, sans licence Unity : tourne sur chaque push/PR.
+  quality:
+    name: Contrôle Qualité Code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 # sans LFS : les pointeurs suffisent ici
+
+      - name: Dossiers générés par Unity non versionnés
+        run: |
+          bad=0
+          for d in Library Temp Obj Build Builds Logs UserSettings MemoryCaptures; do
+            if [ -n "$(git ls-files -- "$d/" | head -1)" ]; then
+              echo "::error::Le dossier $d/ est versionné : il doit être dans .gitignore"
+              bad=1
+            fi
+          done
+          exit "$bad"
+
+      - name: Fichiers .meta
+        run: |
+          missing=0
+          # Chaque fichier ou dossier de Assets/ doit avoir son .meta (hors éléments cachés, ignorés par Unity)
+          while IFS= read -r -d '' f; do
+            if [ ! -f "$f.meta" ]; then
+              echo "::error file=$f::.meta manquant (créez-le en ouvrant le projet dans Unity, puis commitez-le)"
+              missing=1
+            fi
+          done < <(find Assets -mindepth 1 \( -name '.*' -o -name '*~' -o -name '*.meta' \) -prune -o -print0)
+
+          # Un .meta sans fichier associé laisse des références cassées
+          while IFS= read -r -d '' m; do
+            [ -e "${m%.meta}" ] || echo "::warning file=$m::.meta orphelin : le fichier associé n'existe pas"
+          done < <(find Assets -name '*.meta' -print0)
+          exit "$missing"
+
+      - name: Fichiers Git LFS
+        run: |
+          # Les fichiers couverts par .gitattributes (images, audio, .dll...) doivent être stockés via LFS
+          expected=$(git ls-files ':(attr:filter=lfs)' | sort)
+          actual=$(git lfs ls-files -n | sort)
+          not_lfs=$(comm -23 <(echo "$expected") <(echo "$actual") | sed '/^$/d')
+          if [ -n "$not_lfs" ]; then
+            while IFS= read -r f; do
+              echo "::error file=$f::Fichier commité sans Git LFS (lancez 'git lfs install' puis 'git add --renormalize .')"
+            done <<< "$not_lfs"
+            exit 1
+          fi
+          echo "OK  $(echo "$actual" | sed '/^$/d' | wc -l) fichier(s) LFS"
+
+      - name: Gros fichiers hors LFS
+        run: |
+          # Évite de gonfler l'historique Git : au-delà de 10 Mo, passer par LFS
+          big=0
+          lfs=$(git lfs ls-files -n)
+          while IFS= read -r f; do
+            [ -f "$f" ] || continue
+            size=$(stat -c %s "$f")
+            if [ "$size" -gt 10485760 ] && ! grep -qxF -- "$f" <<< "$lfs"; then
+              echo "::error file=$f::$((size / 1048576)) Mo hors LFS : ajoutez son extension dans .gitattributes"
+              big=1
+            fi
+          done < <(git ls-files)
+          exit "$big"
+
+  license:
+    name: Licence Unity
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Unity ignoré::Secret UNITY_LICENSE absent : tests et builds Unity non exécutés."
+          fi
+
+  test:
+    name: Tests Unity
+    needs: [quality, license]
+    if: needs.license.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write # rapport de tests dans l'onglet Checks
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
+      # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
+      - uses: jlumbroso/free-disk-space@v2.0.0
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          tool-cache: true
+          docker-images: true
+          swap-storage: true # le swap est recréé plus bas, à la bonne taille
+
+      # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
+      # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
+      # classique (overlay2, une seule copie) sur le disque qui a le plus de place (/ ou /mnt).
+      - name: Stockage Docker
+        run: |
+          echo "Avant :"; df -h / /mnt
+          root_free=$(df --output=avail -B1 / | tail -1)
+          mnt_free=$(df --output=avail -B1 /mnt | tail -1)
+          if [ "$mnt_free" -gt "$root_free" ]; then data_root=/mnt/docker; else data_root=/var/lib/docker; fi
+          sudo systemctl stop docker.socket docker
+          sudo mkdir -p "$data_root"
+          conf=/etc/docker/daemon.json
+          [ -s "$conf" ] || echo '{}' | sudo tee "$conf" > /dev/null
+          sudo jq --arg r "$data_root" '. + {"data-root": $r, "features": {"containerd-snapshotter": false}}' "$conf" | sudo tee "$conf.new" > /dev/null
+          sudo mv "$conf.new" "$conf"
+          sudo systemctl start docker
+          docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
+          echo "Après :"; df -h / /mnt
+
+      # Unity 6 dépasse les ~7 Go de RAM du runner : sans swap, le noyau tue Unity
+      # (exit code 137). On crée un fichier de swap (8 Go max) sur le disque le plus libre,
+      # en laissant 20 Go pour l'image Docker d'Unity et le build.
+      - name: Swap
+        run: |
+          sudo swapoff -a || true
+          root_free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          mnt_free=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
+          if [ "$mnt_free" -gt "$root_free" ]; then dir=/mnt; free=$mnt_free; else dir=; free=$root_free; fi
+          size=$((free - 20)); [ "$size" -gt 8 ] && size=8
+          if [ "$size" -lt 2 ]; then
+            echo "::warning title=Swap::Pas assez de disque libre pour un swap ($free Go)"
+            exit 0
+          fi
+          sudo fallocate -l "${size}G" "$dir/swapfile-ci"
+          sudo chmod 600 "$dir/swapfile-ci"
+          sudo mkswap "$dir/swapfile-ci"
+          sudo swapon "$dir/swapfile-ci"
+          free -h
+
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          # v2 : invalide l'ancien cache (Library du 19/11), suspect dans les kills d'Unity
+          key: Library-v2-test-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-v2-test-
+
+      - name: Lancement des tests
+        id: tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: all
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Résultats des tests Unity
+
+      - name: Diagnostic mémoire
+        if: failure()
+        run: sudo dmesg | grep -iE 'out of memory|killed process' || echo "Aucun kill OOM trouvé"
+
+      - name: Résultats des tests
+        if: always() && steps.tests.outputs.artifactsPath != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: ${{ steps.tests.outputs.artifactsPath || 'artifacts' }}
+          if-no-files-found: ignore
+
+  build:
+    name: Build ${{ matrix.targetPlatform }}
+    needs: [quality, license, test]
+    if: needs.license.outputs.available == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        targetPlatform:
+          - StandaloneWindows64
+          - StandaloneLinux64
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+          fetch-depth: 0 # nécessaire au versioning sémantique à partir des tags
+
+      # L'image Docker d'Unity (plusieurs Go) remplit le disque du runner (~14 Go libres) :
+      # on supprime les SDK préinstallés inutiles ici (Android, .NET, Haskell, toolcache, gros paquets apt)
+      - uses: jlumbroso/free-disk-space@v2.0.0
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          tool-cache: true
+          docker-images: true
+          swap-storage: true # le swap est recréé plus bas, à la bonne taille
+
+      # L'image Unity 6 (linux-il2cpp) ne tient pas avec le stockage containerd de Docker,
+      # qui garde chaque couche deux fois (compressée + extraite). On repasse au stockage
+      # classique (overlay2, une seule copie) sur le disque qui a le plus de place (/ ou /mnt).
+      - name: Stockage Docker
+        run: |
+          echo "Avant :"; df -h / /mnt
+          root_free=$(df --output=avail -B1 / | tail -1)
+          mnt_free=$(df --output=avail -B1 /mnt | tail -1)
+          if [ "$mnt_free" -gt "$root_free" ]; then data_root=/mnt/docker; else data_root=/var/lib/docker; fi
+          sudo systemctl stop docker.socket docker
+          sudo mkdir -p "$data_root"
+          conf=/etc/docker/daemon.json
+          [ -s "$conf" ] || echo '{}' | sudo tee "$conf" > /dev/null
+          sudo jq --arg r "$data_root" '. + {"data-root": $r, "features": {"containerd-snapshotter": false}}' "$conf" | sudo tee "$conf.new" > /dev/null
+          sudo mv "$conf.new" "$conf"
+          sudo systemctl start docker
+          docker info --format 'Docker : {{.DockerRootDir}} ({{.Driver}})'
+          echo "Après :"; df -h / /mnt
+
+      # Unity 6 dépasse les ~7 Go de RAM du runner : sans swap, le noyau tue Unity
+      # (exit code 137). On crée un fichier de swap (8 Go max) sur le disque le plus libre,
+      # en laissant 20 Go pour l'image Docker d'Unity et le build.
+      - name: Swap
+        run: |
+          sudo swapoff -a || true
+          root_free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          mnt_free=$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)
+          if [ "$mnt_free" -gt "$root_free" ]; then dir=/mnt; free=$mnt_free; else dir=; free=$root_free; fi
+          size=$((free - 20)); [ "$size" -gt 8 ] && size=8
+          if [ "$size" -lt 2 ]; then
+            echo "::warning title=Swap::Pas assez de disque libre pour un swap ($free Go)"
+            exit 0
+          fi
+          sudo fallocate -l "${size}G" "$dir/swapfile-ci"
+          sudo chmod 600 "$dir/swapfile-ci"
+          sudo mkswap "$dir/swapfile-ci"
+          sudo swapon "$dir/swapfile-ci"
+          free -h
+
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          # v2 : invalide l'ancien cache (Library du 19/11), suspect dans les kills d'Unity
+          key: Library-v2-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-v2-${{ matrix.targetPlatform }}-
+
+      - name: Build du jeu
+        uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: SAE-BUT3
+          versioning: Semantic
+
+      - name: Diagnostic mémoire
+        if: failure()
+        run: sudo dmesg | grep -iE 'out of memory|killed process' || echo "Aucun kill OOM trouvé"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SAE-BUT3-${{ matrix.targetPlatform }}
+          path: build/${{ matrix.targetPlatform }}
+          retention-days: 14
+
+  release:
+    name: Release GitHub
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: SAE-BUT3-*
+          path: dist
+
+      - name: Archivage des builds
+        working-directory: dist
+        run: |
+          for d in */; do
+            name="${d%/}"
+            (cd "$name" && zip -qr "../${name}-${GITHUB_REF_NAME}.zip" .)
+          done
+          ls -lh ./*.zip
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
