@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -3750353102417774306, guid: 165b5e51bf847ca499c3fd1f849666ab, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bc40537472cd5c349b22dbc542eb5edf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -111,16 +111,17 @@ MonoBehaviour:
   armor: 1
   showHealthBar: 1
   buildingName: Maison
-  description: "Grand b\xE2timent r\xE9sistant qui rapporte de l'or \xE0 chaque manche."
-  buildingSprite: {fileID: 0}
-  price: 200
+  description: "B\xE2timent principal du village, pos\xE9 automatiquement au centre. S'il est d\xE9truit, la manche est perdue."
+  buildingSprite: {fileID: 21300000, guid: bc40537472cd5c349b22dbc542eb5edf, type: 3}
+  price: 0
   size: {x: 4, y: 4}
   exclusionRadius: 0
-  buildingHpMax: 600
-  scoreValue: 3
-  isCentral: 0
-  buildingIncomePerRound: 40
-  unitIncomePerRound: 0
+  maxCount: 1
+  buildingHpMax: 1500
+  scoreValue: 5
+  isCentral: 1
+  moneyPerRound: 0
+  foodPerRound: 0
 --- !u!61 &6738566071644557098
 BoxCollider2D:
   m_ObjectHideFlags: 0

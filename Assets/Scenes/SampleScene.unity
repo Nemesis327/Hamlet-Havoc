@@ -361,7 +361,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1719425277}
         m_TargetAssemblyTypeName: Money, Assembly-CSharp
-        m_MethodName: GainUnitMoney
+        m_MethodName: GainFood
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -488,7 +488,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: + Or
+  m_text: + Argent
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -619,12 +619,16 @@ MonoBehaviour:
   buildingPrefabs:
   - {fileID: 413486757298575831, guid: 94977593b713d7b44b13f5fafdce39a4, type: 3}
   - {fileID: 68948033010227701, guid: d80350d510d4ccc4bac05b5b66775038, type: 3}
-  - {fileID: 9117353500972383301, guid: 387f177221ecded4fb0d74fe475eae85, type: 3}
-  - {fileID: 2197177256617151876, guid: c1094f1a60fceab4290098aa3e257f84, type: 3}
   - {fileID: 8395460196265079890, guid: 0d8d232676da5f24da317b640d191906, type: 3}
+  - {fileID: 9117353500972383301, guid: 387f177221ecded4fb0d74fe475eae85, type: 3}
+  - {fileID: 9117353500972383301, guid: 1b4ce11da92fb55419e2db3de44e3037, type: 3}
   unitPrefabs:
   - {fileID: 6159437640724973487, guid: 0623c165dd69d58418046b4208f196c0, type: 3}
   - {fileID: 2155070739832583378, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
+  - {fileID: 9099583251049317016, guid: 993ac3b96424e5542a44e1c6982ad54e, type: 3}
+  - {fileID: 7826508250468524468, guid: 97dc769e520bb0548930f716081480d2, type: 3}
+  - {fileID: 616327341755708386, guid: 319fee52526c8934aac4b86ecf3e6883, type: 3}
+  - {fileID: 7776196187385451410, guid: 034977dadf9e4e4408ec63ecffaa8ed6, type: 3}
   placementSystem: {fileID: 2054429818}
   unitPlacementSystem: {fileID: 2054429819}
   money: {fileID: 1719425277}
@@ -632,7 +636,7 @@ MonoBehaviour:
   cardSize: {x: 112, y: 132}
   panelColor: {r: 0.07, g: 0.08, b: 0.11, a: 0.9}
   goldColor: {r: 1, g: 0.82, b: 0.3, a: 1}
-  elixirColor: {r: 0.85, g: 0.45, b: 1, a: 1}
+  foodColor: {r: 0.55, g: 0.9, b: 0.35, a: 1}
 --- !u!1 &430689682
 GameObject:
   m_ObjectHideFlags: 0
@@ -1709,7 +1713,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1719425277}
         m_TargetAssemblyTypeName: Money, Assembly-CSharp
-        m_MethodName: LoseUnitMoney
+        m_MethodName: LoseFood
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -18442,7 +18446,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '- Or'
+  m_text: '- Argent'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -18873,7 +18877,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "+ \xC9lixir"
+  m_text: + Nourriture
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -19013,6 +19017,7 @@ GameObject:
   - component: {fileID: 1719425278}
   - component: {fileID: 1719425279}
   - component: {fileID: 1719425277}
+  - component: {fileID: 1719425280}
   m_Layer: 0
   m_Name: ResourcesManager
   m_TagString: ResourcesManager
@@ -19033,7 +19038,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Resources
   buildingMoney: 1000
-  unitMoney: 500
+  food: 500
 --- !u!4 &1719425278
 Transform:
   m_ObjectHideFlags: 0
@@ -19062,6 +19067,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildingInventory
   units: []
+--- !u!114 &1719425280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1719425276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a7502f44a208504385a683f02217adf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PlayerResources::PlayerEconomy
+  playerId: 1
+  team: 1
+  settings:
+    startingMoney: 1000
+    moneyPerRound: 300
+    loserBonusMoney: 100
+    baseFoodRation: 300
+    foodRationStep: 50
+    maxFoodRation: 500
+    loserBonusFood: 50
 --- !u!1 &1879611989
 GameObject:
   m_ObjectHideFlags: 0
@@ -19110,7 +19137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameRules
   phase: 1
   round: 1
-  maxRounds: 3
+  maxRounds: 5
   maxPhases: 0
   winsP1: 0
   winsP2: 0
@@ -19186,7 +19213,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "- \xC9lixir"
+  m_text: '- Nourriture'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -19450,6 +19477,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inputs
   grid: {fileID: 466212499}
   buildingPrefab: {fileID: 413486757298575831, guid: 94977593b713d7b44b13f5fafdce39a4, type: 3}
+  centralBuildingPrefab: {fileID: 2197177256617151876, guid: c1094f1a60fceab4290098aa3e257f84, type: 3}
   playerTeam: 1
 --- !u!114 &2054429819
 MonoBehaviour:
