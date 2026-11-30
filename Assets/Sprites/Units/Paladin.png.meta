@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c74aa01b5813b1e47a82c30cf9abe378
+guid: 7f81a298b25c74b4e850ccb05413844d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1688173162796275254
-    second: Paladin 1_0
+      213: -3292571896725349686
+    second: paladin_ia_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Paladin 1_0
+      name: paladin_ia_0
       rect:
         serializedVersion: 2
-        x: 5
-        y: 3
-        width: 27
-        height: 19
+        x: 0
+        y: 0
+        width: 337
+        height: 403
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 636d1d71c889d6710800000000000000
-      internalID: 1688173162796275254
+      spriteID: aca50420e4f6e42d0800000000000000
+      internalID: -3292571896725349686
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Paladin 1_0: 1688173162796275254
+      paladin_ia_0: -3292571896725349686
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

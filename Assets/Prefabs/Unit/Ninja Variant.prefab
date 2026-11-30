@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 2352201178268997575}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.18, y: -0.07, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
+  m_LocalPosition: {x: -0.173, y: -0.005, z: 0}
+  m_LocalScale: {x: 0.2, y: 0.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8147358761956733695}
@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 4824589074031498221, guid: d7fee1807fd3e3a4aacc7736a9d68505, type: 3}
+  m_Sprite: {fileID: 7227880509389351662, guid: 36ed8428912bf594fa65e2b77c1618f4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.42, y: 0.71}
+  m_Size: {x: 4.71, y: 5.3}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -122,11 +122,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.26
+      value: -4.314
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -4.4
+      value: -2.482
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -200,7 +200,7 @@ MonoBehaviour:
   unitAtkSpeed: 1
   unitMoveSpeed: 5
   unitRange: 3
-  unitIdPlayer: 1
+  unitIdPlayer: 2
   corpseDuration: 4
   shurikenPrefab: {fileID: 7195219768240954874, guid: 15786cb4c8f424042aeb4dae7474401b, type: 3}
 --- !u!4 &8147358761956733695 stripped

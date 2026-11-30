@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 7924764972668387581}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 3, y: 3, z: 1}
+  m_LocalPosition: {x: 0, y: -0.064, z: 0}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3555419938402518726}
@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -7132172409892320828, guid: 8c134053738b0f64c8aff348501fe0a1, type: 3}
+  m_Sprite: {fileID: -4007314850231510067, guid: b6f5bd8bd628a5944b74322003cb2be9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.27, y: 0.19}
+  m_Size: {x: 3.73, y: 3.88}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -130,11 +130,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.16
+      value: -4.428
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.73
+      value: -0.423
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -208,6 +208,7 @@ MonoBehaviour:
   unitMoveSpeed: 2
   unitRange: 5
   unitIdPlayer: 0
+  corpseDuration: 4
   arrowPrefab: {fileID: 5497433493876480907, guid: 88e58b753fd253c4997a369f4561fcf2, type: 3}
   effectChance: 30
   poisonChance: 33.3

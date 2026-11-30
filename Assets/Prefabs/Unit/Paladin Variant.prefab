@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 7989205691432318405}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 5, y: 5, z: 1}
+  m_LocalPosition: {x: -0.01, y: 0.03, z: 0}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4918489354745174692}
@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1688173162796275254, guid: c74aa01b5813b1e47a82c30cf9abe378, type: 3}
+  m_Sprite: {fileID: -3292571896725349686, guid: 7f81a298b25c74b4e850ccb05413844d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.27, y: 0.19}
+  m_Size: {x: 3.37, y: 4.03}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -102,15 +102,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Radius
-      value: 0.4280138
+      value: 0.50622153
       objectReference: {fileID: 0}
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Offset.x
-      value: -0.07404256
+      value: -0.030593872
       objectReference: {fileID: 0}
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Offset.y
-      value: -0.05553198
+      value: 0.013985932
       objectReference: {fileID: 0}
     - target: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Name
@@ -138,11 +138,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7.56
+      value: -3.47
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -3.49
+      value: 0.48
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -220,4 +220,5 @@ MonoBehaviour:
   unitAtkSpeed: 1
   unitMoveSpeed: 1
   unitRange: 1
-  unitIdPlayer: 0
+  unitIdPlayer: 4
+  corpseDuration: 4
