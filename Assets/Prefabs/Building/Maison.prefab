@@ -111,13 +111,13 @@ MonoBehaviour:
   armor: 1
   showHealthBar: 1
   buildingName: Maison
-  description: "B\xE2timent principal du village, pos\xE9 automatiquement au centre. Le d\xE9truire fait gagner la manche (le plus rapide l'emporte si les deux tombent)."
+  description: "B\xE2timent principal du village, pos\xE9 automatiquement au centre. Le d\xE9truire donne un badge \xE0 l'attaquant."
   buildingSprite: {fileID: 21300000, guid: bc40537472cd5c349b22dbc542eb5edf, type: 3}
   price: 0
   size: {x: 4, y: 4}
   exclusionRadius: 0
   maxCount: 1
-  buildingHpMax: 2000
+  buildingHpMax: 3000
   scoreValue: 5
   isCentral: 1
   moneyPerRound: 0

@@ -113,14 +113,14 @@ MonoBehaviour:
   buildingName: Banque
   description: "Produit de l'argent au d\xE9but de chaque manche suivante."
   buildingSprite: {fileID: 21300000, guid: bfa6e3eabf00b794dba4be0cf48ef28e, type: 3}
-  price: 200
+  price: 150
   size: {x: 3, y: 3}
   exclusionRadius: 0
   maxCount: 3
   buildingHpMax: 600
   scoreValue: 2
   isCentral: 0
-  moneyPerRound: 80
+  moneyPerRound: 120
   foodPerRound: 0
 --- !u!61 &-3542167968887440110
 BoxCollider2D:

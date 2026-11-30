@@ -116,8 +116,8 @@ MonoBehaviour:
   price: 150
   size: {x: 1, y: 1}
   exclusionRadius: 0
-  maxCount: 0
-  buildingHpMax: 350
+  maxCount: 6
+  buildingHpMax: 400
   scoreValue: 2
   isCentral: 0
   attackDamage: 28

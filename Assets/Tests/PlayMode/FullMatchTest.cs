@@ -183,14 +183,15 @@ public class FullMatchTest
                 if (building is WallBuilding) building.TakeDamage(1000);
         }
 
+        bool everything = false;
         if (houseAt >= 0f)
         {
             timers.Tick(houseAt);
             House(defender).TakeDamage(1000);
-            timers.Tick(0f);
+            everything = extra > 1;
         }
-        else
-            timers.Tick(1000f);
+        // Tout détruit : l'attaque se termine tout de suite ; sinon à la fin du chrono.
+        timers.Tick(everything ? 0f : 1000f);
 
         Assert.IsFalse(troop != null && troop.gameObject.activeInHierarchy, "Les troupes sont retirées à la fin de l'attaque.");
     }
@@ -230,15 +231,15 @@ public class FullMatchTest
         yield return PlayRound(10f, 0, -1f, 0, food);
         Assert.AreEqual(1, rules.GetWins(1));
         Assert.AreEqual(2, rules.StartingPlayer, "Le premier attaquant change.");
-        Assert.AreEqual(1300, match.GetPlayer(1).Money.getBuildingMoney(), "Dotation du gagnant.");
-        Assert.AreEqual(1400, match.GetPlayer(2).Money.getBuildingMoney(), "Dotation + bonus du perdant.");
+        Assert.AreEqual(1400, match.GetPlayer(1).Money.getBuildingMoney(), "Dotation du gagnant.");
+        Assert.AreEqual(1550, match.GetPlayer(2).Money.getBuildingMoney(), "Dotation + bonus du perdant.");
         Assert.IsFalse(House(2).IsRuined, "Les villages sont restaurés.");
 
-        // Manche 2 (J2 commence) : J2 Maison en 20 s, J1 Maison en 15 s → J1, plus rapide.
-        yield return PlayRound(20f, 0, 15f, 0, food);
+        // Manche 2 (J2 commence) : les deux détruisent tout, J2 en 20 s, J1 en 15 s → J1, plus rapide.
+        yield return PlayRound(20f, 2, 15f, 2, food);
         Assert.AreEqual(2, rules.GetWins(1));
 
-        // Manche 3 (J1 commence) : 1 bâtiment chacun → égalité, manche rejouée.
+        // Manche 3 (J1 commence) : 1 bâtiment sur 3 chacun → 0 badge, même % → manche rejouée.
         yield return PlayRound(-1f, 1, -1f, 1, food);
         Assert.AreEqual(2, rules.GetWins(1));
         Assert.AreEqual(0, rules.GetWins(2));
@@ -247,20 +248,20 @@ public class FullMatchTest
         int moneyP1 = match.GetPlayer(1).Money.getBuildingMoney();
         int moneyP2 = match.GetPlayer(2).Money.getBuildingMoney();
         Dictionary<int, int> foodOfTheDraw = new Dictionary<int, int>(food);
-        Assert.AreEqual(1600, moneyP1, "1000 + 2 dotations de 300.");
-        Assert.AreEqual(1800, moneyP2, "1000 + 2 dotations de 300 + 2 bonus de perdant.");
+        Assert.AreEqual(1800, moneyP1, "1000 + 2 dotations de 400.");
+        Assert.AreEqual(2100, moneyP2, "1000 + 2 dotations de 400 + 2 bonus de perdant.");
 
-        // Manche 4 = manche 3 rejouée (J2 commence) : J2 détruit 2 bâtiments, J1 un seul → J2.
-        yield return PlayRound(-1f, 2, -1f, 1, food);
+        // Manche 4 = manche 3 rejouée (J2 commence) : 1 badge chacun, J2 a 66 % et J1 33 % (Maison seule) → J2.
+        yield return PlayRound(-1f, 2, 10f, 0, food);
         Assert.AreEqual(1, rules.GetWins(2));
         Assert.AreEqual(foodOfTheDraw[1], food[1], "Même ration de nourriture pour J1 dans la manche rejouée.");
         Assert.AreEqual(foodOfTheDraw[2], food[2], "Même ration de nourriture pour J2 dans la manche rejouée.");
-        Assert.AreEqual(moneyP1 + 300 + 100, match.GetPlayer(1).Money.getBuildingMoney(),
+        Assert.AreEqual(moneyP1 + 400 + 150, match.GetPlayer(1).Money.getBuildingMoney(),
             "Pas de dotation pendant la manche rejouée ; dotation + bonus du perdant ensuite.");
-        Assert.AreEqual(moneyP2 + 300, match.GetPlayer(2).Money.getBuildingMoney());
+        Assert.AreEqual(moneyP2 + 400, match.GetPlayer(2).Money.getBuildingMoney());
 
         // Manche 5 (J1 commence) : seul J2 détruit la Maison → J2.
-        yield return PlayRound(-1f, 2, 50f, 0, food);
+        yield return PlayRound(-1f, 0, 50f, 0, food);
         Assert.AreEqual(2, rules.GetWins(1));
         Assert.AreEqual(2, rules.GetWins(2));
         Assert.IsTrue(rules.isPlaying());
@@ -273,6 +274,7 @@ public class FullMatchTest
         Assert.AreEqual(MatchController.State.GameOver, match.CurrentState);
         Assert.IsFalse(CombatState.IsActive);
         Assert.AreEqual(6, match.RoundHistory.Count, "Un résumé par manche.");
+        StringAssert.Contains("tout détruit plus vite", match.RoundHistory[1]);
         StringAssert.Contains("rejouée", match.RoundHistory[2]);
         StringAssert.Contains("victoire du joueur 1", match.RoundHistory[5]);
     }

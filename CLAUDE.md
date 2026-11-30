@@ -16,15 +16,17 @@ Jeu Unity 2D 1v1. Cible : multijoueur en ligne via matchmaking. **Version actuel
   2. **Préparation des troupes** : achat des troupes avec la **nourriture** sur un écran gris qui cache le village adverse (ration de la manche, perdue si elle n'est pas utilisée). Les troupes ne sont pas encore posées.
   3. **Attaque** (90 s) : le joueur pose ses troupes achetées où il veut, sauf à 3 cases ou moins d'un bâtiment (cases éclaircies), puis elles attaquent seules. L'attaque se termine plus tôt s'il ne reste ni troupe à poser ni troupe en vie.
 - Chaque action n'est possible que dans sa phase : construire / déplacer / revendre en construction, acheter les troupes en préparation (`RecruitmentScreen`, armée dans `UnitInventory`), les poser en attaque ; défenses, pièges et unités n'agissent qu'en attaque (`CombatState`). La Bombe est invisible pendant l'attaque, apparaît quand une unité la déclenche et explose 0,75 s plus tard. Durées par défaut 60 / 45 / 90 s, bouton « Prêt » pour écourter la construction et la préparation. Revente : 100 % si le bâtiment a été posé dans la phase, 50 % sinon.
-- Un bâtiment détruit reste en ruine (inactif) jusqu'à la fin de la manche, puis tous les bâtiments et bombes sont restaurés (`BuildingObject.RestoreAll`). Un producteur détruit saute son prochain versement.
-- Équilibrage : tableaux de `Assets/Editor/BalanceTool.cs` (menu SAE), PV de la Maison / Ferme / Banque dans `BuildingSetupTool`.
-- Gagner la manche (décidé après les **deux** attaques, `RoundScore`) :
-  - une seule Maison détruite : son attaquant gagne ; les deux : la destruction la plus rapide gagne (temps depuis le début de l'attaque) ; détruire la Maison termine l'attaque en cours ;
-  - sinon, le plus grand **nombre** de bâtiments détruits, remparts et bombes exclus (`BuildingObject.CountsForScore` ; `scoreValue` ne sert plus à la victoire) ;
-  - égalité (y compris deux Maisons détruites au même instant) : la manche est **rejouée** — villages restaurés, argent restant gardé, même nourriture qu'à la manche nulle, ni dotation ni bonus.
+- Un bâtiment détruit reste en ruine (inactif) jusqu'à la fin de la manche, puis tous les bâtiments et bombes sont restaurés (`BuildingObject.RestoreAll`). Un producteur détruit ne verse que 50 % la fois suivante.
+- Équilibrage : tableaux de `Assets/Editor/BalanceTool.cs` (unités, bonus du Médecin, Canon, Rempart, Bombe), Maison / Ferme / Banque dans `BuildingSetupTool`, économie dans `EconomySettings`. Les prefabs et la scène gardent leurs propres valeurs : après une modification, lancer le menu SAE (ou `BalanceTool.ApplyAllAndSaveScene`).
+- Gagner la manche (décidé après les **deux** attaques, `RoundScore`) : chaque attaque rapporte **0 à 3 badges**.
+  - 1 badge pour au moins 50 % des bâtiments détruits, 1 pour la Maison, 1 pour tout détruire. Remparts et bombes ne comptent pas (`BuildingObject.CountsForScore`) ; la Maison compte dans le pourcentage. `scoreValue` ne sert plus à la victoire.
+  - Le plus de badges gagne ; à égalité, le meilleur pourcentage détruit ; si les deux ont 3 badges, le plus rapide à tout détruire.
+  - Égalité parfaite : la manche est **rejouée** — villages restaurés, argent restant gardé, même nourriture qu'à la manche nulle (plus celle des fermes achetées depuis), ni dotation ni bonus.
+  - Détruire la Maison ne termine pas l'attaque ; elle se termine au chrono, quand il n'y a plus de troupes, ou quand tout est détruit.
 - Sans pathfinding, les remparts ne bloquent pas les troupes. Les bombes ne créent pas de zone interdite.
 - Bâtiment principal : la **Maison** (1 par joueur, posée automatiquement au centre, non revendable). Bâtiments de production : **Banque** (argent) et **Ferme** (nourriture). Défenses : Canon, Bombe, Rempart. Unités avec leurs propres stats (Archer, Paladin…).
-- Économie (modèle « ration par manche », chiffres dans `EconomySettings`) : argent de départ 1000, puis +300 par manche + 80 par banque (max 3) ; ration de nourriture 300 / 350 / 400 / 450 / 500 (plafond) + 50 par ferme (max 4) ; le perdant de la manche précédente reçoit +100 d'argent et +50 de nourriture. Les troupes non posées sont perdues après son attaque.
+- Économie (modèle « ration par manche », chiffres dans `EconomySettings`) : argent de départ 1000, puis +400 par manche + 120 par banque (prix 150, max 3) ; ration de nourriture 400 / 450 / 500 / 550 (plafond) + 70 par ferme (prix 120, max 3) ; le perdant de la manche précédente reçoit +150 d'argent et +50 de nourriture. Les troupes non posées sont perdues après son attaque.
+- Défenses limitées à 6 Canons et 4 Bombes par joueur. Les Remparts sont illimités (équilibrage volontairement laissé tel quel pour l'instant).
 
 ## Équipe et périmètres
 

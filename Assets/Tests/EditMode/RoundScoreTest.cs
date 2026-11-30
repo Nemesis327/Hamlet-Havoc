@@ -3,8 +3,8 @@ using NUnit.Framework;
 using UnityEngine;
 
 /// <summary>
-/// Vainqueur d'une manche 1v1 : Maison détruite (la plus rapide si les deux tombent),
-/// sinon le plus de bâtiments détruits (remparts et bombes exclus), sinon égalité.
+/// Badges d'une manche 1v1 (50 %, Maison, 100 % ; remparts et bombes exclus) et départage :
+/// badges, puis pourcentage détruit, puis vitesse si les deux ont tout détruit.
 /// </summary>
 public class RoundScoreTest
 {
@@ -31,88 +31,131 @@ public class RoundScoreTest
         score.Register(building, time);
     }
 
-    [Test]
-    public void NothingDestroyedIsADraw()
+    /// <summary>Le joueur détruit <paramref name="others"/> bâtiments, plus la Maison si demandé.</summary>
+    private void Attack(int attacker, int total, int others, bool house = false, float time = 10f)
     {
+        int defender = 3 - attacker;
+        score.SetTotal(attacker, total);
+        for (int i = 0; i < others; i++) Destroyed<BaseBuilding>(defender, time);
+        if (house) Destroyed<BaseBuilding>(defender, time, true);
+    }
+
+    [Test]
+    public void NothingDestroyedGivesNoBadgeAndADraw()
+    {
+        score.SetTotal(1, 4);
+        score.SetTotal(2, 4);
+        Assert.AreEqual(0, score.GetBadges(1));
         Assert.AreEqual(GameRules.Draw, score.Winner);
     }
 
     [Test]
-    public void DestroyedBuildingCountsForTheOpponent()
+    public void HalfOfTheBuildingsGivesOneBadge()
     {
-        Destroyed<BaseBuilding>(1);
-        Assert.AreEqual(1, score.GetScore(2));
-        Assert.AreEqual(0, score.GetScore(1));
-        Assert.AreEqual(2, score.Winner);
+        Attack(1, 4, 1);
+        Assert.AreEqual(0, score.GetBadges(1), "25 % : pas de badge.");
+        Destroyed<BaseBuilding>(2);
+        Assert.AreEqual(1, score.GetBadges(1), "50 % : un badge.");
+        Assert.AreEqual(50, score.GetPercent(1));
     }
 
     [Test]
-    public void BuildingsCountOneEachWhateverTheirScoreValue()
+    public void HalfIsAtLeastFiftyPercentWithAnOddNumber()
     {
-        Destroyed<BaseBuilding>(1);
+        Attack(1, 5, 2);
+        Assert.AreEqual(0, score.GetBadges(1), "40 %.");
         Destroyed<BaseBuilding>(2);
-        Destroyed<BaseBuilding>(2);
-        Assert.AreEqual(2, score.GetScore(1));
-        Assert.AreEqual(1, score.Winner);
+        Assert.AreEqual(1, score.GetBadges(1), "60 %.");
     }
 
     [Test]
-    public void WallsAndBombsDoNotCount()
+    public void TheHouseGivesItsOwnBadge()
     {
+        Attack(1, 5, 0, true);
+        Assert.AreEqual(1, score.GetBadges(1), "Maison seule : un badge.");
+        Assert.AreEqual(20, score.GetPercent(1), "La Maison compte dans le pourcentage.");
+
+        score.Reset();
+        Attack(1, 4, 1, true);
+        Assert.AreEqual(2, score.GetBadges(1), "Maison + 50 %.");
+    }
+
+    [Test]
+    public void DestroyingEverythingGivesThreeBadges()
+    {
+        Attack(2, 4, 3, true, 42f);
+        Assert.AreEqual(3, score.GetBadges(2));
+        Assert.IsTrue(score.DestroyedEverything(2));
+        Assert.AreEqual(100, score.GetPercent(2));
+        Assert.AreEqual(42f, score.GetFullDestructionTime(2), 0.001f);
+        Assert.AreEqual(RoundScore.NotDestroyed, score.GetFullDestructionTime(1));
+    }
+
+    [Test]
+    public void WallsAndBombsCountNeitherForBadgesNorPercent()
+    {
+        score.SetTotal(1, 2);
         Destroyed<WallBuilding>(2);
         Destroyed<WallBuilding>(2);
         Destroyed<TrapBuilding>(2);
-        Destroyed<BaseBuilding>(1);
         Assert.AreEqual(0, score.GetScore(1));
+        Assert.AreEqual(0, score.GetBadges(1));
+    }
+
+    [Test]
+    public void MoreBadgesWinEvenWithALowerPercentage()
+    {
+        Attack(1, 10, 6);          // 60 % : 1 badge
+        Attack(2, 10, 4, true);    // 50 % + Maison : 2 badges
         Assert.AreEqual(2, score.Winner);
     }
 
     [Test]
-    public void EqualCountIsADraw()
+    public void SameBadgesAreDecidedByThePercentage()
     {
-        Destroyed<BaseBuilding>(1);
-        Destroyed<BaseBuilding>(2);
+        Attack(1, 10, 0, true);    // Maison seule : 1 badge, 10 %
+        Attack(2, 3, 2);           // 66 % : 1 badge
+        Assert.AreEqual(2, score.Winner);
+
+        score.Reset();
+        Attack(1, 10, 3);          // 30 %, 0 badge
+        Attack(2, 10, 2);          // 20 %, 0 badge
+        Assert.AreEqual(1, score.Winner, "Même sans badge, le pourcentage départage.");
+    }
+
+    [Test]
+    public void PercentagesAreComparedExactly()
+    {
+        Attack(1, 3, 1);
+        Attack(2, 9, 3);
+        Assert.AreEqual(GameRules.Draw, score.Winner, "1/3 et 3/9 sont égaux.");
+    }
+
+    [Test]
+    public void SpeedOnlyDecidesWhenBothDestroyedEverything()
+    {
+        Attack(1, 3, 2, true, 30f);
+        Attack(2, 5, 4, true, 12f);
+        Assert.AreEqual(2, score.Winner, "Tout détruit des deux côtés : le plus rapide.");
+
+        score.Reset();
+        Attack(1, 4, 1, true, 5f);
+        Attack(2, 4, 1, true, 50f);
+        Assert.AreEqual(GameRules.Draw, score.Winner, "Sans les 3 badges, la vitesse ne compte pas.");
+    }
+
+    [Test]
+    public void SameTimeForAFullDestructionIsADraw()
+    {
+        Attack(1, 2, 1, true, 20f);
+        Attack(2, 2, 1, true, 20f);
         Assert.AreEqual(GameRules.Draw, score.Winner);
-    }
-
-    [Test]
-    public void OnlyOneHouseDestroyedWinsAgainstMoreBuildings()
-    {
-        for (int i = 0; i < 5; i++) Destroyed<BaseBuilding>(1);
-        Destroyed<BaseBuilding>(1, 40f, true);   // le joueur 2 détruit 6 bâtiments, Maison comprise
-        Assert.AreEqual(2, score.Winner, "Le joueur 2 a détruit la Maison.");
-
-        score.Reset();
-        for (int i = 0; i < 5; i++) Destroyed<BaseBuilding>(2);
-        Destroyed<BaseBuilding>(1, 80f, true);
-        Assert.AreEqual(2, score.Winner, "Seule Maison détruite : son attaquant gagne malgré moins de bâtiments.");
-        Assert.AreEqual(80f, score.GetCentralTime(2), 0.001f);
-        Assert.IsFalse(score.DestroyedCentral(1));
-    }
-
-    [Test]
-    public void BothHousesDestroyedTheFastestWins()
-    {
-        Destroyed<BaseBuilding>(2, 30f, true); // le joueur 1 détruit la Maison en 30 s
-        Destroyed<BaseBuilding>(1, 12f, true); // le joueur 2 en 12 s
-        Assert.AreEqual(2, score.Winner);
-
-        score.Reset();
-        Destroyed<BaseBuilding>(2, 5f, true);
-        Destroyed<BaseBuilding>(1, 12f, true);
-        Assert.AreEqual(1, score.Winner);
-    }
-
-    [Test]
-    public void BothHousesAtTheSameTimeIsADraw()
-    {
-        Assert.AreEqual(GameRules.Draw, RoundScore.DecideWinner(3, 20f, 1, 20f));
     }
 
     [Test]
     public void ResetAndCloneKeepRoundsSeparate()
     {
-        Destroyed<BaseBuilding>(1, 10f, true);
+        Attack(2, 1, 0, true);
         RoundScore copy = score.Clone();
         score.Reset();
         Assert.AreEqual(0, score.GetScore(2));

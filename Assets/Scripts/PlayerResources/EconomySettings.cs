@@ -15,16 +15,23 @@ public class EconomySettings
     [Header("Argent")]
     [Min(0)] public int startingMoney = 1000;
     [Tooltip("Argent versé au début de chaque manche à partir de la 2e.")]
-    [Min(0)] public int moneyPerRound = 300;
-    [Min(0)] public int loserBonusMoney = 100;
+    [Min(0)] public int moneyPerRound = 400;
+    [Min(0)] public int loserBonusMoney = 150;
 
     [Header("Nourriture")]
     [Tooltip("Ration de la 1re manche.")]
-    [Min(0)] public int baseFoodRation = 300;
+    [Min(0)] public int baseFoodRation = 400;
     [Tooltip("Ration en plus à chaque manche suivante.")]
     [Min(0)] public int foodRationStep = 50;
-    [Min(0)] public int maxFoodRation = 500;
+    [Min(0)] public int maxFoodRation = 550;
     [Min(0)] public int loserBonusFood = 50;
+
+    [Header("Producteurs")]
+    [Tooltip("Part versée par un producteur détruit à la manche précédente, en % (un seul versement réduit).")]
+    [Range(0, 100)] public int destroyedProducerPercent = 50;
+
+    /// <summary>Versement d'un producteur détruit à la manche précédente.</summary>
+    public int GetReducedProduction(int production) => Mathf.Max(0, production) * destroyedProducerPercent / 100;
 
     /// <summary>Ration de nourriture de la manche <paramref name="round"/> (1 = première manche).</summary>
     public int GetFoodRation(int round)

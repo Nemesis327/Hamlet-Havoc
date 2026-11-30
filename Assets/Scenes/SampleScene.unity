@@ -17010,7 +17010,7 @@ MonoBehaviour:
   gameRules: {fileID: 0}
   gameTimers: {fileID: 0}
   match: {fileID: 0}
-  panelSize: {x: 520, y: 120}
+  hudSize: {x: 1180, y: 172}
   panelColor: {r: 0.07, g: 0.08, b: 0.11, a: 0.9}
   urgentColor: {r: 1, g: 0.35, b: 0.3, a: 1}
   readyColor: {r: 0.25, g: 0.6, b: 0.3, a: 1}
@@ -17298,12 +17298,13 @@ MonoBehaviour:
   team: 1
   settings:
     startingMoney: 1000
-    moneyPerRound: 300
-    loserBonusMoney: 100
-    baseFoodRation: 300
+    moneyPerRound: 400
+    loserBonusMoney: 150
+    baseFoodRation: 400
     foodRationStep: 50
-    maxFoodRation: 500
+    maxFoodRation: 550
     loserBonusFood: 50
+    destroyedProducerPercent: 50
 --- !u!1 &1749271956
 GameObject:
   m_ObjectHideFlags: 0

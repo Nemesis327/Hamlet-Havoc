@@ -38,20 +38,26 @@ public static class BuildingSetupTool
             return;
         }
 
+        if (ConfigurePrefabs()) UpdateOpenScene();
+    }
+
+    /// <summary>Met à jour les prefabs (sprites, Maison, Ferme, Banque, puis équilibrage), sans toucher à la scène.</summary>
+    public static bool ConfigurePrefabs()
+    {
         ImportSprites();
-        if (!PrepareFermeAndBanque()) return;
+        if (!PrepareFermeAndBanque()) return false;
 
         EditPrefab(MaisonPath, root => Configure(root, "Maison",
-            "Bâtiment principal du village, posé automatiquement au centre. Le détruire fait gagner la manche (le plus rapide l'emporte si les deux tombent).",
-            "Maison", new Vector2Int(4, 4), price: 0, hp: 2000, score: 5, maxCount: 1, central: true, money: 0, food: 0));
+            "Bâtiment principal du village, posé automatiquement au centre. Le détruire donne un badge à l'attaquant.",
+            "Maison", new Vector2Int(4, 4), price: 0, hp: 3000, score: 5, maxCount: 1, central: true, money: 0, food: 0));
 
         EditPrefab(FermePath, root => Configure(root, "Ferme",
             "Produit de la nourriture pour recruter des unités pendant la phase de préparation.",
-            "Ferme", new Vector2Int(2, 2), price: 120, hp: 350, score: 1, maxCount: 4, central: false, money: 0, food: 50));
+            "Ferme", new Vector2Int(2, 2), price: 120, hp: 350, score: 1, maxCount: 3, central: false, money: 0, food: 70));
 
         EditPrefab(BanquePath, root => Configure(root, "Banque",
             "Produit de l'argent au début de chaque manche suivante.",
-            "Banque", new Vector2Int(3, 3), price: 200, hp: 600, score: 2, maxCount: 3, central: false, money: 80, food: 0));
+            "Banque", new Vector2Int(3, 3), price: 150, hp: 600, score: 2, maxCount: 3, central: false, money: 120, food: 0));
 
         EditPrefab(CanonPath, root => ApplySprite(root, "Canon"));
         EditPrefab(RempartPath, root => ApplySprite(root, "Rempart"));
@@ -59,7 +65,7 @@ public static class BuildingSetupTool
 
         AssetDatabase.SaveAssets();
         BalanceTool.Apply();
-        UpdateOpenScene();
+        return true;
     }
 
     // ------------------------------------------------------------------

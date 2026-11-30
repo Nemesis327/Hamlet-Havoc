@@ -8,8 +8,9 @@ using UnityEngine;
 /// - son tour de préparation : ration de nourriture + fermes + bonus du perdant ;
 /// - la nourriture n'existe que pendant sa préparation (le reste est perdu) ;
 /// - après son attaque (et en fin de manche) : les troupes non placées sont perdues ;
-/// - manche rejouée (après une égalité) : ni dotation ni bonus, l'argent restant est gardé
-///   et le joueur reçoit exactement la même nourriture qu'à la manche nulle.
+/// - manche rejouée (après une égalité) : ni dotation ni bonus, l'argent restant est gardé ;
+///   le joueur reçoit la même nourriture qu'à la manche nulle, plus celle des fermes achetées depuis ;
+/// - un producteur détruit ne verse qu'une partie de sa production la fois suivante.
 /// La production compte les bâtiments du village du joueur (même caché), sinon ceux de son équipe.
 /// </summary>
 [RequireComponent(typeof(Money))]
@@ -29,6 +30,8 @@ public class PlayerEconomy : MonoBehaviour
     private int lastRulesRound;
     private int lastFoodGiven;
     private bool attackedThisTurn;
+    /// <summary>Capacité des fermes quand la dernière ration a été donnée.</summary>
+    private int farmCapacityAtLastRation;
 
     public EconomySettings Settings => settings;
     public int PlayerId => playerId;
@@ -89,6 +92,7 @@ public class PlayerEconomy : MonoBehaviour
     {
         rationRound = 1;
         lastFoodGiven = 0;
+        farmCapacityAtLastRation = 0;
         attackedThisTurn = false;
         lastRulesRound = gameRules != null ? Mathf.Max(1, gameRules.getRound()) : 1;
         money.setBuildingMoney(settings.startingMoney);
@@ -138,9 +142,13 @@ public class PlayerEconomy : MonoBehaviour
 
     private void GiveFoodRation()
     {
-        // Manche rejouée : même nourriture qu'à la manche nulle.
+        int farmCapacity = FarmCapacity();
         if (!gameRules.IsReplay || lastFoodGiven <= 0)
             lastFoodGiven = settings.GetPreparationFood(rationRound, CountProduction(false), LostLastRound());
+        else
+            // Manche rejouée : même nourriture qu'à la manche nulle, plus celle des fermes achetées depuis.
+            lastFoodGiven += Mathf.Max(0, farmCapacity - farmCapacityAtLastRation);
+        farmCapacityAtLastRation = farmCapacity;
         money.SetFood(lastFoodGiven);
     }
 
@@ -152,7 +160,7 @@ public class PlayerEconomy : MonoBehaviour
 
     /// <summary>
     /// Production totale (argent ou nourriture) des producteurs du joueur.
-    /// Un producteur détruit à la manche précédente saute ce versement.
+    /// Un producteur détruit à la manche précédente fait un versement réduit.
     /// </summary>
     private int CountProduction(bool moneyProduction)
     {
@@ -170,10 +178,28 @@ public class PlayerEconomy : MonoBehaviour
         return total;
     }
 
-    private static int Produce(BaseBuilding building, bool moneyProduction)
+    private int Produce(BaseBuilding building, bool moneyProduction)
     {
         if (building == null || !building.IsAlive) return 0;
         int production = moneyProduction ? building.GetMoneyPerRound() : building.GetFoodPerRound();
-        return production > 0 && !building.ConsumeSkippedPayment() ? production : 0;
+        if (production <= 0) return 0;
+        return building.ConsumeReducedPayment() ? settings.GetReducedProduction(production) : production;
+    }
+
+    /// <summary>Nourriture que produiraient toutes les fermes du joueur, sans pénalité.</summary>
+    private int FarmCapacity()
+    {
+        int total = 0;
+        if (villageRoot != null)
+        {
+            foreach (BaseBuilding building in villageRoot.GetComponentsInChildren<BaseBuilding>(true))
+                if (building.IsAlive) total += building.GetFoodPerRound();
+            return total;
+        }
+
+        for (int i = 0; i < Combattant.All.Count; i++)
+            if (Combattant.All[i] is BaseBuilding building && building.TeamId == team && building.IsAlive)
+                total += building.GetFoodPerRound();
+        return total;
     }
 }

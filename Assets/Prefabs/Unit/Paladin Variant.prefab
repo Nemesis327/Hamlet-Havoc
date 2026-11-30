@@ -211,15 +211,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Paladin
   teamId: 2
-  armor: 6
+  armor: 4
   showHealthBar: 1
   unitName: Paladin
   description: "Guerrier en armure lourde qui fonce sur les d\xE9fenses."
   unitSprite: {fileID: 1688173162796275254, guid: c74aa01b5813b1e47a82c30cf9abe378, type: 3}
-  price: 80
+  price: 100
   targetType: 3
   housingSpace: 2
-  unitHpMax: 420
+  unitHpMax: 380
   unitAtkOnEnemy: 35
   unitAtkOnBuilding: 35
   unitAtkSpeed: 1

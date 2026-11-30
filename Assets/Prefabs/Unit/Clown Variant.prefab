@@ -191,7 +191,7 @@ MonoBehaviour:
   price: 100
   targetType: 2
   housingSpace: 1
-  unitHpMax: 200
+  unitHpMax: 230
   unitAtkOnEnemy: 30
   unitAtkOnBuilding: 40
   unitAtkSpeed: 1

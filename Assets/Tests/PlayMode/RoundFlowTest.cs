@@ -61,38 +61,48 @@ public class RoundFlowTest
     }
 
     [UnityTest]
-    public IEnumerator DestroyedHouseEndsTheAttackButTheOtherPlayerStillAttacks()
+    public IEnumerator DestroyedHouseDoesNotEndTheAttack()
     {
         TestTurns.SkipToAttack(rules, timers);
+        BaseBuilding house = CreateBuilding<BaseBuilding>(2, true);
+        CreateBuilding<BaseBuilding>(2);
+        CreateBuilding<BaseBuilding>(2);
+        house.TakeDamage(10);
         timers.Tick(20f);
-        CreateBuilding<BaseBuilding>(2, true).TakeDamage(10);
-        timers.Tick(0f);
 
-        Assert.AreEqual(GameRules.AttackPhase, rules.getPhase());
-        Assert.AreEqual(2, rules.ActivePlayer, "La manche continue avec l'attaque du joueur 2.");
-        Assert.AreEqual(0, rules.GetWins(1));
+        Assert.AreEqual(1, rules.ActivePlayer, "Il reste des bâtiments : l'attaque continue.");
+        Assert.AreEqual(1, timers.Score.GetBadges(1));
+        timers.Tick(100f);
 
         TestTurns.Ready(rules);
         timers.Tick(100f);
-        Assert.AreEqual(1, rules.GetWins(1), "Seule Maison détruite : le joueur 1 gagne.");
-        Assert.AreEqual(20f, timers.LastRoundScore.GetCentralTime(1), 0.01f);
+        Assert.AreEqual(1, rules.GetWins(1), "1 badge contre 0.");
+        Assert.AreEqual(1, timers.LastRoundScore.GetBadges(1));
+        Assert.AreEqual(33, timers.LastRoundScore.GetPercent(1));
         yield return null;
     }
 
     [UnityTest]
-    public IEnumerator BothHousesDestroyedTheFastestWins()
+    public IEnumerator DestroyingEverythingEndsTheAttackAndTheFastestWins()
     {
+        BaseBuilding house1 = CreateBuilding<BaseBuilding>(1, true);
+        BaseBuilding house2 = CreateBuilding<BaseBuilding>(2, true);
+        CreateBuilding<WallBuilding>(2); // un rempart debout n'empêche pas le 100 %
+
         TestTurns.SkipToAttack(rules, timers);
         timers.Tick(30f);
-        CreateBuilding<BaseBuilding>(2, true).TakeDamage(10);
+        house2.TakeDamage(10);
         timers.Tick(0f);
+        Assert.AreEqual(2, rules.ActivePlayer, "Plus rien à détruire : au tour du joueur 2.");
 
         TestTurns.Ready(rules);
         timers.Tick(12f);
-        CreateBuilding<BaseBuilding>(1, true).TakeDamage(10);
+        house1.TakeDamage(10);
         timers.Tick(0f);
 
-        Assert.AreEqual(1, rules.GetWins(2), "Le joueur 2 a détruit la Maison plus vite.");
+        Assert.AreEqual(1, rules.GetWins(2), "3 badges chacun, le joueur 2 a été plus rapide.");
+        Assert.AreEqual(3, timers.LastRoundScore.GetBadges(1));
+        Assert.AreEqual(12f, timers.LastRoundScore.GetFullDestructionTime(2), 0.01f);
         Assert.AreEqual(GameRules.ConstructionPhase, rules.getPhase());
         yield return null;
     }
@@ -101,15 +111,21 @@ public class RoundFlowTest
     public IEnumerator OnlyTheDefendersBuildingsCount()
     {
         TestTurns.SkipToAttack(rules, timers);
-        CreateBuilding<BaseBuilding>(1).TakeDamage(10); // bâtiment de l'attaquant : ne compte pas
-        CreateBuilding<WallBuilding>(2).TakeDamage(10); // rempart : ne compte pas
-        CreateBuilding<BaseBuilding>(2).TakeDamage(10); // compte
+        BaseBuilding own = CreateBuilding<BaseBuilding>(1);
+        WallBuilding wall = CreateBuilding<WallBuilding>(2);
+        BaseBuilding target = CreateBuilding<BaseBuilding>(2);
+        CreateBuilding<BaseBuilding>(2);
+        own.TakeDamage(10);    // bâtiment de l'attaquant : ne compte pas
+        wall.TakeDamage(10);   // rempart : ne compte pas
+        target.TakeDamage(10); // compte
         Assert.AreEqual(1, timers.Score.GetScore(1));
+        Assert.AreEqual(2, timers.Score.GetTotal(1));
+        Assert.AreEqual(1, timers.Score.GetBadges(1), "50 % détruits.");
         timers.Tick(100f);
 
         TestTurns.Ready(rules);
         timers.Tick(100f);
-        Assert.AreEqual(1, rules.GetWins(1), "Le plus de bâtiments détruits gagne.");
+        Assert.AreEqual(1, rules.GetWins(1), "1 badge contre 0.");
         yield return null;
     }
 
@@ -118,13 +134,15 @@ public class RoundFlowTest
     {
         int gameWinner = 0;
         rules.GameEnded += winner => gameWinner = winner;
+        // Une seule Maison, restaurée à chaque manche.
+        BaseBuilding house = CreateBuilding<BaseBuilding>(1, true);
         yield return null;
 
         for (int i = 0; i < 3; i++)
         {
             TestTurns.SkipToAttack(rules, timers);
             if (rules.ActivePlayer != 2) { timers.Tick(100f); TestTurns.Ready(rules); }
-            CreateBuilding<BaseBuilding>(1, true).TakeDamage(10);
+            house.TakeDamage(10);
             timers.Tick(0f);
             if (rules.getPhase() == GameRules.AttackPhase) { TestTurns.Ready(rules); timers.Tick(100f); }
         }
