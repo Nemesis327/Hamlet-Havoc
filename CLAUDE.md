@@ -55,7 +55,6 @@ Dépendances : `Buildings` ← `Unit` ← `PlayerResources` ← `Map` ← `UI`.
 
 Équipes (prototype local) : les bâtiments posés sont dans l'équipe 1, les unités déployées dans l'équipe 2 (réglable sur `PlacementSystem` / `UnitPlacementSystem`). Le terrain (40×40) utilise `Assets/Sprites/Terrain/Tiles.png` et les tuiles de `Assets/Tiles/Grass/`.
 - `Village/` : sérialisation JSON du village (base de l'envoi à l'adversaire). Pas d'asmdef (Assembly-CSharp).
-- `BuildingDestroyer/` : libère les cases d'un bâtiment détruit (fait doublon avec `GridManager` + `Destroyed`).
 - `Assets/Editor/` : outils éditeur de réparation de scène.
 
 Les managers se retrouvent par **tags** (`GameManager`, `InputManager`, `ResourcesManager`, `Building`).

@@ -1,9 +1,14 @@
+using System;
 using UnityEngine;
 
 public class GameRules : MonoBehaviour
 {
-    // Phase 1 : cr�ation du village
-    // Phase 2 : attaque du village
+    public const int ConstructionPhase = 1;
+    public const int PreparationPhase = 2;
+    public const int AttackPhase = 3;
+
+    /// <summary>Valeur de vainqueur d'une manche nulle.</summary>
+    public const int Draw = 0;
 
     [Header("Game Settings")]
     [SerializeField] private int phase;
@@ -15,6 +20,12 @@ public class GameRules : MonoBehaviour
     [SerializeField] private int winsP2;
     private bool playing;
 
+    /// <summary>Déclenché à la fin de la partie, avec le numéro du vainqueur.</summary>
+    public event Action<int> GameEnded;
+
+    /// <summary>Vainqueur de la partie (0 tant qu'elle n'est pas terminée).</summary>
+    public int GameWinner { get; private set; }
+
     private void Start()
     {
         playing = true;
@@ -25,6 +36,7 @@ public class GameRules : MonoBehaviour
     public int getRound() { return round; }
     public int getMaxRounds() { return maxRounds; }
     public bool isPlaying() { return playing; }
+    public int GetWins(int player) { return player == 1 ? winsP1 : player == 2 ? winsP2 : 0; }
     //Setters
     public void setMaxRounds(int maxRounds) {
         this.maxRounds = maxRounds;
@@ -32,45 +44,49 @@ public class GameRules : MonoBehaviour
         round = 0;
         winsP1 = 0;
         winsP2 = 0;
+        GameWinner = 0;
     }
 
     public void NextPhase() { phase++; }
+
+    /// <summary>Termine la manche. <paramref name="winner"/> vaut 1, 2 ou <see cref="Draw"/>.</summary>
     public void NextRound(int winner)
     {
+        if (GameWinner != 0) return;
+
         if (winner == 1)
             P1Wins();
         else if (winner == 2)
             P2Wins();
-        else
+        else if (winner != Draw)
+        {
             Debug.LogError("Winner is P" + winner + " who does not exist");
+            return;
+        }
 
-        if (CheckWinner() == -1)
+        int gameWinner = CheckWinner();
+        if (gameWinner == -1)
         {
             round++;
-            phase = 1;
+            phase = ConstructionPhase;
         }
         else
-            EndGame(CheckWinner());
+            EndGame(gameWinner);
     }
     private int CheckWinner()
     {
         if (winsP1 > maxRounds / 2)
-        {
-            playing = false;
             return 1;
-        }
-        else if (winsP2 > maxRounds / 2)
-        {
-            playing = false;
+        if (winsP2 > maxRounds / 2)
             return 2;
-        }
-        else
-            return -1;
+        return -1;
     }
     private void EndGame(int winner)
     {
+        playing = false;
+        GameWinner = winner;
         Debug.Log("Player" + winner + " has won!");
-        // TO DO
+        GameEnded?.Invoke(winner);
     }
 
     // Win Round

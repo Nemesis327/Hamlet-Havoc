@@ -5,6 +5,8 @@ public class Shuriken : MonoBehaviour
     private Transform target;
     private int damage;
 
+    private void Awake() => UnitObject.RaiseSortingOrder(gameObject, UnitObject.ProjectileSortingOrder);
+
     public void Setup(Transform target, int damage)
     {
         this.target = target;

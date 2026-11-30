@@ -4,15 +4,17 @@ public class Bombe : MonoBehaviour
 {
     private int damage;
     private Transform target;
-    private int playerId;
+    private int teamId;
 
     [SerializeField] private float explosionRadius = 2f;
 
-    public void Setup(int damage, Transform target, int playerId)
+    private void Awake() => UnitObject.RaiseSortingOrder(gameObject, UnitObject.ProjectileSortingOrder);
+
+    public void Setup(int damage, Transform target, int teamId)
     {
         this.damage = damage;
         this.target = target;
-        this.playerId = playerId;
+        this.teamId = teamId;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -25,39 +27,11 @@ public class Bombe : MonoBehaviour
 
     private void Explode()
     {
-        UnitObject[] units = FindObjectsByType<UnitObject>();
+        System.Collections.Generic.List<Combattant> hits = new System.Collections.Generic.List<Combattant>();
+        Combattant.FindEnemiesInRadius(teamId, transform.position, explosionRadius, hits, c => c.IsTargetable);
 
-        foreach (UnitObject unit in units)
-        {
-            if (unit.GetUnitIdPlayer() == playerId)
-                continue;
-
-            float distance = Vector2.Distance(
-                transform.position,
-                unit.transform.position
-            );
-
-            if (distance <= explosionRadius)
-            {
-                unit.TakeDamage(damage);
-            }
-        }
-
-        BuildingObject[] buildings =
-            FindObjectsByType<BuildingObject>();
-
-        foreach (BuildingObject building in buildings)
-        {
-            float distance = Vector2.Distance(
-                transform.position,
-                building.transform.position
-            );
-
-            if (distance <= explosionRadius)
-            {
-                building.TakeDamage(damage);
-            }
-        }
+        foreach (Combattant hit in hits)
+            hit.TakeDamage(damage);
 
         Destroy(gameObject);
     }

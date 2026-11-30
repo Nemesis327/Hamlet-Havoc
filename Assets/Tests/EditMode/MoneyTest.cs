@@ -41,6 +41,30 @@ public class MoneyTest
         Assert.AreEqual(money.getBuildingMoney(), 0);
     }
 
+    [Test]
+    public void SpendingMoreThanBalanceKeepsBalance()
+    {
+        money.setBuildingMoney(100);
+        money.setUnitMoney(100);
+        money.LoseBuildingMoney(150);
+        money.LoseUnitMoney(150);
+        Assert.AreEqual(100, money.getBuildingMoney());
+        Assert.AreEqual(100, money.getUnitMoney());
+    }
+
+    [Test]
+    public void SpendingZeroOrLessKeepsBalance()
+    {
+        money.setBuildingMoney(100);
+        money.setUnitMoney(100);
+        money.LoseBuildingMoney(0);
+        money.LoseUnitMoney(0);
+        money.LoseBuildingMoney(-50);
+        money.LoseUnitMoney(-50);
+        Assert.AreEqual(100, money.getBuildingMoney());
+        Assert.AreEqual(100, money.getUnitMoney());
+    }
+
     //Unit Money
     [Test]
     public void TestUnitMoney()

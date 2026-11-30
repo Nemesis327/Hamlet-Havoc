@@ -15,9 +15,10 @@ public class Money : MonoBehaviour
     public void GainBuildingMoney(int money) {
         buildingMoney += (money > 0) ? money : 0;
     }
+    /// <summary>Dépense de l'or. Ignoré si le montant est négatif ou supérieur au solde.</summary>
     public void LoseBuildingMoney(int money) {
-        buildingMoney -= (buildingMoney >= money &&
-            money > 0) ? money : buildingMoney;
+        if (money <= 0 || money > buildingMoney) return;
+        buildingMoney -= money;
     }
 
 
@@ -32,8 +33,9 @@ public class Money : MonoBehaviour
     public void GainUnitMoney(int money) {
         unitMoney += (money > 0) ? money : 0;
     }
+    /// <summary>Dépense de l'élixir. Ignoré si le montant est négatif ou supérieur au solde.</summary>
     public void LoseUnitMoney(int money) {
-        unitMoney -= (unitMoney >= money &&
-            money > 0) ? money : unitMoney;
+        if (money <= 0 || money > unitMoney) return;
+        unitMoney -= money;
     }
 }

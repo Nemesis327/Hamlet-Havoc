@@ -283,7 +283,7 @@ public class PlacementSystem : MonoBehaviour
     }
 
     // ------------------------------------------------------------------
-    // Compatibilité (Village, BuildingDestroyer)
+    // Compatibilité (Village)
     // ------------------------------------------------------------------
 
     public void RegisterBuilding(BuildingObject building)
