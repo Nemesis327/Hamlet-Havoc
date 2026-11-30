@@ -7,18 +7,18 @@ using UnityEngine;
 /// dégâts, mort et barre de vie. Tient aussi un registre des combattants actifs
 /// pour éviter les FindObjectsByType à chaque frame.
 /// </summary>
-public abstract class Combatant : MonoBehaviour
+public abstract class Combattant : MonoBehaviour
 {
-    private static readonly List<Combatant> activeCombatants = new List<Combatant>();
+    private static readonly List<Combattant> activeCombatants = new List<Combattant>();
 
     /// <summary>Tous les combattants actifs de la scène (ne pas modifier).</summary>
-    public static IReadOnlyList<Combatant> All => activeCombatants;
+    public static IReadOnlyList<Combattant> All => activeCombatants;
 
     /// <summary>Déclenché quand n'importe quel combattant meurt.</summary>
-    public static event Action<Combatant> AnyDied;
+    public static event Action<Combattant> AnyDied;
 
     /// <summary>Déclenché quand ce combattant meurt (PV à 0).</summary>
-    public event Action<Combatant> Died;
+    public event Action<Combattant> Died;
 
     [Header("Combat")]
     [Tooltip("Équipe du combattant. Deux combattants de la même équipe ne s'attaquent pas.")]
@@ -27,7 +27,7 @@ public abstract class Combatant : MonoBehaviour
     [SerializeField, Min(0)] private int armor;
     [SerializeField] private bool showHealthBar = true;
 
-    private int currentHp;
+    protected int currentHp;
     private bool hpInitialized;
     private HealthBar healthBar;
     private Collider2D cachedCollider;
@@ -71,7 +71,7 @@ public abstract class Combatant : MonoBehaviour
 
     public void SetTeamId(int team) => teamId = Mathf.Max(0, team);
     public void SetArmor(int value) { if (value >= 0) armor = value; }
-    public bool IsEnemyOf(Combatant other) => other != null && other.teamId != teamId;
+    public bool IsEnemyOf(Combattant other) => other != null && other.teamId != teamId;
 
     /// <summary>Distance entre un point et le bord de l'entité (0 si le point est dedans).</summary>
     public float DistanceFrom(Vector2 point)
@@ -155,13 +155,13 @@ public abstract class Combatant : MonoBehaviour
     /// Cherche le combattant ennemi le plus proche de <paramref name="from"/>, dans la portée donnée
     /// (mesurée jusqu'au bord de la cible), parmi ceux qui passent le filtre.
     /// </summary>
-    public static Combatant FindClosestEnemy(int team, Vector2 from, float maxRange, Predicate<Combatant> filter = null)
+    public static Combattant FindClosestEnemy(int team, Vector2 from, float maxRange, Predicate<Combattant> filter = null)
     {
-        Combatant closest = null;
+        Combattant closest = null;
         float closestDistance = maxRange;
         for (int i = 0; i < activeCombatants.Count; i++)
         {
-            Combatant candidate = activeCombatants[i];
+            Combattant candidate = activeCombatants[i];
             if (candidate == null || candidate.teamId == team || !candidate.IsTargetable || !candidate.IsAlive) continue;
             if (filter != null && !filter(candidate)) continue;
             float distance = candidate.DistanceFrom(from);
@@ -175,12 +175,12 @@ public abstract class Combatant : MonoBehaviour
     }
 
     /// <summary>Remplit <paramref name="results"/> avec les ennemis dont le bord est à moins de <paramref name="radius"/>.</summary>
-    public static void FindEnemiesInRadius(int team, Vector2 center, float radius, List<Combatant> results, Predicate<Combatant> filter = null)
+    public static void FindEnemiesInRadius(int team, Vector2 center, float radius, List<Combattant> results, Predicate<Combattant> filter = null)
     {
         results.Clear();
         for (int i = 0; i < activeCombatants.Count; i++)
         {
-            Combatant candidate = activeCombatants[i];
+            Combattant candidate = activeCombatants[i];
             if (candidate == null || candidate.teamId == team || !candidate.IsAlive) continue;
             if (filter != null && !filter(candidate)) continue;
             if (candidate.DistanceFrom(center) <= radius) results.Add(candidate);
