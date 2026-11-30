@@ -211,9 +211,9 @@ MonoBehaviour:
   unitAtkOnBuilding: 12
   unitAtkSpeed: 1
   unitMoveSpeed: 2
-  unitRange: 4.5
+  unitRange: 5
+  unitIdPlayer: 0
   arrowPrefab: {fileID: 5497433493876480907, guid: 88e58b753fd253c4997a369f4561fcf2, type: 3}
-  arrowSpeed: 11
   effectChance: 30
   poisonChance: 33.3
   burnChance: 33.4
