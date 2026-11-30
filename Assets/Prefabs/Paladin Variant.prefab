@@ -221,7 +221,8 @@ MonoBehaviour:
   housingSpace: 2
   unitHpMax: 220
   unitAtkOnEnemy: 25
-  unitAtkOnBuilding: 30
-  unitAtkSpeed: 1.2
-  unitMoveSpeed: 1.2
-  unitRange: 0.6
+  unitAtkOnBuilding: 10
+  unitAtkSpeed: 1
+  unitMoveSpeed: 1
+  unitRange: 1
+  unitIdPlayer: 0
