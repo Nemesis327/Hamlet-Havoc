@@ -10,6 +10,9 @@ public class Ninja : UnitObject
 
     private void Update()
     {
+        if (IsDead())
+            return;
+
         Behaviour();
     }
 
@@ -18,6 +21,14 @@ public class Ninja : UnitObject
         if (target == null)
         {
             FindTarget();
+            return;
+        }
+
+        UnitObject targetUnit = target.GetComponent<UnitObject>();
+
+        if (targetUnit != null && targetUnit.IsDead())
+        {
+            target = null;
             return;
         }
 
@@ -47,6 +58,9 @@ public class Ninja : UnitObject
         foreach (UnitObject unit in units)
         {
             if (unit == this)
+                continue;
+
+            if (unit.IsDead())
                 continue;
 
             if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())

@@ -10,6 +10,9 @@ public class Clown : UnitObject
 
     private void Update()
     {
+        if (IsDead())
+            return;
+
         Behaviour();
     }
 
@@ -18,6 +21,14 @@ public class Clown : UnitObject
         if (target == null)
         {
             FindTarget();
+            return;
+        }
+
+        UnitObject targetUnit = target.GetComponent<UnitObject>();
+
+        if (targetUnit != null && targetUnit.IsDead())
+        {
+            target = null;
             return;
         }
 
