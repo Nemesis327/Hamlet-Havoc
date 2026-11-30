@@ -14,6 +14,8 @@ public abstract class UnitObject : Combattant
     [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
     [SerializeField] private TargetType targetType;
+    [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
+    [SerializeField, Min(1)] private int housingSpace = 1;
 
     [Header("Stats")]
     [SerializeField] private int unitHpMax;
@@ -34,6 +36,12 @@ public abstract class UnitObject : Combattant
     private Coroutine deathCoroutine;
     private Combattant target;
     private float attackTimer;
+    private float retargetTimer;
+
+    /// <summary>Délai entre deux réévaluations de la cible tant qu'elle est hors de portée.</summary>
+    private const float RetargetInterval = 0.5f;
+    /// <summary>Marge sur la portée : une portée de 0 signifie « au contact ».</summary>
+    private const float RangeTolerance = 0.05f;
 
     /// <summary>PV max, bonus compris.</summary>
     public override int MaxHealth => Mathf.RoundToInt(unitHpMax * hpMultiplier);
@@ -114,6 +122,10 @@ public abstract class UnitObject : Combattant
     {
         return GetAtkOnBuilding() / GetAtkSpeed();
     }
+    public int GetHousingSpace()
+    {
+        return housingSpace;
+    }
     public TargetType GetTargetType()
     {
         return targetType;
@@ -174,17 +186,13 @@ public abstract class UnitObject : Combattant
         this.price = (price >= 0)
             ? price : this.price;
     }
+    public void SetHousingSpace(int value)
+    {
+        if (value > 0) housingSpace = value;
+    }
     public void SetTargetType(TargetType targetType)
     {
         this.targetType = targetType;
-    }
-    public void SetMoveSpeedMultiplier(float multiplier)
-    {
-        moveSpeedMultiplier = multiplier;
-    }
-    public void SetAtkSpeedMultiplier(float multiplier)
-    {
-        atkSpeedMultiplier = multiplier;
     }
     public void SetAtkMultiplier(float multiplier)
     {
@@ -196,7 +204,9 @@ public abstract class UnitObject : Combattant
 
         hpMultiplier = multiplier;
 
-        SetCurrentHealth(Mathf.RoundToInt(MaxHealth * hpPercentage));
+        // Un changement de PV max ne doit jamais tuer une unité vivante.
+        int health = Mathf.RoundToInt(MaxHealth * hpPercentage);
+        SetCurrentHealth(hpPercentage > 0f ? Mathf.Max(1, health) : 0);
     }
     public void SetBuffed(bool value)
     {
@@ -204,24 +214,28 @@ public abstract class UnitObject : Combattant
     }
 
     // DEPLACEMENT
-    protected void MoveToTarget(Transform destination)
+    // Les distances se mesurent jusqu'au bord de la cible : le pivot d'un bâtiment
+    // est son coin bas-gauche, pas son centre.
+
+    /// <summary>Vrai si le bord de la cible est à portée.</summary>
+    public bool IsInRange(Combattant other)
     {
-        float distance = Vector2.Distance(
-            transform.position,
-            destination.position
-        );
+        return other != null && other.DistanceFrom(AimPoint) <= GetRange() + RangeTolerance;
+    }
 
-        if (distance <= GetRange())
-        {
-            return;
-        }
+    /// <summary>Avance vers le point le plus proche de la cible, sans dépasser la portée.</summary>
+    protected void MoveTowards(Combattant destination)
+    {
+        Vector2 from = AimPoint;
+        Bounds bounds = destination.VisualBounds;
+        Vector2 closest = bounds.ClosestPoint(new Vector3(from.x, from.y, bounds.center.z));
+        Vector2 delta = closest - from;
 
-        Vector2 direction = (
-            destination.position - transform.position
-        ).normalized;
+        // On s'arrête un peu à l'intérieur de la portée.
+        float remaining = Mathf.Max(0f, delta.magnitude - GetRange() * 0.9f);
+        float step = Mathf.Min(GetMoveSpeed() * Time.deltaTime, remaining);
 
-        transform.position +=
-            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
+        transform.position += (Vector3)(delta.normalized * step);
     }
 
     public void AddMoveSpeedMultiplier(float multiplier)
@@ -240,6 +254,37 @@ public abstract class UnitObject : Combattant
     public void RemoveAtkSpeedMultiplier(float multiplier)
     {
         atkSpeedMultiplier /= multiplier;
+    }
+
+    // BONUS
+
+    /// <summary>
+    /// Bonus temporaire. Le retrait est porté par l'unité qui le reçoit : il a lieu même si
+    /// celui qui l'a donné meurt. Les vitesses se cumulent avec les autres effets (paralysie).
+    /// </summary>
+    public void ApplyBuff(float atk, float atkDelay, float moveSpeed, float hp, float duration)
+    {
+        if (isBuffed || atkDelay <= 0f || moveSpeed <= 0f)
+            return;
+
+        isBuffed = true;
+        SetAtkMultiplier(atk);
+        AddAtkSpeedMultiplier(atkDelay);
+        AddMoveSpeedMultiplier(moveSpeed);
+        SetHpMultiplier(hp);
+
+        StartCoroutine(RemoveBuffAfter(duration, atkDelay, moveSpeed));
+    }
+
+    private IEnumerator RemoveBuffAfter(float duration, float atkDelay, float moveSpeed)
+    {
+        yield return new WaitForSeconds(duration);
+
+        SetAtkMultiplier(1f);
+        RemoveAtkSpeedMultiplier(atkDelay);
+        RemoveMoveSpeedMultiplier(moveSpeed);
+        SetHpMultiplier(1f);
+        isBuffed = false;
     }
 
     // CIBLAGE : passe par le registre Combattant.All, sans FindObjectsByType.
@@ -299,6 +344,12 @@ public abstract class UnitObject : Combattant
     /// <summary>Une action sur la cible, appelée à portée au rythme de la cadence d'attaque.</summary>
     protected abstract void Attack(Combattant attackTarget);
 
+    /// <summary>Dégâts adaptés au type de cible.</summary>
+    protected int GetDamageAgainst(Combattant other)
+    {
+        return other != null && other.IsBuilding ? GetAtkOnBuilding() : GetAtkOnEnemy();
+    }
+
     // MORT
     protected override void Die()
     {
@@ -346,16 +397,21 @@ public abstract class UnitObject : Combattant
     /// <summary>Choisit une cible, s'en approche puis agit dessus.</summary>
     public virtual void Behaviour()
     {
-        if (!IsValidTarget(target))
+        retargetTimer -= Time.deltaTime;
+
+        // En route, une cible plus proche peut apparaître ; à portée, on ne la lâche pas.
+        if (!IsValidTarget(target) || (retargetTimer <= 0f && !IsInRange(target)))
         {
             target = FindTarget();
-            return;
+            retargetTimer = RetargetInterval;
         }
 
-        float distance = Vector2.Distance(transform.position, target.transform.position);
-        if (distance > GetRange())
+        if (target == null)
+            return;
+
+        if (!IsInRange(target))
         {
-            MoveToTarget(target.transform);
+            MoveTowards(target);
             return;
         }
 
@@ -366,5 +422,33 @@ public abstract class UnitObject : Combattant
         // Réarmé avant l'attaque : celle-ci peut abandonner la cible.
         attackTimer = GetAtkSpeed();
         Attack(target);
+    }
+
+    // INTERFACE
+    public override string GetStatsDescription()
+    {
+        string text = base.GetStatsDescription();
+        text += "\nAttaque unités : " + GetAtkOnEnemy() + FormatDps(GetAtkOnEnemy());
+        text += "\nAttaque bâtiments : " + GetAtkOnBuilding() + FormatDps(GetAtkOnBuilding());
+        text += "\nVitesse : " + GetMoveSpeed().ToString("0.#") + "  Portée : " + GetRange().ToString("0.#");
+        text += "\nCible : " + TargetLabel(targetType);
+        text += "\nPlace : " + housingSpace;
+        return text;
+    }
+
+    private string FormatDps(int damage)
+    {
+        return GetAtkSpeed() > 0f ? " (" + (damage / GetAtkSpeed()).ToString("0.#") + "/s)" : string.Empty;
+    }
+
+    private static string TargetLabel(TargetType type)
+    {
+        switch (type)
+        {
+            case TargetType.Unit: return "unités";
+            case TargetType.Building: return "bâtiments";
+            case TargetType.Defense: return "défenses";
+            default: return "tout";
+        }
     }
 }

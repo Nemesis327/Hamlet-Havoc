@@ -2,6 +2,6 @@
 {
     protected override void Attack(Combattant attackTarget)
     {
-        attackTarget.TakeDamage(attackTarget.IsBuilding ? GetAtkOnBuilding() : GetAtkOnEnemy());
+        attackTarget.TakeDamage(GetDamageAgainst(attackTarget));
     }
 }

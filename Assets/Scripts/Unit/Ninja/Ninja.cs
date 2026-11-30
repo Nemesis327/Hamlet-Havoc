@@ -3,6 +3,7 @@ using UnityEngine;
 public class Ninja : UnitObject
 {
     [SerializeField] private Shuriken shurikenPrefab;
+    [SerializeField, Min(0.1f)] private float shurikenSpeed = 10f;
     private float meleeRange = 1f;
 
     /// <summary>Les unités ennemies sont prioritaires sur les bâtiments.</summary>
@@ -15,7 +16,7 @@ public class Ninja : UnitObject
     protected override void Attack(Combattant attackTarget)
     {
         if (attackTarget is UnitObject unit &&
-            Vector2.Distance(transform.position, unit.transform.position) <= meleeRange)
+            unit.DistanceFrom(AimPoint) <= meleeRange)
         {
             AttackWithDagger(unit);
         }
@@ -44,15 +45,14 @@ public class Ninja : UnitObject
             ? GetAtkOnBuilding()
             : GetAtkOnEnemy() / 2;
 
-        Shuriken shuriken = Instantiate(
+        Projectile.Spawn(
             shurikenPrefab,
-            transform.position,
-            Quaternion.identity
-        );
-
-        shuriken.Setup(
-            attackTarget.transform,
-            damage
+            AimPoint,
+            attackTarget,
+            damage,
+            shurikenSpeed,
+            0f,
+            TeamId
         );
 
         Debug.Log(

@@ -1,60 +1,26 @@
 using UnityEngine;
 
-public class Bombe : MonoBehaviour
+/// <summary>Bombe du clown : projectile tournant qui explose en zone.</summary>
+public class Bombe : Projectile
 {
-    private int damage;
-    private Transform target;
-    private int teamId;
+    private const float SpinSpeed = 720f;
 
-    [SerializeField] private float explosionRadius = 2f;
+    [SerializeField, Min(0f)] private float explosionRadius = 2f;
 
-    private void Awake() => UnitObject.RaiseSortingOrder(gameObject, UnitObject.ProjectileSortingOrder);
+    private int damageOnBuilding;
+    private float angle;
 
-    public void Setup(int damage, Transform target, int teamId)
+    public float ExplosionRadius => explosionRadius;
+
+    public void SetDamageOnBuilding(int value) => damageOnBuilding = value;
+
+    protected override int GetDamageAgainst(Combattant hit) =>
+        hit.IsBuilding ? damageOnBuilding : base.GetDamageAgainst(hit);
+
+    // Après le déplacement de Projectile, qui oriente le sprite vers la cible.
+    private void LateUpdate()
     {
-        this.damage = damage;
-        this.target = target;
-        this.teamId = teamId;
-    }
-
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.transform != target)
-            return;
-
-        Explode();
-    }
-
-    private void Explode()
-    {
-        System.Collections.Generic.List<Combattant> hits = new System.Collections.Generic.List<Combattant>();
-        Combattant.FindEnemiesInRadius(teamId, transform.position, explosionRadius, hits, c => c.IsTargetable);
-
-        foreach (Combattant hit in hits)
-            hit.TakeDamage(damage);
-
-        Destroy(gameObject);
-    }
-
-    private void Update()
-    {
-        if (target == null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        Vector2 direction = (
-            target.position - transform.position
-        ).normalized;
-
-        transform.position +=
-            (Vector3)(direction * 10f * Time.deltaTime);
-
-        transform.Rotate(
-            0f,
-            0f,
-            720f * Time.deltaTime
-        );
+        angle += SpinSpeed * Time.deltaTime;
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
     }
 }

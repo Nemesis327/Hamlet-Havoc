@@ -3,6 +3,7 @@ using UnityEngine;
 public class Archer : UnitObject
 {
     [SerializeField] private Arrow arrowPrefab;
+    [SerializeField, Min(0.1f)] private float arrowSpeed = 10f;
     [SerializeField] private float effectChance = 30f;
     [SerializeField] private float poisonChance = 33.3f;
     [SerializeField] private float burnChance = 33.4f;
@@ -46,16 +47,22 @@ public class Archer : UnitObject
 
     protected override void Attack(Combattant attackTarget)
     {
-        Arrow arrow = Instantiate(
+        Projectile projectile = Projectile.Spawn(
             arrowPrefab,
-            transform.position,
-            Quaternion.identity
+            AimPoint,
+            attackTarget,
+            GetDamageAgainst(attackTarget),
+            arrowSpeed,
+            0f,
+            TeamId
         );
 
-        arrow.Setup(
-            GetAtkOnEnemy(),
-            GetRandomEffect(),
-            attackTarget.transform
-        );
+        if (projectile is Arrow arrow)
+            arrow.SetEffect(GetRandomEffect());
+    }
+
+    public override string GetStatsDescription()
+    {
+        return base.GetStatsDescription() + "\nEffet : " + effectChance.ToString("0") + "% (poison, feu, paralysie)";
     }
 }
