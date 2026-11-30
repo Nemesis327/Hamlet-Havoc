@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Barre de vie au-dessus d'un combattant. Ajoutée automatiquement par <see cref="Combatant"/>.
+/// Barre de vie au-dessus d'un combattant. Ajoutée automatiquement par <see cref="Combattant"/>.
 /// Cachée tant que le combattant a tous ses PV.
 /// </summary>
 public class HealthBar : MonoBehaviour
@@ -16,7 +16,7 @@ public class HealthBar : MonoBehaviour
 
     private void Awake()
     {
-        Combatant owner = GetComponent<Combatant>();
+        Combattant owner = GetComponent<Combattant>();
         Bounds bounds = owner != null ? owner.VisualBounds : new Bounds(transform.position, Vector3.one);
         width = Mathf.Clamp(bounds.size.x * 0.8f, 0.6f, 3f);
 

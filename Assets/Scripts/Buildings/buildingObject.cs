@@ -5,7 +5,7 @@ using UnityEngine;
 /// Base de tous les bâtiments : identité, coût, emprise sur la grille, PV et score.
 /// Les comportements (défense, piège, passif) sont dans les classes filles.
 /// </summary>
-public abstract class BuildingObject : Combatant
+public abstract class BuildingObject : Combattant
 {
     /// <summary>Déclenché quand le GameObject est détruit (mort, revente, nettoyage) : sert à libérer la grille.</summary>
     public event Action<BuildingObject> Destroyed;
