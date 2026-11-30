@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Diagnostics;
 using UnityEngine;
 
 public abstract class UnitObject : MonoBehaviour
@@ -111,13 +112,13 @@ public abstract class UnitObject : MonoBehaviour
     }
     public void SetHp(int hp)
     {
-        if(hp >= 0 && hp <= unitHpMax)
+        if (hp >= 0 && hp <= unitHpMax)
             this.currentHp = hp;
     }
     public void SetAtkOnEnemy(int atk)
     {
         this.unitAtkOnEnemy = (atk > 0)
-            ? atk: this.unitAtkOnEnemy;
+            ? atk : this.unitAtkOnEnemy;
     }
     public void SetAtkOnBuilding(int atk)
     {
