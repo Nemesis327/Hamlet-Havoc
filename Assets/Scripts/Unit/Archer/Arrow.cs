@@ -1,5 +1,3 @@
-using System.Threading;
-using UnityEditor;
 using UnityEngine;
 
 public class Arrow : MonoBehaviour
@@ -7,6 +5,8 @@ public class Arrow : MonoBehaviour
     private int damage;
     private ArrowEffectType effectType;
     private Transform target;
+
+    private void Awake() => UnitObject.RaiseSortingOrder(gameObject, UnitObject.ProjectileSortingOrder);
 
     public void Setup(int damage, ArrowEffectType effectType, Transform target)
     {

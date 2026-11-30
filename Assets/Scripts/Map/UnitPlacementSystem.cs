@@ -74,7 +74,7 @@ public class UnitPlacementSystem : MonoBehaviour
 
         UnitObject unit = Instantiate(prefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
         unit.name = prefab.name;
-        unit.GetUnitIdPlayer();
+        unit.SetTeamId(unitTeam);
         money.LoseUnitMoney(prefab.GetPrice());
         UnitDeployed?.Invoke(unit);
     }

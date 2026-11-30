@@ -202,7 +202,7 @@ public class GridManager : MonoBehaviour
 
     private void HandleBuildingDestroyed(BuildingObject building) => UnregisterBuilding(building);
 
-    // Compatibilité avec le code existant (Village, BuildingDestroyer).
+    // Compatibilité avec le code existant (Village).
     public void SetCellOccupied(int x, int y)
     {
         if (TryGetNode(x, y, out Node node)) node.buildingOccupants++;

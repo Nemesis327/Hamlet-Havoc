@@ -1,6 +1,11 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Base de toutes les unités : choix de la cible, déplacement, cadence d'attaque et mort.
+/// Une unité n'implémente que <see cref="Attack"/> (et au besoin sa priorité de cible).
+/// </summary>
 public abstract class UnitObject : Combattant
 {
     [Header("Identity")]
@@ -17,7 +22,6 @@ public abstract class UnitObject : Combattant
     [SerializeField] private float unitAtkSpeed;
     [SerializeField] private float unitMoveSpeed;
     [SerializeField] private float unitRange;
-    [SerializeField] private int unitIdPlayer; // À relier à l'id d'un truc du joueur (donc plus serializefield)
 
     [Header("Mort")]
     [SerializeField] private float corpseDuration = 4f;
@@ -28,7 +32,34 @@ public abstract class UnitObject : Combattant
     private bool isBuffed = false;
     private bool isDead = false;
     private Coroutine deathCoroutine;
-    public override int MaxHealth => unitHpMax;
+    private Combattant target;
+    private float attackTimer;
+
+    /// <summary>PV max, bonus compris.</summary>
+    public override int MaxHealth => Mathf.RoundToInt(unitHpMax * hpMultiplier);
+    /// <summary>Cible actuelle (null si aucune).</summary>
+    public Combattant Target => target;
+
+    // AFFICHAGE
+    // Le terrain est à l'ordre 0 et les bâtiments à 5 : en dessous, un sprite peut être caché.
+
+    /// <summary>Ordre d'affichage minimal des unités.</summary>
+    public const int UnitSortingOrder = 10;
+    /// <summary>Ordre d'affichage minimal des projectiles lancés par les unités.</summary>
+    public const int ProjectileSortingOrder = 40;
+
+    /// <summary>Monte tous les sprites de <paramref name="root"/> à au moins <paramref name="minimum"/>.</summary>
+    public static void RaiseSortingOrder(GameObject root, int minimum)
+    {
+        foreach (SpriteRenderer spriteRenderer in root.GetComponentsInChildren<SpriteRenderer>(true))
+            spriteRenderer.sortingOrder = Mathf.Max(spriteRenderer.sortingOrder, minimum);
+    }
+
+    protected override void Awake()
+    {
+        base.Awake();
+        RaiseSortingOrder(gameObject, UnitSortingOrder);
+    }
 
 
     // GETTERS
@@ -36,8 +67,8 @@ public abstract class UnitObject : Combattant
     {
         return unitName;
     }
-    public string GetDescription() { 
-        return description; 
+    public string GetDescription() {
+        return description;
     }
     public Sprite GetSprite()
     {
@@ -45,11 +76,11 @@ public abstract class UnitObject : Combattant
     }
     public int GetHpMax()
     {
-        return Mathf.RoundToInt(unitHpMax * hpMultiplier);
+        return MaxHealth;
     }
     public int GetHp()
     {
-        return currentHp;
+        return CurrentHealth;
     }
     public int GetAtkOnEnemy()
     {
@@ -87,10 +118,6 @@ public abstract class UnitObject : Combattant
     {
         return targetType;
     }
-    public int GetUnitIdPlayer()
-    {
-        return unitIdPlayer;
-    }
     public bool IsBuffed()
     {
         return isBuffed;
@@ -115,8 +142,7 @@ public abstract class UnitObject : Combattant
     }
     public void SetHp(int hp)
     {
-        if (hp >= 0 && hp <= unitHpMax)
-            this.currentHp = hp;
+        SetCurrentHealth(hp);
     }
     public void SetAtkOnEnemy(int atk)
     {
@@ -166,13 +192,11 @@ public abstract class UnitObject : Combattant
     }
     public void SetHpMultiplier(float multiplier)
     {
-        float hpPercentage = (float)currentHp / GetHpMax();
+        float hpPercentage = (float)CurrentHealth / MaxHealth;
 
         hpMultiplier = multiplier;
 
-        currentHp = Mathf.RoundToInt(
-            GetHpMax() * hpPercentage
-        );
+        SetCurrentHealth(Mathf.RoundToInt(MaxHealth * hpPercentage));
     }
     public void SetBuffed(bool value)
     {
@@ -180,11 +204,11 @@ public abstract class UnitObject : Combattant
     }
 
     // DEPLACEMENT
-    protected void MoveToTarget(Transform target)
+    protected void MoveToTarget(Transform destination)
     {
         float distance = Vector2.Distance(
             transform.position,
-            target.position
+            destination.position
         );
 
         if (distance <= GetRange())
@@ -193,7 +217,7 @@ public abstract class UnitObject : Combattant
         }
 
         Vector2 direction = (
-            target.position - transform.position
+            destination.position - transform.position
         ).normalized;
 
         transform.position +=
@@ -218,66 +242,64 @@ public abstract class UnitObject : Combattant
         atkSpeedMultiplier /= multiplier;
     }
 
-    // COMBAT
-    protected GameObject FindClosestEnemyTarget()
+    // CIBLAGE : passe par le registre Combattant.All, sans FindObjectsByType.
+
+    /// <summary>Ennemi le plus proche correspondant au <see cref="TargetType"/> de l'unité.</summary>
+    protected Combattant FindClosestEnemyTarget()
     {
-        GameObject closestTarget = null;
+        switch (targetType)
+        {
+            case TargetType.Unit:
+                return FindClosestEnemy(c => !c.IsBuilding);
+            case TargetType.Building:
+                return FindClosestEnemy(c => c.IsBuilding);
+            case TargetType.Defense:
+                Combattant defense = FindClosestEnemy(c => c is BuildingObject building && building.IsDefensive);
+                return defense != null ? defense : FindClosestEnemy(c => c.IsBuilding);
+            default:
+                return FindClosestEnemy(c => true);
+        }
+    }
+
+    protected Combattant FindClosestEnemy(Predicate<Combattant> filter)
+    {
+        return FindClosestEnemy(TeamId, transform.position, float.PositiveInfinity, filter);
+    }
+
+    /// <summary>Allié vivant (autre que soi) le plus proche qui passe le filtre.</summary>
+    protected UnitObject FindClosestAlly(Predicate<UnitObject> filter)
+    {
+        UnitObject closest = null;
         float closestDistance = Mathf.Infinity;
 
-        // Cherche les unités ennemies
-        if (targetType == TargetType.Unit || targetType == TargetType.Both)
+        for (int i = 0; i < All.Count; i++)
         {
-            UnitObject[] units = FindObjectsByType<UnitObject>();
+            if (!(All[i] is UnitObject ally) || ally == this || ally.TeamId != TeamId) continue;
+            if (ally.IsDead() || !filter(ally)) continue;
 
-            foreach (UnitObject unit in units)
+            float distance = Vector2.Distance(transform.position, ally.transform.position);
+            if (distance < closestDistance)
             {
-                // Ne se cible pas lui-même
-                if (unit == this)
-                    continue;
-
-                // Ne cible pas les morts
-                if (unit.IsDead())
-                    continue;
-
-                // Même joueur = allié
-                if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
-                    continue;
-
-                float distance = Vector2.Distance(
-                    transform.position,
-                    unit.transform.position
-                );
-
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTarget = unit.gameObject;
-                }
+                closestDistance = distance;
+                closest = ally;
             }
         }
 
-        // Cherche les bâtiments ennemis
-        if (targetType == TargetType.Building || targetType == TargetType.Both)
-        {
-            BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
-
-            foreach (BuildingObject building in buildings)
-            {
-                float distance = Vector2.Distance(
-                    transform.position,
-                    building.transform.position
-                );
-
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTarget = building.gameObject;
-                }
-            }
-        }
-
-        return closestTarget;
+        return closest;
     }
+
+    /// <summary>Choisit la prochaine cible. À redéfinir pour des priorités particulières.</summary>
+    protected virtual Combattant FindTarget() => FindClosestEnemyTarget();
+
+    /// <summary>Faux quand la cible actuelle doit être abandonnée.</summary>
+    protected virtual bool IsValidTarget(Combattant candidate) => candidate != null && candidate.IsAlive;
+
+    protected void ClearTarget() => target = null;
+
+    /// <summary>Une action sur la cible, appelée à portée au rythme de la cadence d'attaque.</summary>
+    protected abstract void Attack(Combattant attackTarget);
+
+    // MORT
     protected override void Die()
     {
         if (isDead)
@@ -306,14 +328,43 @@ public abstract class UnitObject : Combattant
 
         isDead = false;
 
-        currentHp = Mathf.Min(health, GetHpMax());
+        SetCurrentHealth(Mathf.Clamp(health, 1, MaxHealth));
 
         Debug.Log(
             GetName() + " est ressuscité avec " +
-            currentHp + " PV !"
+            CurrentHealth + " PV !"
         );
     }
 
     // COMPORTEMENT
-    public abstract void Behaviour();
+    protected virtual void Update()
+    {
+        if (!isDead)
+            Behaviour();
+    }
+
+    /// <summary>Choisit une cible, s'en approche puis agit dessus.</summary>
+    public virtual void Behaviour()
+    {
+        if (!IsValidTarget(target))
+        {
+            target = FindTarget();
+            return;
+        }
+
+        float distance = Vector2.Distance(transform.position, target.transform.position);
+        if (distance > GetRange())
+        {
+            MoveToTarget(target.transform);
+            return;
+        }
+
+        attackTimer -= Time.deltaTime;
+        if (attackTimer > 0f)
+            return;
+
+        // Réarmé avant l'attaque : celle-ci peut abandonner la cible.
+        attackTimer = GetAtkSpeed();
+        Attack(target);
+    }
 }

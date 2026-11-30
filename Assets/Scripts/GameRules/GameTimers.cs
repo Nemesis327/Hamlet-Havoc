@@ -1,46 +1,83 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
+/// <summary>
+/// Enchaîne les 3 phases d'une manche (construction, préparation des troupes, attaque)
+/// et désigne le vainqueur à partir des bâtiments détruits pendant l'attaque.
+/// </summary>
 public class GameTimers : MonoBehaviour
 {
     private GameRules gameRules;
-    [SerializeField] private float timer;
-    [SerializeField] private float phase1Duration;
-    [SerializeField] private float phase2Duration;
+    private readonly RoundScore score = new RoundScore();
 
-    private void Start()
+    [SerializeField] private float timer;
+    [FormerlySerializedAs("phase1Duration")]
+    [SerializeField] private float constructionDuration = 3f;
+    [SerializeField] private float preparationDuration = 3f;
+    [FormerlySerializedAs("phase2Duration")]
+    [SerializeField] private float attackDuration = 5f;
+
+    /// <summary>Score de la manche en cours.</summary>
+    public RoundScore Score => score;
+
+    private void Awake()
     {
         gameRules = GetComponent<GameRules>();
     }
+
+    private void OnEnable() => BuildingObject.BuildingKilled += HandleBuildingKilled;
+
+    private void OnDisable() => BuildingObject.BuildingKilled -= HandleBuildingKilled;
+
     private void Update()
     {
         if (gameRules.isPlaying())
+            Tick(Time.deltaTime);
+    }
+
+    /// <summary>Fait avancer le chronomètre de la phase en cours.</summary>
+    public void Tick(float deltaTime)
+    {
+        timer += deltaTime;
+
+        switch (gameRules.getPhase())
         {
-            if (gameRules.getPhase() == 1)
-            {
-                if (timer < phase1Duration)
-                    timer += Time.deltaTime;
-                else
-                {
-                    gameRules.NextPhase();
-                    timer = 0;
-                }
-            }
-            else if (gameRules.getPhase() == 2)
-            {
-                if (timer < phase2Duration)
-                    timer += Time.deltaTime;
-                else
-                {
-                    int winner = Random.Range(1, 3);
-
-                    Debug.Log("Winner is P" + winner);
-
-                    gameRules.NextRound(winner);
-                    timer = 0;
-                }
-            }
-            else
-                Debug.LogError("Phase is n�" + gameRules.getPhase() + " which is not possible");
+            case GameRules.ConstructionPhase:
+                if (timer >= constructionDuration) StartNextPhase();
+                break;
+            case GameRules.PreparationPhase:
+                if (timer >= preparationDuration) StartNextPhase();
+                break;
+            case GameRules.AttackPhase:
+                // La destruction du bâtiment central met fin à la manche sans attendre.
+                if (score.CentralWinner != 0 || timer >= attackDuration) EndRound();
+                break;
+            default:
+                Debug.LogError("Phase is n°" + gameRules.getPhase() + " which is not possible");
+                break;
         }
+    }
+
+    private void StartNextPhase()
+    {
+        gameRules.NextPhase();
+        timer = 0f;
+    }
+
+    private void EndRound()
+    {
+        int winner = score.Winner;
+        Debug.Log("Fin de manche : " + score.GetScore(1) + " - " + score.GetScore(2)
+            + (winner == GameRules.Draw ? " (égalité)" : " (victoire P" + winner + ")"));
+
+        score.Reset();
+        timer = 0f;
+        gameRules.NextRound(winner);
+    }
+
+    private void HandleBuildingKilled(BuildingObject building)
+    {
+        if (gameRules.getPhase() == GameRules.AttackPhase)
+            score.Register(building);
     }
 }

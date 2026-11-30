@@ -80,7 +80,7 @@ public class UnitTest
         unit.TakeDamage(0);
         Assert.AreEqual(unit.GetHp(), 30);
 
-        // Impossible de tester la mort de l'unité,
+        // Impossible de tester la mort de l'unitÃ©,
         // Test de la mort en Play Mode
     }
     [Test]

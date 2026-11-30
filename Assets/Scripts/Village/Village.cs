@@ -38,7 +38,7 @@ public class Village : MonoBehaviour
         //Sauvegarde du village
         SaveVillage();
 
-        //CrÈation du fichier JSON
+        //Cr√©ation du fichier JSON
         buildingsInfo buildingsToJson = new buildingsInfo();
 
         int i=0;
@@ -64,7 +64,7 @@ public class Village : MonoBehaviour
 
         Debug.Log(json);
 
-        //Envoyer (‡ voir avec rÈseau)
+        //Envoyer (√† voir avec r√©seau)
     }
 
     public void LoadVillage(string jsonFile)
@@ -72,12 +72,12 @@ public class Village : MonoBehaviour
         //Suppression du village courant
         ClearVillage();
 
-        //RecrÈation du village ‡ partir du JSON
+        //Recr√©ation du village √† partir du JSON
         string json = File.ReadAllText(jsonFile);
         buildingsInfo buildingsInJson = JsonUtility.FromJson<buildingsInfo>(json);
         foreach(buildingInfo buildingInfo in buildingsInJson.buildings)
         {
-            //Placement des b‚timents
+            //Placement des b√¢timents
             GameObject building;
             //ATTENTION : - NE PAS OUBLIER DE RAJOUTER (Clone)
             //            - NE PAS OUBLIER DE VERIFIER QU'ON PREND
@@ -109,17 +109,17 @@ public class Village : MonoBehaviour
     }
     public void ClearVillage()
     {
-        //Prise en compte des b‚timents du village courant
+        //Prise en compte des b√¢timents du village courant
         SaveVillage();
 
-        //Suppression des b‚timents
+        //Suppression des b√¢timents
         foreach(GameObject building in buildings)
         {
             placementSystem.DestroyBuilding(building);
             Destroy(building);
         }
 
-        //Remise ‡ 0 de l'inventaire
+        //Remise √† 0 de l'inventaire
         buildings = new GameObject[0];
     }
     [ContextMenu("erase json")]

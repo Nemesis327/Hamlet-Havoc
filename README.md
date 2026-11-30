@@ -15,7 +15,8 @@ Tarik Benrabah - Parcours C - Groupe BD
 Noa Arnould - Parcours B - Groupe réseau
 
 
-*Principe général :* 
+
+*Principe général :*
 
 Jeu vidéo multijoueur en ligne de création et attaque de village d’un autre joueur.
 
@@ -23,15 +24,13 @@ Jeu vidéo multijoueur en ligne de création et attaque de village d’un autre 
 
 *Comment le jeu se joue :*
 
-Les joueurs se connectent à leur compte et lancent une partie. Une fois leur adversaire trouvé par Matchmaking, ces deux joueurs se voient s’affronter dans une partie en 2 phases distinctes.
+Les joueurs se connectent à leur compte et lancent une partie. Une fois leur adversaire trouvé par Matchmaking, ces deux joueurs se voient s’affronter dans une partie en plusieurs manches.
 
-***Phase 1 :*** 
+**1 manche = 3 phases :**
 
-Phase de création d’un village avec ressources limitées, dans le but de défendre leur bâtiment central (ex : tour ou château)
-
-***Phase 2 :***
-
-Phase d'attaque : chaque joueur envoie des troupes qui se déplacent et attaquent les bâtiments sans ordre du joueur.
+1. **Construction** : placement des bâtiments sur la grille avec `buildingMoney`.
+2. **Préparation des troupes** : achat des unités avec `unitMoney` (`UnitInventory`).
+3. **Attaque** : les unités attaquent le village adverse seules (aucun ordre du joueur). Les deux attaques sont simultanées et durent un temps limité.
 
 
 
@@ -51,20 +50,20 @@ Les 2 attaques se déroulent simultanément.
 
 **Comment nous envisageons le projet :**
 
-*Partie dev :* 
+*Partie dev :*
 
 • Utilisation du moteur de jeu Unity et programmation en C#
 
 • Le système de placement des bâtiments, les différentes unités et leurs effets, pareil pour les bâtiments
 UI/UX
 
-*Partie bd :* 
+*Partie bd :*
 
 • Stockage des informations de base (infos joueurs, stats…)
 
 • Calcul de parcours de graphes pour gérer le mouvement des unités (cibles prioritaires, cibles plus proches…)
 
-*Partie réseau :* 
+*Partie réseau :*
 
 • Jeu en ligne
 
@@ -75,3 +74,4 @@ UI/UX
 • Sécurisation du Matchmaking pour que personne ne puisse y interférer
 
 • Eventuellement : Création de divers types de matchmaking (partie rapide, privée, classée…)
+

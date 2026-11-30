@@ -7,60 +7,6 @@ public class Archer : UnitObject
     [SerializeField] private float poisonChance = 33.3f;
     [SerializeField] private float burnChance = 33.4f;
     [SerializeField] private float paralysisChance = 33.3f;
-    private GameObject target;
-    private float attackTimer;
-
-    private void Update()
-    {
-        if (IsDead())
-            return;
-
-        Behaviour();
-    }
-
-    public override void Behaviour()
-    {
-        if (target == null)
-        {
-            FindTarget();
-            return;
-        }
-
-        UnitObject targetUnit = target.GetComponent<UnitObject>();
-
-        if (targetUnit != null && targetUnit.IsDead())
-        {
-            target = null;
-            return;
-        }
-
-        float distance = Vector2.Distance(
-            transform.position,
-            target.transform.position
-        );
-
-        if (distance <= GetRange())
-        {
-            AttackTarget();
-        }
-        else
-        {
-            MoveToTarget(target.transform);
-        }
-    }
-
-    private void FindTarget()
-    {
-        target = FindClosestEnemyTarget();
-
-        if (target != null)
-        {
-            Debug.Log(
-                GetName() + " a trouvé une cible : " +
-                target.name
-            );
-        }
-    }
 
     private ArrowEffectType GetRandomEffect()
     {
@@ -98,13 +44,8 @@ public class Archer : UnitObject
         return ArrowEffectType.None;
     }
 
-    private void AttackTarget()
+    protected override void Attack(Combattant attackTarget)
     {
-        attackTimer -= Time.deltaTime;
-
-        if (attackTimer > 0f)
-            return;
-
         Arrow arrow = Instantiate(
             arrowPrefab,
             transform.position,
@@ -114,9 +55,7 @@ public class Archer : UnitObject
         arrow.Setup(
             GetAtkOnEnemy(),
             GetRandomEffect(),
-            target.transform
+            attackTarget.transform
         );
-
-        attackTimer = GetAtkSpeed();
     }
 }
