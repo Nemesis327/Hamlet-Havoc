@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,9 @@ using UnityEngine.InputSystem;
 ///   clic maintenu pour les remparts ;
 /// - clic gauche sans sélection sur un bâtiment : le prendre pour le déplacer, re-clic pour le poser ;
 /// - clic droit / Échap : annuler le déplacement ou la sélection, sinon revendre le bâtiment visé
-///   (sauf le bâtiment principal, posé automatiquement au lancement).
+///   (sauf le bâtiment principal, posé automatiquement au lancement) : remboursé en entier s'il a été
+///   posé pendant cette phase, à moitié sinon.
+/// Tout cela n'est possible que pendant la phase de construction.
 /// </summary>
 public class PlacementSystem : MonoBehaviour
 {
@@ -28,6 +31,9 @@ public class PlacementSystem : MonoBehaviour
     private Inputs inputs;
     private GridManager gridManager;
     private Money resourcesManager;
+    private GameRules gameRules;
+    /// <summary>Bâtiments posés pendant la phase en cours : revendus au prix fort (annulation).</summary>
+    private readonly HashSet<BuildingObject> placedThisPhase = new HashSet<BuildingObject>();
 
     private BuildingObject buildingInHand;
     private Vector3Int buildingInHandOriginalCell;
@@ -43,8 +49,21 @@ public class PlacementSystem : MonoBehaviour
     public BuildingObject BuildingInHand => buildingInHand;
     public int PlayerTeam => playerTeam;
 
+    /// <summary>Vrai pendant la phase de construction (ou sans règles de partie dans la scène).</summary>
+    public bool CanBuildNow => gameRules == null || (gameRules.isPlaying() && gameRules.getPhase() == GameRules.ConstructionPhase);
+
+    /// <summary>Remboursement d'une revente : prix entier pour une annulation, moitié sinon.</summary>
+    public static int GetSellValue(int price, bool placedThisPhase) => placedThisPhase ? price : price / 2;
+
+    public int GetSellValue(BuildingObject building) =>
+        building == null ? 0 : GetSellValue(building.GetPrice(), placedThisPhase.Contains(building));
+
     private void Start()
     {
+        GameObject rulesObject = GameObject.FindGameObjectWithTag("GameRules");
+        gameRules = rulesObject != null ? rulesObject.GetComponent<GameRules>() : FindAnyObjectByType<GameRules>();
+        if (gameRules != null) gameRules.PhaseChanged += HandlePhaseChanged;
+
         gridManager = GridManager.Instance != null ? GridManager.Instance : GetComponent<GridManager>();
         if (grid == null) grid = gridManager != null && gridManager.Grid != null ? gridManager.Grid : FindAnyObjectByType<Grid>();
 
@@ -96,8 +115,17 @@ public class PlacementSystem : MonoBehaviour
         Debug.LogError("PlacementSystem : aucune place libre pour le bâtiment principal.", this);
     }
 
+    /// <summary>Fin de la construction : on lâche ce qu'on tenait et les poses ne sont plus des annulations.</summary>
+    private void HandlePhaseChanged(int phase)
+    {
+        CancelMove();
+        if (PlacementCoordinator.CurrentMode == PlacementCoordinator.Mode.Building) PlacementCoordinator.Clear();
+        placedThisPhase.Clear();
+    }
+
     private void OnDestroy()
     {
+        if (gameRules != null) gameRules.PhaseChanged -= HandlePhaseChanged;
         if (inputs == null) return;
         if (inputs.getClick() != null) inputs.getClick().performed -= HandleClick;
         if (inputs.getRightClick() != null) inputs.getRightClick().performed -= HandleRightClick;
@@ -124,7 +152,7 @@ public class PlacementSystem : MonoBehaviour
     private void HandleDragPlacement()
     {
         BuildingObject prefab = PlacementCoordinator.SelectedBuilding;
-        bool dragging = buildingInHand == null
+        bool dragging = CanBuildNow && buildingInHand == null
                         && PlacementCoordinator.CurrentMode == PlacementCoordinator.Mode.Building
                         && prefab != null && prefab.SupportsDragPlacement
                         && Mouse.current != null && Mouse.current.leftButton.isPressed;
@@ -203,7 +231,7 @@ public class PlacementSystem : MonoBehaviour
 
     private void HandleClick(InputAction.CallbackContext context)
     {
-        if (PlacementCoordinator.IsPointerOverUI()) return;
+        if (!CanBuildNow || PlacementCoordinator.IsPointerOverUI()) return;
 
         Vector2 mouseWorldPosition = inputs.getMousePos();
 
@@ -229,7 +257,7 @@ public class PlacementSystem : MonoBehaviour
     {
         if (PlacementCoordinator.IsPointerOverUI()) return;
         if (CancelCurrentAction()) return;
-        SellBuilding(inputs.getMousePos());
+        if (CanBuildNow) SellBuilding(inputs.getMousePos());
     }
 
     /// <summary>Annule le déplacement en cours ou la sélection. Renvoie vrai si quelque chose a été annulé.</summary>
@@ -258,7 +286,7 @@ public class PlacementSystem : MonoBehaviour
         if (CheckPlacement(prefab, cell, true) != PlacementResult.Valid) return;
 
         resourcesManager.LoseBuildingMoney(prefab.GetPrice());
-        Spawn(prefab, cell);
+        placedThisPhase.Add(Spawn(prefab, cell));
     }
 
     private BuildingObject Spawn(BuildingObject prefab, Vector3Int cell)
@@ -317,7 +345,8 @@ public class PlacementSystem : MonoBehaviour
         if (building == null || building.IsCentral()) return;
 
         gridManager.UnregisterBuilding(building);
-        resourcesManager.GainBuildingMoney(building.GetPrice());
+        resourcesManager.GainBuildingMoney(GetSellValue(building));
+        placedThisPhase.Remove(building);
         Destroy(building.gameObject);
     }
 

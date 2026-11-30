@@ -29,8 +29,8 @@ Les joueurs se connectent à leur compte et lancent une partie. Une fois leur ad
 **1 manche = 3 phases :**
 
 1. **Construction** : placement des bâtiments sur la grille avec l'**argent** (gardé d'une manche à l'autre).
-2. **Préparation des troupes** : recrutement des unités avec la **nourriture** (ration de la manche, perdue si elle n'est pas utilisée).
-3. **Attaque** : les unités attaquent le village adverse seules (aucun ordre du joueur). Les deux attaques sont simultanées et durent un temps limité.
+2. **Préparation des troupes** : achat des troupes avec la **nourriture** sur un écran gris qui cache le village adverse (ration de la manche, perdue si elle n'est pas utilisée). Les troupes ne sont pas encore posées.
+3. **Attaque** (90 s) : le joueur pose ses troupes achetées où il veut, sauf à 3 cases ou moins d'un bâtiment (cases éclaircies), puis elles attaquent seules. L'attaque se termine plus tôt s'il ne reste ni troupe à poser ni troupe en vie.
 
 
 

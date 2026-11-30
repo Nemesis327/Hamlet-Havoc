@@ -162,6 +162,6 @@ MonoBehaviour:
   size: {x: 1, y: 1}
   exclusionRadius: 0
   maxCount: 0
-  buildingHpMax: 400
+  buildingHpMax: 500
   scoreValue: 0
   isCentral: 0

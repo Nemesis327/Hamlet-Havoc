@@ -24,6 +24,19 @@ public class BaseBuilding : BuildingObject
     public void SetMoneyPerRound(int value) { if (value >= 0) moneyPerRound = value; }
     public void SetFoodPerRound(int value) { if (value >= 0) foodPerRound = value; }
 
+    /// <summary>Un producteur détruit au combat saute son prochain versement.</summary>
+    public bool SkipsNextPayment { get; private set; }
+
+    protected override void OnRuined() => SkipsNextPayment = true;
+
+    /// <summary>Vrai une seule fois si le prochain versement doit être sauté.</summary>
+    public bool ConsumeSkippedPayment()
+    {
+        bool skip = SkipsNextPayment;
+        SkipsNextPayment = false;
+        return skip;
+    }
+
     public override void Behaviour()
     {
         // Passif : aucun comportement en combat.

@@ -88,6 +88,26 @@ public class EconomyFlowTest
     }
 
     [UnityTest]
+    public IEnumerator DestroyedProducerSkipsOnePaymentThenProducesAgain()
+    {
+        yield return null;
+        economy.Bind(rules);
+        BaseBuilding bank = CreateProducer("Banque", 1, 80, 0);
+
+        rules.NextPhase();
+        rules.NextPhase();
+        bank.TakeDamage(100);
+        rules.NextRound(GameRules.Draw);
+        Assert.IsFalse(bank.IsRuined, "La banque est reconstruite.");
+        Assert.AreEqual(1000 + 300, money.getBuildingMoney(), "Versement sauté.");
+
+        rules.NextPhase();
+        rules.NextPhase();
+        rules.NextRound(GameRules.Draw);
+        Assert.AreEqual(1300 + 300 + 80, money.getBuildingMoney(), "La banque produit de nouveau.");
+    }
+
+    [UnityTest]
     public IEnumerator BuildingsAreCountedPerTypeAndTeam()
     {
         BaseBuilding prefabLike = CreateProducer("Ferme", 3, 0, 50);

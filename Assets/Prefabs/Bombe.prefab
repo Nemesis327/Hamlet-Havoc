@@ -165,7 +165,8 @@ MonoBehaviour:
   buildingHpMax: 1
   scoreValue: 0
   isCentral: 0
-  explosionDamage: 45
+  explosionDamage: 100
   triggerRadius: 1
   explosionRadius: 1.6
-  fuseDelay: 0.4
+  explosionDelay: 0.75
+  warningColor: {r: 1, g: 0.35, b: 0.25, a: 1}

@@ -390,7 +390,8 @@ public abstract class UnitObject : Combattant
     // COMPORTEMENT
     protected virtual void Update()
     {
-        if (!isDead)
+        // Hors de la phase d'attaque, l'unité attend sans bouger.
+        if (!isDead && CombatState.IsActive)
             Behaviour();
     }
 

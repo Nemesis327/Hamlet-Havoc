@@ -5,8 +5,9 @@ using UnityEngine;
 /// au fil des phases :
 /// - début de partie : argent de départ, pas de nourriture ;
 /// - nouvelle manche (phase de construction) : dotation d'argent + banques + bonus du perdant ;
-/// - phase de préparation : ration de nourriture + fermes + bonus du perdant ;
-/// - phase d'attaque : la nourriture restante est perdue.
+/// - phase de préparation : ration de nourriture + fermes + bonus du perdant, pour acheter l'armée ;
+/// - phase d'attaque : la nourriture restante est perdue ;
+/// - fin de manche : les troupes achetées et non placées sont perdues.
 /// La production compte les bâtiments encore debout de l'équipe du joueur.
 /// </summary>
 [RequireComponent(typeof(Money))]
@@ -52,6 +53,7 @@ public class PlayerEconomy : MonoBehaviour
         roundNumber = 1;
         money.setBuildingMoney(settings.startingMoney);
         money.SetFood(0);
+        EmptyArmy();
 
         if (gameRules == null)
         {
@@ -74,15 +76,23 @@ public class PlayerEconomy : MonoBehaviour
                 lastRulesRound = gameRules.getRound();
                 roundNumber++;
                 money.SetFood(0);
+                EmptyArmy(); // les troupes non placées sont perdues
                 money.GainBuildingMoney(settings.GetRoundMoney(CountProduction(true), LostLastRound()));
                 break;
             case GameRules.PreparationPhase:
                 GiveFoodRation();
                 break;
             case GameRules.AttackPhase:
+                // La nourriture non dépensée est perdue ; l'armée achetée se place pendant l'attaque.
                 money.SetFood(0);
                 break;
         }
+    }
+
+    private void EmptyArmy()
+    {
+        UnitInventory army = GetComponent<UnitInventory>();
+        if (army != null) army.EmptyUnits();
     }
 
     private void GiveFoodRation()
@@ -96,14 +106,18 @@ public class PlayerEconomy : MonoBehaviour
         return winner != GameRules.Draw && winner != playerId;
     }
 
-    /// <summary>Production totale (argent ou nourriture) des bâtiments debout de l'équipe.</summary>
+    /// <summary>
+    /// Production totale (argent ou nourriture) des bâtiments debout de l'équipe.
+    /// Un producteur détruit à la manche précédente saute ce versement.
+    /// </summary>
     private int CountProduction(bool moneyProduction)
     {
         int total = 0;
         for (int i = 0; i < Combattant.All.Count; i++)
         {
             if (!(Combattant.All[i] is BaseBuilding building) || building.TeamId != team || !building.IsAlive) continue;
-            total += moneyProduction ? building.GetMoneyPerRound() : building.GetFoodPerRound();
+            int production = moneyProduction ? building.GetMoneyPerRound() : building.GetFoodPerRound();
+            if (production > 0 && !building.ConsumeSkippedPayment()) total += production;
         }
         return total;
     }

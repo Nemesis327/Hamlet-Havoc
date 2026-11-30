@@ -11,14 +11,55 @@ public class GameTimers : MonoBehaviour
     private readonly RoundScore score = new RoundScore();
 
     [SerializeField] private float timer;
+    [Header("Durées des phases (secondes)")]
     [FormerlySerializedAs("phase1Duration")]
-    [SerializeField] private float constructionDuration = 3f;
-    [SerializeField] private float preparationDuration = 3f;
+    [SerializeField, Min(1f)] private float constructionDuration = 60f;
+    [SerializeField, Min(1f)] private float preparationDuration = 45f;
     [FormerlySerializedAs("phase2Duration")]
-    [SerializeField] private float attackDuration = 5f;
+    [SerializeField, Min(1f)] private float attackDuration = 90f;
 
     /// <summary>Score de la manche en cours.</summary>
     public RoundScore Score => score;
+
+    /// <summary>Durée totale de la phase en cours.</summary>
+    public float CurrentPhaseDuration => GetPhaseDuration(gameRules != null ? gameRules.getPhase() : 0);
+
+    /// <summary>Secondes restantes dans la phase en cours.</summary>
+    public float RemainingTime => Mathf.Max(0f, CurrentPhaseDuration - timer);
+
+    /// <summary>Vrai si la phase en cours peut être écourtée par le bouton « Prêt ».</summary>
+    public bool CanSkipPhase => gameRules != null && gameRules.isPlaying()
+        && (gameRules.getPhase() == GameRules.ConstructionPhase || gameRules.getPhase() == GameRules.PreparationPhase);
+
+    public float GetPhaseDuration(int phase)
+    {
+        switch (phase)
+        {
+            case GameRules.ConstructionPhase: return constructionDuration;
+            case GameRules.PreparationPhase: return preparationDuration;
+            case GameRules.AttackPhase: return attackDuration;
+            default: return 0f;
+        }
+    }
+
+    public void SetPhaseDurations(float construction, float preparation, float attack)
+    {
+        constructionDuration = Mathf.Max(1f, construction);
+        preparationDuration = Mathf.Max(1f, preparation);
+        attackDuration = Mathf.Max(1f, attack);
+    }
+
+    /// <summary>Termine l'attaque sans attendre la fin du chrono (plus rien à placer, plus de troupes).</summary>
+    public void EndAttack()
+    {
+        if (gameRules != null && gameRules.isPlaying() && gameRules.getPhase() == GameRules.AttackPhase) EndRound();
+    }
+
+    /// <summary>Bouton « Prêt » : termine tout de suite la construction ou la préparation.</summary>
+    public void SkipPhase()
+    {
+        if (CanSkipPhase) StartNextPhase();
+    }
 
     private void Awake()
     {

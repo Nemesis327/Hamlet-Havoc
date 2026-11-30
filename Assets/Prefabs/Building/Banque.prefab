@@ -117,7 +117,7 @@ MonoBehaviour:
   size: {x: 3, y: 3}
   exclusionRadius: 0
   maxCount: 3
-  buildingHpMax: 450
+  buildingHpMax: 600
   scoreValue: 2
   isCentral: 0
   moneyPerRound: 80

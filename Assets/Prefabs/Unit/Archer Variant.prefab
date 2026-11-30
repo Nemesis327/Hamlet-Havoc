@@ -206,15 +206,15 @@ MonoBehaviour:
   price: 50
   targetType: 2
   housingSpace: 1
-  unitHpMax: 60
-  unitAtkOnEnemy: 18
-  unitAtkOnBuilding: 12
+  unitHpMax: 110
+  unitAtkOnEnemy: 24
+  unitAtkOnBuilding: 20
   unitAtkSpeed: 1
-  unitMoveSpeed: 2
+  unitMoveSpeed: 2.5
   unitRange: 5
-  unitIdPlayer: 0
   corpseDuration: 4
   arrowPrefab: {fileID: 5497433493876480907, guid: 88e58b753fd253c4997a369f4561fcf2, type: 3}
+  arrowSpeed: 10
   effectChance: 30
   poisonChance: 33.3
   burnChance: 33.4

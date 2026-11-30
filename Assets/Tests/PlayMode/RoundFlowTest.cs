@@ -9,6 +9,7 @@ public class RoundFlowTest
     private GameObject manager;
     private GameRules rules;
     private GameTimers timers;
+    private readonly System.Collections.Generic.List<GameObject> buildings = new System.Collections.Generic.List<GameObject>();
 
     [SetUp]
     public void SetUp()
@@ -21,7 +22,14 @@ public class RoundFlowTest
     }
 
     [TearDown]
-    public void TearDown() => Object.DestroyImmediate(manager);
+    public void TearDown()
+    {
+        // Les bâtiments détruits restent en ruine : il faut les retirer entre les tests.
+        foreach (GameObject go in buildings) if (go != null) Object.DestroyImmediate(go);
+        buildings.Clear();
+        Object.DestroyImmediate(manager);
+        CombatState.IsActive = true;
+    }
 
     private void ReachAttackPhase()
     {
@@ -30,9 +38,10 @@ public class RoundFlowTest
         Assert.AreEqual(GameRules.AttackPhase, rules.getPhase());
     }
 
-    private static BaseBuilding CreateBuilding(bool central)
+    private BaseBuilding CreateBuilding(bool central)
     {
         BaseBuilding building = new GameObject("Building").AddComponent<BaseBuilding>();
+        buildings.Add(building.gameObject);
         building.SetHpMax(10);
         building.SetHp(10);
         building.SetScoreValue(2);

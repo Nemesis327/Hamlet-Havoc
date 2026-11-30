@@ -84,6 +84,13 @@ public class Projectile : MonoBehaviour
 
     private void Update()
     {
+        // Fin de l'attaque : les tirs en vol ne doivent pas abîmer le village restauré.
+        if (!CombatState.IsActive)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         lifetime += Time.deltaTime;
         if (lifetime > MaxLifetime)
         {

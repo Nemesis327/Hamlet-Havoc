@@ -117,10 +117,10 @@ MonoBehaviour:
   size: {x: 1, y: 1}
   exclusionRadius: 0
   maxCount: 0
-  buildingHpMax: 300
+  buildingHpMax: 350
   scoreValue: 2
   isCentral: 0
-  attackDamage: 20
+  attackDamage: 28
   attackRange: 6
   attackCooldown: 1.5
   splashRadius: 0.6
