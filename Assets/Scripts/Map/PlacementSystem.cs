@@ -174,6 +174,7 @@ public class PlacementSystem : MonoBehaviour
 
         Vector2 mouseWorldPosition = inputs.getMousePos();
 
+        // Si on a déjà un bâtiment en main
         if (buildingInHand != null)
         {
             DropBuildingInHand(mouseWorldPosition);

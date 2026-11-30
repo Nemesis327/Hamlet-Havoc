@@ -1,5 +1,6 @@
-/// <summary>Flèche d'archer : projectile qui peut appliquer un effet à l'impact.</summary>
-public class Arrow : Projectile
+using UnityEngine;
+
+public class Arrow : MonoBehaviour
 {
     private ArrowEffectType effectType;
 
