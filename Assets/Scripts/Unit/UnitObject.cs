@@ -34,15 +34,6 @@ public abstract class UnitObject : Combatant
     private float attackTimer;
     private float retargetTimer;
     private SpriteRenderer visual;
-    private bool moving;
-
-    /// <summary>Déclenché à chaque attaque (pour l'animation).</summary>
-    public event System.Action<Combatant> AttackStarted;
-
-    /// <summary>Vrai si l'unité s'est déplacée à cette frame.</summary>
-    public bool IsMoving => moving;
-    /// <summary>Durée laissée à l'animation de mort avant de détruire l'objet.</summary>
-    public float DeathDelay { get; set; }
 
     public override int MaxHealth => unitHpMax;
     protected Combatant CurrentTarget => target;
@@ -109,8 +100,6 @@ public abstract class UnitObject : Combatant
 
     public virtual void Behaviour()
     {
-        moving = false;
-        if (!IsAlive) return;
         attackTimer -= Time.deltaTime;
         retargetTimer -= Time.deltaTime;
 
@@ -129,7 +118,6 @@ public abstract class UnitObject : Combatant
             if (attackTimer <= 0f)
             {
                 FaceTowards(target.AimPoint);
-                AttackStarted?.Invoke(target);
                 Attack(target);
                 attackTimer = Mathf.Max(0.05f, GetAtkSpeed());
             }
@@ -174,7 +162,6 @@ public abstract class UnitObject : Combatant
 
         float step = Mathf.Min(speed * Time.deltaTime, Mathf.Max(0f, delta.magnitude - unitRange * 0.9f));
         transform.position += (Vector3)(delta.normalized * step);
-        moving = step > 0f;
         FaceTowards(destination);
     }
 
@@ -191,17 +178,6 @@ public abstract class UnitObject : Combatant
         if (visual == null) return;
         float dx = point.x - transform.position.x;
         if (Mathf.Abs(dx) > 0.01f) visual.flipX = dx < 0f;
-    }
-
-    /// <summary>
-    /// Mort : l'unité ne se bat plus et n'est plus ciblée, mais reste visible le temps
-    /// de son animation de mort (<see cref="DeathDelay"/>).
-    /// </summary>
-    protected override void Die()
-    {
-        foreach (Collider2D unitCollider in GetComponentsInChildren<Collider2D>()) unitCollider.enabled = false;
-        if (Application.isPlaying && DeathDelay > 0f) Destroy(gameObject, DeathDelay);
-        else base.Die();
     }
 
     /// <summary>Dégâts adaptés au type de cible.</summary>

@@ -10,16 +10,11 @@ public class TrapBuilding : BuildingObject
     [Header("Trap")]
     [SerializeField, Min(0)] private int explosionDamage = 40;
     [Tooltip("Distance à laquelle une unité ennemie déclenche le piège.")]
-    [SerializeField, Min(0.1f)] private float triggerRadius = 1.3f;
+    [SerializeField, Min(0.1f)] private float triggerRadius = 1f;
     [Tooltip("Rayon des dégâts de l'explosion.")]
     [SerializeField, Min(0.1f)] private float explosionRadius = 1.5f;
     [Tooltip("Délai entre le déclenchement et l'explosion.")]
-    [SerializeField, Min(0f)] private float fuseDelay = 0.75f;
-
-    /// <summary>Déclenché quand une unité active le piège (début du compte à rebours).</summary>
-    public event System.Action Armed;
-    /// <summary>Déclenché au moment de l'explosion (centre, rayon).</summary>
-    public event System.Action<Vector3, float> Exploded;
+    [SerializeField, Min(0f)] private float fuseDelay = 0.4f;
 
     private static readonly List<Combatant> hits = new List<Combatant>();
     private float fuseTimer = -1f;
@@ -30,8 +25,6 @@ public class TrapBuilding : BuildingObject
     public int GetExplosionDamage() => explosionDamage;
     public float GetTriggerRadius() => triggerRadius;
     public float GetExplosionRadius() => explosionRadius;
-    public float GetFuseDelay() => fuseDelay;
-    public bool IsArmed => fuseTimer >= 0f;
 
     private void Update() => Behaviour();
 
@@ -41,10 +34,7 @@ public class TrapBuilding : BuildingObject
         if (fuseTimer < 0f)
         {
             if (FindClosestEnemy(TeamId, center, triggerRadius, c => !c.IsBuilding) != null)
-            {
                 fuseTimer = fuseDelay;
-                Armed?.Invoke();
-            }
             return;
         }
 
@@ -55,8 +45,7 @@ public class TrapBuilding : BuildingObject
         foreach (Combatant hit in hits)
             hit.TakeDamage(explosionDamage);
 
-        if (Exploded != null) Exploded.Invoke(center, explosionRadius);
-        else ImpactEffect.Play(center, explosionRadius, new Color(1f, 0.55f, 0.1f, 0.8f));
+        ImpactEffect.Play(center, explosionRadius, new Color(1f, 0.55f, 0.1f, 0.8f));
         // Un piège qui explose n'est pas "détruit par l'ennemi" : pas de score.
         Destroy(gameObject);
     }
@@ -64,7 +53,7 @@ public class TrapBuilding : BuildingObject
     public override string GetStatsDescription()
     {
         string text = "Dégâts : " + explosionDamage;
-        text += "\nDéclenchement : " + triggerRadius.ToString("0.#") + " (explose après " + fuseDelay.ToString("0.##") + " s)";
+        text += "\nDéclenchement : " + triggerRadius.ToString("0.#");
         text += "\nZone : " + explosionRadius.ToString("0.#");
         text += "\nUsage unique, invisible";
         return text;

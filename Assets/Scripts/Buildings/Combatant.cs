@@ -20,9 +20,6 @@ public abstract class Combatant : MonoBehaviour
     /// <summary>Déclenché quand ce combattant meurt (PV à 0).</summary>
     public event Action<Combatant> Died;
 
-    /// <summary>Déclenché à chaque coup reçu, avec les dégâts réellement subis (après armure).</summary>
-    public event Action<Combatant, int> Damaged;
-
     [Header("Combat")]
     [Tooltip("Équipe du combattant. Deux combattants de la même équipe ne s'attaquent pas.")]
     [SerializeField, Min(0)] private int teamId = 1;
@@ -45,7 +42,6 @@ public abstract class Combatant : MonoBehaviour
     public int Armor => armor;
     public int CurrentHealth { get { EnsureHealth(); return currentHp; } }
     public bool IsAlive => CurrentHealth > 0;
-    public float HealthRatio => MaxHealth > 0 ? (float)CurrentHealth / MaxHealth : 0f;
 
     /// <summary>Point visé par les projectiles et d'où ils partent : le centre visuel de l'entité.</summary>
     public Vector3 AimPoint
@@ -131,7 +127,6 @@ public abstract class Combatant : MonoBehaviour
         int finalDamage = Mathf.Max(1, damage - armor);
         currentHp = Mathf.Max(0, currentHp - finalDamage);
         if (healthBar != null) healthBar.Refresh(currentHp, MaxHealth);
-        Damaged?.Invoke(this, finalDamage);
 
         if (currentHp == 0)
         {
