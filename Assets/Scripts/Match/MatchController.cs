@@ -314,26 +314,25 @@ public class MatchController : MonoBehaviour
     public static string DescribeRound(int round, bool replay, int winner, RoundScore score)
     {
         string title = "Manche " + round + (replay ? " (rejouée)" : "") + " : ";
-        string details = "J1 " + Destroyed(score, 1) + " – J2 " + Destroyed(score, 2);
+        string details = "J1 " + DescribeAttack(score, 1) + " – J2 " + DescribeAttack(score, 2);
 
         if (winner == GameRules.Draw)
             return title + "égalité (" + details + "), manche rejouée.";
 
-        string reason;
-        if (score.DestroyedCentral(winner) && score.DestroyedCentral(GameRules.Opponent(winner)))
-            reason = "Maison détruite plus vite (" + Seconds(score.GetCentralTime(winner)) + " contre "
-                     + Seconds(score.GetCentralTime(GameRules.Opponent(winner))) + ")";
-        else if (score.DestroyedCentral(winner))
-            reason = "Maison adverse détruite en " + Seconds(score.GetCentralTime(winner));
-        else
-            reason = details;
-        return title + "victoire du joueur " + winner + " — " + reason + ".";
+        // Les deux ont tout détruit : c'est la vitesse qui a départagé.
+        if (score.DestroyedEverything(1) && score.DestroyedEverything(2))
+            return title + "victoire du joueur " + winner + " — 3 badges chacun, tout détruit plus vite ("
+                   + Seconds(score.GetFullDestructionTime(winner)) + " contre "
+                   + Seconds(score.GetFullDestructionTime(GameRules.Opponent(winner))) + ").";
+
+        return title + "victoire du joueur " + winner + " — " + details + ".";
     }
 
-    private static string Destroyed(RoundScore score, int player)
+    /// <summary>« 2 badges (75 %) ».</summary>
+    private static string DescribeAttack(RoundScore score, int player)
     {
-        int count = score.GetScore(player);
-        return count + (count > 1 ? " bâtiments" : " bâtiment");
+        int badges = score.GetBadges(player);
+        return badges + (badges > 1 ? " badges (" : " badge (") + score.GetPercent(player) + " %)";
     }
 
     private static string Seconds(float seconds) => seconds.ToString("0.0") + " s";

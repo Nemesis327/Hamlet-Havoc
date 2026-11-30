@@ -116,12 +116,12 @@ MonoBehaviour:
   price: 120
   size: {x: 2, y: 2}
   exclusionRadius: 0
-  maxCount: 4
+  maxCount: 3
   buildingHpMax: 350
   scoreValue: 1
   isCentral: 0
   moneyPerRound: 0
-  foodPerRound: 50
+  foodPerRound: 70
 --- !u!61 &-3542167968887440110
 BoxCollider2D:
   m_ObjectHideFlags: 0

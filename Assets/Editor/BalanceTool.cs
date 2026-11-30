@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// Équilibrage des unités et des défenses : toutes les valeurs sont dans les tableaux ci-dessous.
 /// Modifiez-les puis relancez le menu pour les appliquer aux prefabs.
-/// (Les PV de la Maison, de la Ferme et de la Banque sont dans <see cref="BuildingSetupTool"/>.)
+/// (La Maison, la Ferme et la Banque sont dans <see cref="BuildingSetupTool"/>, l'économie dans <see cref="EconomySettings"/>.)
 /// </summary>
 public static class BalanceTool
 {
@@ -35,19 +35,28 @@ public static class BalanceTool
     private static readonly UnitStats[] Units =
     {
         Stats<Archer>(        110, 0, 24, 20, 2.5f, 5f,   50),
-        Stats<Paladin>(       420, 6, 35, 35, 2.2f, 1f,   80),
-        Stats<Ninja>(         170, 0, 60, 24, 5f,   3f,   100),
-        Stats<Clown>(         200, 2, 30, 40, 2.2f, 2.5f, 100),
-        Stats<MedecinDePeste>(180, 0, 0,  0,  2.5f, 1.5f, 120),
-        Stats<Pretre>(        200, 0, 0,  0,  2.3f, 2.5f, 200),
+        Stats<Paladin>(       380, 4, 35, 35, 2.2f, 1f,   100),
+        Stats<Ninja>(         180, 0, 60, 40, 5f,   3f,   80),
+        Stats<Clown>(         230, 2, 30, 40, 2.2f, 2.5f, 100),
+        Stats<MedecinDePeste>(180, 0, 0,  0,  2.5f, 1.5f, 100),
+        Stats<Pretre>(        200, 0, 0,  0,  2.3f, 2.5f, 150),
     };
 
     private const int PriestHeal = 30;
     private const int PriestMiracleHeal = 100;
-    private const int CannonHp = 350;
+    // Bonus du Médecin de peste : dégâts, délai entre deux attaques, vitesse, PV, durée.
+    private const float BuffAttack = 1.1f;
+    private const float BuffAttackDelay = 0.85f;
+    private const float BuffMoveSpeed = 1.2f;
+    private const float BuffHealth = 1.15f;
+    private const float BuffDuration = 15f;
+
+    private const int CannonHp = 400;
     private const int CannonDamage = 28;
+    private const int CannonMaxCount = 6;
     private const int WallHp = 500;
     private const int BombDamage = 100;
+    private const int BombMaxCount = 4;
 
     [MenuItem("SAE/Appliquer l'équilibrage (unités et défenses)")]
     public static void Apply()
@@ -78,12 +87,48 @@ public static class BalanceTool
             DefenseBuilding cannon = root.GetComponent<DefenseBuilding>();
             cannon.SetHpMax(CannonHp);
             cannon.SetAttackDamage(CannonDamage);
+            cannon.SetMaxCount(CannonMaxCount);
         });
         Edit(RempartPath, root => root.GetComponent<BuildingObject>().SetHpMax(WallHp));
-        Edit(BombePath, root => root.GetComponent<TrapBuilding>().SetExplosionDamage(BombDamage));
+        Edit(BombePath, root =>
+        {
+            TrapBuilding bomb = root.GetComponent<TrapBuilding>();
+            bomb.SetExplosionDamage(BombDamage);
+            bomb.SetMaxCount(BombMaxCount);
+        });
 
         AssetDatabase.SaveAssets();
         Debug.Log("Équilibrage appliqué : " + updated + " unité(s) sur " + Units.Length + ", Canon, Rempart et Bombe.");
+    }
+
+    private const string ScenePath = "Assets/Scenes/SampleScene.unity";
+
+    /// <summary>Recopie les valeurs par défaut d'<see cref="EconomySettings"/> sur l'économie de la scène ouverte.</summary>
+    [MenuItem("SAE/Appliquer l'économie à la scène")]
+    public static void ApplyEconomyToScene()
+    {
+        PlayerEconomy[] economies = UnityEngine.Object.FindObjectsByType<PlayerEconomy>(FindObjectsInactive.Include);
+        foreach (PlayerEconomy economy in economies)
+        {
+            Undo.RecordObject(economy, "Économie");
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new EconomySettings()), economy.Settings);
+            EditorUtility.SetDirty(economy);
+        }
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(
+            UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
+        Debug.Log("Économie appliquée à " + economies.Length + " joueur(s). Enregistrez la scène (Ctrl+S).");
+    }
+
+    /// <summary>
+    /// Ligne de commande (Unity fermé) : applique tout l'équilibrage (prefabs et économie) et enregistre la scène.
+    /// Unity.exe -batchmode -quit -projectPath . -executeMethod BalanceTool.ApplyAllAndSaveScene
+    /// </summary>
+    public static void ApplyAllAndSaveScene()
+    {
+        BuildingSetupTool.ConfigurePrefabs();
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath);
+        ApplyEconomyToScene();
+        UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
     }
 
     private static void ApplyUnit(UnitObject unit, UnitStats stats)
@@ -96,6 +141,8 @@ public static class BalanceTool
         unit.SetRange(stats.Range);
         unit.SetPrice(stats.Price);
         if (unit is Pretre priest) priest.SetHealAmounts(PriestHeal, PriestMiracleHeal);
+        if (unit is MedecinDePeste doctor)
+            doctor.SetBuff(BuffAttack, BuffAttackDelay, BuffMoveSpeed, BuffHealth, BuffDuration);
     }
 
     private static void Edit(string path, Action<GameObject> edit)

@@ -53,13 +53,16 @@ public class MatchScreens : MonoBehaviour
         "3. Attaques (90 s chacune, l'une après l'autre) : chaque joueur pose ses troupes sur le village adverse, " +
         "à plus de 3 cases des bâtiments (zones claires interdites). Les troupes attaquent seules. " +
         "Le joueur qui attaque en premier change à chaque manche.\n\n" +
-        "<b>Gagner la manche</b> : détruire la Maison adverse. Si les deux Maisons tombent, la destruction la plus rapide gagne. " +
-        "Sinon, le plus grand nombre de bâtiments détruits (remparts et bombes exclus). " +
-        "Égalité : la manche est rejouée (villages restaurés, argent gardé, même ration, ni dotation ni bonus).\n\n" +
+        "<b>Badges</b> (0 à 3 par attaque) : 1 pour au moins 50 % des bâtiments détruits, 1 pour la Maison, " +
+        "1 pour tout détruire. Remparts et bombes ne comptent pas.\n" +
+        "<b>Gagner la manche</b> : le plus de badges ; à égalité, le meilleur pourcentage détruit ; " +
+        "si les deux ont tout détruit, le plus rapide. " +
+        "Égalité parfaite : la manche est rejouée (villages restaurés, argent gardé, même ration, ni dotation ni bonus).\n\n" +
         "<b>Secret</b> : un écran de transition cache le jeu entre les joueurs ; les bombes adverses restent invisibles " +
         "jusqu'à ce qu'une troupe les déclenche. Les remparts ne bloquent pas les troupes.\n\n" +
-        "<b>Économie</b> : +300 d'argent par manche, +80 par Banque ; ration de 300 à 500 de nourriture, +50 par Ferme ; " +
-        "le perdant de la manche précédente reçoit +100 d'argent et +50 de nourriture.";
+        "<b>Économie</b> : +400 d'argent par manche, +120 par Banque ; ration de 400 à 550 de nourriture, +70 par Ferme ; " +
+        "le perdant de la manche précédente reçoit +150 d'argent et +50 de nourriture. " +
+        "Un producteur détruit ne verse que la moitié la fois suivante.";
 
     private void Start()
     {

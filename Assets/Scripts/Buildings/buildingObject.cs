@@ -26,9 +26,9 @@ public abstract class BuildingObject : Combattant
 
     [Header("Stats")]
     [SerializeField] private int buildingHpMax;
-    [Tooltip("Points gagnés par l'attaquant quand ce bâtiment est détruit.")]
+    [Tooltip("Ancien score pondéré, plus utilisé pour désigner le vainqueur.")]
     [SerializeField, Min(0)] private int scoreValue = 1;
-    [Tooltip("Bâtiment central : sa destruction fait gagner la manche immédiatement.")]
+    [Tooltip("Bâtiment central : sa destruction donne un badge à l'attaquant.")]
     [SerializeField] private bool isCentral;
 
     public override int MaxHealth => buildingHpMax;
@@ -174,7 +174,7 @@ public abstract class BuildingObject : Combattant
         text += "\nTaille : " + size.x + "x" + size.y;
         if (scoreValue > 0) text += "\nScore : " + scoreValue;
         if (maxCount > 0) text += "\nLimite : " + maxCount;
-        if (isCentral) text += "\nBâtiment principal : le détruire fait gagner la manche (le plus rapide si les deux tombent)";
+        if (isCentral) text += "\nBâtiment principal : le détruire donne un badge";
         return text;
     }
 

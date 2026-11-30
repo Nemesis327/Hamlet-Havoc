@@ -125,8 +125,9 @@ public class GameTimers : MonoBehaviour
                 if (timer >= preparationDuration) gameRules.NextTurn();
                 break;
             case GameRules.AttackPhase:
-                // La destruction de la Maison adverse termine l'attaque sans attendre.
-                if (score.DestroyedCentral(gameRules.ActivePlayer) || timer >= attackDuration) FinishAttack();
+                // Quand il ne reste plus rien à détruire, l'attaque se termine sans attendre.
+                RefreshTotal();
+                if (score.DestroyedEverything(gameRules.ActivePlayer) || timer >= attackDuration) FinishAttack();
                 break;
             default:
                 Debug.LogError("Phase is n°" + gameRules.getPhase() + " which is not possible");
@@ -134,8 +135,19 @@ public class GameTimers : MonoBehaviour
         }
     }
 
+    /// <summary>Compte les bâtiments du village attaqué, qui servent au pourcentage et aux badges.</summary>
+    private void RefreshTotal()
+    {
+        int total = 0;
+        for (int i = 0; i < Combattant.All.Count; i++)
+            if (Combattant.All[i] is BuildingObject building && building.TeamId == gameRules.Defender && building.CountsForScore)
+                total++;
+        score.SetTotal(gameRules.ActivePlayer, total);
+    }
+
     private void FinishAttack()
     {
+        RefreshTotal();
         if (!gameRules.IsLastTurnOfRound)
         {
             gameRules.NextTurn();
@@ -143,7 +155,7 @@ public class GameTimers : MonoBehaviour
         }
 
         int winner = score.Winner;
-        Debug.Log("Fin de manche : J1 " + score.GetScore(1) + " bâtiment(s) - J2 " + score.GetScore(2)
+        Debug.Log("Fin de manche : J1 " + score.GetBadges(1) + " badge(s) " + score.GetPercent(1) + " % - J2 " + score.GetBadges(2) + " badge(s) " + score.GetPercent(2) + " %"
             + (winner == GameRules.Draw ? " (égalité, manche rejouée)" : " (victoire du joueur " + winner + ")"));
 
         LastRoundScore = score.Clone();
@@ -158,5 +170,6 @@ public class GameTimers : MonoBehaviour
         if (gameRules == null || !gameRules.isPlaying() || gameRules.getPhase() != GameRules.AttackPhase) return;
         if (building.TeamId != gameRules.Defender) return;
         score.Register(building, timer);
+        RefreshTotal();
     }
 }

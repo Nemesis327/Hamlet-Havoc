@@ -196,12 +196,12 @@ MonoBehaviour:
   unitName: Ninja
   description: 
   unitSprite: {fileID: 4824589074031498221, guid: d7fee1807fd3e3a4aacc7736a9d68505, type: 3}
-  price: 100
+  price: 80
   targetType: 2
   housingSpace: 1
-  unitHpMax: 170
+  unitHpMax: 180
   unitAtkOnEnemy: 60
-  unitAtkOnBuilding: 24
+  unitAtkOnBuilding: 40
   unitAtkSpeed: 1
   unitMoveSpeed: 5
   unitRange: 3

@@ -40,12 +40,13 @@ Les joueurs se connectent à leur compte et lancent une partie. Une fois leur ad
 
 *Comment gagner :*
 
-Le vainqueur d'une manche est désigné après les deux attaques (90 s chacune) :
+Après les deux attaques (90 s chacune), le joueur qui a gagné le plus de **badges** remporte la manche. Chaque attaque rapporte de 0 à 3 badges :
 
-- si une seule Maison (bâtiment central) est détruite, son attaquant gagne la manche ;
-- si les deux le sont, la destruction la plus rapide gagne ;
-- sinon, celui qui a détruit le plus de bâtiments gagne (remparts et bombes non comptés) ;
-- en cas d'égalité, la manche est rejouée : villages restaurés, argent restant gardé, même ration de nourriture, ni dotation ni bonus.
+- 1 badge pour avoir détruit au moins 50 % des bâtiments ;
+- 1 badge pour avoir détruit la Maison (bâtiment central) ;
+- 1 badge pour avoir tout détruit.
+
+Les remparts et les bombes ne comptent pas. À nombre de badges égal, le meilleur pourcentage de bâtiments détruits l'emporte. Si les deux joueurs ont 3 badges, c'est le plus rapide à tout détruire. En cas d'égalité parfaite, la manche est rejouée : villages restaurés, argent restant gardé, même ration de nourriture, ni dotation ni bonus.
 
 Plus de ressources sont attribuées à chaque manche pour faire des villages plus grands et/ou plus sophistiqués.
 Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la partie.

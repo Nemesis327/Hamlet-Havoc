@@ -24,17 +24,17 @@ public class BaseBuilding : BuildingObject
     public void SetMoneyPerRound(int value) { if (value >= 0) moneyPerRound = value; }
     public void SetFoodPerRound(int value) { if (value >= 0) foodPerRound = value; }
 
-    /// <summary>Un producteur détruit au combat saute son prochain versement.</summary>
-    public bool SkipsNextPayment { get; private set; }
+    /// <summary>Un producteur détruit au combat fait un prochain versement réduit.</summary>
+    public bool HasReducedPayment { get; private set; }
 
-    protected override void OnRuined() => SkipsNextPayment = true;
+    protected override void OnRuined() => HasReducedPayment = true;
 
-    /// <summary>Vrai une seule fois si le prochain versement doit être sauté.</summary>
-    public bool ConsumeSkippedPayment()
+    /// <summary>Vrai une seule fois si le prochain versement doit être réduit.</summary>
+    public bool ConsumeReducedPayment()
     {
-        bool skip = SkipsNextPayment;
-        SkipsNextPayment = false;
-        return skip;
+        bool reduced = HasReducedPayment;
+        HasReducedPayment = false;
+        return reduced;
     }
 
     public override void Behaviour()

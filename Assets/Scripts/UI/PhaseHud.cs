@@ -217,10 +217,28 @@ public class PhaseHud : MonoBehaviour
         }
     }
 
-    private static string Goal(int phase)
+    private const string BadgeRules = "1 badge pour 50 % des bâtiments, 1 pour la Maison, 1 pour tout détruire (remparts et bombes exclus).";
+
+    private string Goal(int phase)
     {
-        return phase == GameRules.AttackPhase
-            ? "Objectif : détruire la Maison adverse (le plus vite possible), sinon le plus de bâtiments (remparts et bombes exclus)."
-            : "Manche gagnée : Maison adverse détruite (la plus rapide si les deux tombent), sinon le plus de bâtiments détruits. Égalité : manche rejouée.";
+        if (phase != GameRules.AttackPhase || gameTimers == null)
+            return "Manche gagnée avec le plus de badges : " + BadgeRules
+                   + " Égalité : meilleur %, puis le plus rapide à tout détruire.";
+
+        RoundScore score = gameTimers.Score;
+        int attacker = gameRules.ActivePlayer;
+        string text = "<b>Vos badges : " + score.GetBadges(attacker) + "/" + RoundScore.MaxBadges + "  •  "
+                      + score.GetPercent(attacker) + " % détruits (" + score.GetScore(attacker) + "/" + score.GetTotal(attacker) + ")</b>";
+
+        // Pendant la seconde attaque, on rappelle le résultat à battre.
+        if (gameRules.IsLastTurnOfRound)
+        {
+            int other = GameRules.Opponent(attacker);
+            text += "   —   à battre : " + score.GetBadges(other) + "/" + RoundScore.MaxBadges + ", " + score.GetPercent(other) + " %";
+            if (score.DestroyedEverything(other))
+                text += " en " + score.GetFullDestructionTime(other).ToString("0.0") + " s";
+        }
+        return text + "\n" + BadgeRules;
     }
+
 }

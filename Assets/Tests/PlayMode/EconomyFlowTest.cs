@@ -68,7 +68,7 @@ public class EconomyFlowTest
         Assert.AreEqual(0, money.GetFood(), "Pas de nourriture pendant la construction.");
 
         TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
-        Assert.AreEqual(350, money.GetFood(), "Ration 300 + 1 ferme.");
+        Assert.AreEqual(450, money.GetFood(), "Ration 400 + 1 ferme.");
         army.TryRecruit(CreateTroopPrefab(), money);
         army.TryRecruit(CreateTroopPrefab(), money);
 
@@ -80,16 +80,16 @@ public class EconomyFlowTest
         Assert.AreEqual(0, army.getNumberOfUnitsInInventory(), "Les troupes non posées sont perdues après son attaque.");
 
         rules.NextRound(2);
-        Assert.AreEqual(1000 + 300 + 80 + 100, money.getBuildingMoney(), "Dotation + banque + bonus du perdant.");
+        Assert.AreEqual(1000 + 400 + 80 + 150, money.getBuildingMoney(), "Dotation + banque + bonus du perdant.");
 
         TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
-        Assert.AreEqual(350 + 50 + 50, money.GetFood(), "Ration de la manche 2 + ferme + bonus du perdant.");
+        Assert.AreEqual(450 + 50 + 50, money.GetFood(), "Ration de la manche 2 + ferme + bonus du perdant.");
 
         rules.NextRound(1);
-        Assert.AreEqual(1480 + 300 + 80, money.getBuildingMoney(), "Le gagnant n'a pas de bonus.");
+        Assert.AreEqual(1630 + 400 + 80, money.getBuildingMoney(), "Le gagnant n'a pas de bonus.");
 
         TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
-        Assert.AreEqual(400 + 50, money.GetFood(), "Ration de la manche 3 + ferme.");
+        Assert.AreEqual(500 + 50, money.GetFood(), "Ration de la manche 3 + ferme.");
     }
 
     [UnityTest]
@@ -100,25 +100,25 @@ public class EconomyFlowTest
         CreateProducer("Banque", 1, 80, 0);
         rules.StartGame();
         rules.NextRound(2); // le joueur 1 perd la manche 1
-        Assert.AreEqual(1480, money.getBuildingMoney());
+        Assert.AreEqual(1630, money.getBuildingMoney());
 
         TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
         int foodOfTheDraw = money.GetFood();
-        Assert.AreEqual(350 + 50, foodOfTheDraw, "Ration 2 + bonus du perdant.");
+        Assert.AreEqual(450 + 50, foodOfTheDraw, "Ration 2 + bonus du perdant.");
         money.LoseBuildingMoney(80);
 
         rules.NextRound(GameRules.Draw);
         Assert.IsTrue(rules.IsReplay);
-        Assert.AreEqual(1400, money.getBuildingMoney(), "Manche rejouée : l'argent restant est gardé, sans dotation.");
+        Assert.AreEqual(1550, money.getBuildingMoney(), "Manche rejouée : l'argent restant est gardé, sans dotation.");
 
         TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
         Assert.AreEqual(foodOfTheDraw, money.GetFood(), "Même ration qu'à la manche nulle.");
         Assert.AreEqual(2, economy.RoundNumber, "La ration n'augmente pas.");
 
         rules.NextRound(1);
-        Assert.AreEqual(1400 + 300 + 80, money.getBuildingMoney(), "Après la manche rejouée, la dotation reprend.");
+        Assert.AreEqual(1550 + 400 + 80, money.getBuildingMoney(), "Après la manche rejouée, la dotation reprend.");
         TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
-        Assert.AreEqual(400, money.GetFood(), "Ration de la 3e manche décisive, sans bonus.");
+        Assert.AreEqual(500, money.GetFood(), "Ration de la 3e manche décisive, sans bonus.");
     }
 
     [UnityTest]
@@ -132,11 +132,27 @@ public class EconomyFlowTest
         rules.StartGame();
 
         TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
-        Assert.AreEqual(300, money.GetFood());
+        Assert.AreEqual(400, money.GetFood(), "Une ferme en ruine ne produit rien.");
     }
 
     [UnityTest]
-    public IEnumerator DestroyedProducerSkipsOnePaymentThenProducesAgain()
+    public IEnumerator FarmBoughtDuringAReplayAddsItsFood()
+    {
+        yield return null;
+        economy.Bind(rules);
+        CreateProducer("Ferme", 1, 0, 50);
+        rules.StartGame();
+        TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
+        Assert.AreEqual(450, money.GetFood());
+
+        rules.NextRound(GameRules.Draw);
+        CreateProducer("Ferme", 1, 0, 50); // achetée pendant la manche rejouée
+        TestTurns.AdvanceTo(rules, GameRules.PreparationPhase, 1);
+        Assert.AreEqual(500, money.GetFood(), "Même ration, plus la nouvelle ferme.");
+    }
+
+    [UnityTest]
+    public IEnumerator DestroyedProducerPaysHalfOnceThenFullAgain()
     {
         yield return null;
         economy.Bind(rules);
@@ -146,10 +162,10 @@ public class EconomyFlowTest
         bank.TakeDamage(100);
         rules.NextRound(1);
         Assert.IsFalse(bank.IsRuined, "La banque est reconstruite.");
-        Assert.AreEqual(1000 + 300, money.getBuildingMoney(), "Versement sauté.");
+        Assert.AreEqual(1000 + 400 + 40, money.getBuildingMoney(), "Versement réduit de moitié.");
 
         rules.NextRound(1);
-        Assert.AreEqual(1300 + 300 + 80, money.getBuildingMoney(), "La banque produit de nouveau.");
+        Assert.AreEqual(1440 + 400 + 80, money.getBuildingMoney(), "La banque produit de nouveau.");
     }
 
     [UnityTest]

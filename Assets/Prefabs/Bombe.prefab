@@ -161,7 +161,7 @@ MonoBehaviour:
   price: 50
   size: {x: 1, y: 1}
   exclusionRadius: 0
-  maxCount: 0
+  maxCount: 4
   buildingHpMax: 1
   scoreValue: 0
   isCentral: 0
