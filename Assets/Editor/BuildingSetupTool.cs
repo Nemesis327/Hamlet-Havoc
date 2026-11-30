@@ -42,7 +42,7 @@ public static class BuildingSetupTool
         if (!PrepareFermeAndBanque()) return;
 
         EditPrefab(MaisonPath, root => Configure(root, "Maison",
-            "Bâtiment principal du village, posé automatiquement au centre. S'il est détruit, la manche est perdue.",
+            "Bâtiment principal du village, posé automatiquement au centre. Le détruire fait gagner la manche (le plus rapide l'emporte si les deux tombent).",
             "Maison", new Vector2Int(4, 4), price: 0, hp: 2000, score: 5, maxCount: 1, central: true, money: 0, food: 0));
 
         EditPrefab(FermePath, root => Configure(root, "Ferme",

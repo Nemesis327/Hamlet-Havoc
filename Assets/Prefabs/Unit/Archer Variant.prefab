@@ -100,14 +100,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
-      propertyPath: m_FlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
-      propertyPath: m_FlipY
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Radius
       value: 0.4969172
@@ -166,6 +158,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
+      propertyPath: m_FlipX
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
+      propertyPath: m_FlipY
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:

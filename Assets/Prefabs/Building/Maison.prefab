@@ -111,7 +111,7 @@ MonoBehaviour:
   armor: 1
   showHealthBar: 1
   buildingName: Maison
-  description: "B\xE2timent principal du village, pos\xE9 automatiquement au centre. S'il est d\xE9truit, la manche est perdue."
+  description: "B\xE2timent principal du village, pos\xE9 automatiquement au centre. Le d\xE9truire fait gagner la manche (le plus rapide l'emporte si les deux tombent)."
   buildingSprite: {fileID: 21300000, guid: bc40537472cd5c349b22dbc542eb5edf, type: 3}
   price: 0
   size: {x: 4, y: 4}

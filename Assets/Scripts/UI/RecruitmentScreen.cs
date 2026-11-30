@@ -29,6 +29,8 @@ public class RecruitmentScreen : MonoBehaviour
     [SerializeField] private Money money;
     [SerializeField] private UnitInventory army;
     [SerializeField] private SelectionBar selectionBar;
+    private PlacementSystem placementSystem;
+    private UnitPlacementSystem unitPlacementSystem;
 
     [Header("Apparence")]
     [SerializeField] private Color backgroundColor = new Color(0.34f, 0.35f, 0.38f, 1f);
@@ -59,6 +61,8 @@ public class RecruitmentScreen : MonoBehaviour
         }
         if (army == null && money != null) army = money.GetComponent<UnitInventory>();
         if (selectionBar == null) selectionBar = FindAnyObjectByType<SelectionBar>();
+        placementSystem = FindAnyObjectByType<PlacementSystem>();
+        unitPlacementSystem = FindAnyObjectByType<UnitPlacementSystem>();
 
         Build();
     }
@@ -225,11 +229,22 @@ public class RecruitmentScreen : MonoBehaviour
     // Comportement
     // ------------------------------------------------------------------
 
-    private bool IsOpen => gameRules != null && gameRules.isPlaying() && gameRules.getPhase() == GameRules.PreparationPhase;
+    private bool IsOpen => gameRules != null && gameRules.isPlaying() && !gameRules.IsAwaitingPlayer
+                           && gameRules.getPhase() == GameRules.PreparationPhase;
+
+    /// <summary>En 1v1, la nourriture et l'armée sont celles du joueur actif.</summary>
+    private void FollowActivePlayer()
+    {
+        if (placementSystem != null && placementSystem.ActiveMoney != null) money = placementSystem.ActiveMoney;
+        if (unitPlacementSystem != null && unitPlacementSystem.Army != null) army = unitPlacementSystem.Army;
+        else if (money != null) army = money.GetComponent<UnitInventory>();
+    }
 
     private void Recruit(UnitObject unit)
     {
-        if (IsOpen && army != null) army.TryRecruit(unit, money);
+        if (!IsOpen || army == null || PlacementCoordinator.InputLocked) return;
+        if (!army.TryRecruit(unit, money))
+            Feedback.Refuse("Pas assez de nourriture : " + unit.GetPrice() + " requis.");
     }
 
     private void Dismiss(UnitObject unit)
@@ -240,6 +255,7 @@ public class RecruitmentScreen : MonoBehaviour
     private void Update()
     {
         if (content == null) return;
+        FollowActivePlayer();
         bool open = IsOpen;
         if (content.activeSelf != open) content.SetActive(open);
         if (!open || money == null) return;

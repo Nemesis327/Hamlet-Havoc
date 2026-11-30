@@ -8,7 +8,8 @@
         "Buildings",
         "GameRules",
         "PlayerResources",
-        "Map"
+        "Map",
+        "Match"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

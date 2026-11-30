@@ -26,6 +26,16 @@ public class TrapBuilding : BuildingObject
     private float fuseTimer = -1f;
 
     public override bool IsTargetable => false;
+    public override bool CountsForScore => false;
+
+    /// <summary>
+    /// Équipe dont les pièges sont cachés même hors combat (0 = aucune) : le défenseur pendant
+    /// la transition qui précède une attaque, pour que l'attaquant ne les aperçoive jamais.
+    /// </summary>
+    public static int HiddenTeam { get; set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics() => HiddenTeam = 0;
     public override string CategoryLabel => "Piège";
 
     public int GetExplosionDamage() => explosionDamage;
@@ -92,7 +102,7 @@ public class TrapBuilding : BuildingObject
     /// <summary>Caché pendant l'attaque tant qu'il n'est pas déclenché ; clignote une fois déclenché.</summary>
     private void RefreshVisibility()
     {
-        bool visible = !IsSpent && (IsTriggered || !CombatState.IsActive);
+        bool visible = !IsSpent && (IsTriggered || (!CombatState.IsActive && (HiddenTeam == 0 || TeamId != HiddenTeam)));
         // Clignotement de plus en plus rapide jusqu'à l'explosion.
         float blink = IsTriggered ? Mathf.PingPong(Time.time * 8f, 1f) : 0f;
         for (int i = 0; i < renderers.Length; i++)

@@ -2,58 +2,68 @@ using UnityEngine;
 
 /// <summary>
 /// Applique les règles de <see cref="EconomySettings"/> aux ressources (<see cref="Money"/>) d'un joueur
-/// au fil des phases :
-/// - début de partie : argent de départ, pas de nourriture ;
-/// - nouvelle manche (phase de construction) : dotation d'argent + banques + bonus du perdant ;
-/// - phase de préparation : ration de nourriture + fermes + bonus du perdant, pour acheter l'armée ;
-/// - phase d'attaque : la nourriture restante est perdue ;
-/// - fin de manche : les troupes achetées et non placées sont perdues.
-/// La production compte les bâtiments encore debout de l'équipe du joueur.
+/// au fil des tours d'une partie 1v1 :
+/// - début de partie : argent de départ, pas de nourriture, armée vide ;
+/// - nouvelle manche : dotation d'argent + banques + bonus du perdant ;
+/// - son tour de préparation : ration de nourriture + fermes + bonus du perdant ;
+/// - la nourriture n'existe que pendant sa préparation (le reste est perdu) ;
+/// - après son attaque (et en fin de manche) : les troupes non placées sont perdues ;
+/// - manche rejouée (après une égalité) : ni dotation ni bonus, l'argent restant est gardé
+///   et le joueur reçoit exactement la même nourriture qu'à la manche nulle.
+/// La production compte les bâtiments du village du joueur (même caché), sinon ceux de son équipe.
 /// </summary>
 [RequireComponent(typeof(Money))]
 public class PlayerEconomy : MonoBehaviour
 {
-    [Tooltip("Numéro du joueur (1 ou 2), utilisé pour savoir s'il a perdu la manche précédente.")]
+    [Tooltip("Numéro du joueur (1 ou 2).")]
     [SerializeField, Min(1)] private int playerId = 1;
-    [Tooltip("Équipe dont les bâtiments produisent pour ce joueur.")]
+    [Tooltip("Équipe dont les bâtiments produisent pour ce joueur (utilisée sans village).")]
     [SerializeField, Min(0)] private int team = 1;
     [SerializeField] private EconomySettings settings = new EconomySettings();
 
     private Money money;
+    private UnitInventory army;
     private GameRules gameRules;
-    private int roundNumber = 1;
+    private Transform villageRoot;
+    private int rationRound = 1;
     private int lastRulesRound;
+    private int lastFoodGiven;
+    private bool attackedThisTurn;
 
     public EconomySettings Settings => settings;
-    public int RoundNumber => roundNumber;
+    public int PlayerId => playerId;
+    /// <summary>Numéro de la ration de nourriture (n'augmente pas quand une manche est rejouée).</summary>
+    public int RoundNumber => rationRound;
+    /// <summary>Nourriture reçue à la dernière préparation.</summary>
+    public int LastFoodGiven => lastFoodGiven;
 
     private void Awake()
     {
         money = GetComponent<Money>();
+        army = GetComponent<UnitInventory>();
     }
 
-    private void Start()
+    private void OnDestroy() => Unbind();
+
+    /// <summary>Numéro du joueur et équipe de ses bâtiments.</summary>
+    public void Configure(int newPlayerId, int newTeam)
     {
-        GameObject rulesObject = GameObject.FindGameObjectWithTag("GameRules");
-        Bind(rulesObject != null ? rulesObject.GetComponent<GameRules>() : FindAnyObjectByType<GameRules>());
+        playerId = Mathf.Max(1, newPlayerId);
+        team = Mathf.Max(0, newTeam);
     }
 
-    private void OnDestroy()
-    {
-        if (gameRules != null) gameRules.PhaseChanged -= HandlePhaseChanged;
-    }
+    /// <summary>Village dont les bâtiments produisent pour ce joueur (comptés même s'il est caché).</summary>
+    public void SetVillageRoot(Transform root) => villageRoot = root;
 
     /// <summary>Branche l'économie sur les règles de la partie et donne les ressources de départ.</summary>
     public void Bind(GameRules rules)
     {
         if (money == null) money = GetComponent<Money>();
-        if (gameRules != null) gameRules.PhaseChanged -= HandlePhaseChanged;
+        if (army == null) army = GetComponent<UnitInventory>();
+        Unbind();
 
         gameRules = rules;
-        roundNumber = 1;
-        money.setBuildingMoney(settings.startingMoney);
-        money.SetFood(0);
-        EmptyArmy();
+        ResetResources();
 
         if (gameRules == null)
         {
@@ -61,43 +71,77 @@ public class PlayerEconomy : MonoBehaviour
             return;
         }
 
-        lastRulesRound = gameRules.getRound();
-        gameRules.PhaseChanged += HandlePhaseChanged;
-        if (gameRules.getPhase() == GameRules.PreparationPhase) GiveFoodRation();
+        gameRules.GameStarted += ResetResources;
+        gameRules.TurnStarted += HandleTurnStarted;
+        gameRules.RoundEnded += HandleRoundEnded;
     }
 
-    private void HandlePhaseChanged(int phase)
+    private void Unbind()
     {
-        switch (phase)
+        if (gameRules == null) return;
+        gameRules.GameStarted -= ResetResources;
+        gameRules.TurnStarted -= HandleTurnStarted;
+        gameRules.RoundEnded -= HandleRoundEnded;
+        gameRules = null;
+    }
+
+    private void ResetResources()
+    {
+        rationRound = 1;
+        lastFoodGiven = 0;
+        attackedThisTurn = false;
+        lastRulesRound = gameRules != null ? Mathf.Max(1, gameRules.getRound()) : 1;
+        money.setBuildingMoney(settings.startingMoney);
+        money.SetFood(0);
+        EmptyArmy();
+    }
+
+    private void HandleTurnStarted(int phase, int player)
+    {
+        // Les troupes non placées sont perdues une fois son attaque terminée.
+        if (attackedThisTurn)
         {
-            case GameRules.ConstructionPhase:
-                // Nouvelle manche seulement si le numéro de manche a changé (pas au tout premier passage).
-                if (gameRules.getRound() == lastRulesRound) break;
-                lastRulesRound = gameRules.getRound();
-                roundNumber++;
-                money.SetFood(0);
-                EmptyArmy(); // les troupes non placées sont perdues
-                money.GainBuildingMoney(settings.GetRoundMoney(CountProduction(true), LostLastRound()));
-                break;
-            case GameRules.PreparationPhase:
-                GiveFoodRation();
-                break;
-            case GameRules.AttackPhase:
-                // La nourriture non dépensée est perdue ; l'armée achetée se place pendant l'attaque.
-                money.SetFood(0);
-                break;
+            attackedThisTurn = false;
+            EmptyArmy();
         }
+
+        // Nouvelle manche (une seule fois, au premier tour).
+        if (gameRules.getRound() != lastRulesRound)
+        {
+            lastRulesRound = gameRules.getRound();
+            if (!gameRules.IsReplay)
+            {
+                rationRound++;
+                money.GainBuildingMoney(settings.GetRoundMoney(CountProduction(true), LostLastRound()));
+            }
+        }
+
+        bool myPreparation = phase == GameRules.PreparationPhase && player == playerId;
+        if (myPreparation) GiveFoodRation();
+        else money.SetFood(0); // la nourriture non dépensée est perdue
+
+        if (phase == GameRules.AttackPhase && player == playerId) attackedThisTurn = true;
+    }
+
+    private void HandleRoundEnded(int winner)
+    {
+        attackedThisTurn = false;
+        money.SetFood(0);
+        EmptyArmy();
     }
 
     private void EmptyArmy()
     {
-        UnitInventory army = GetComponent<UnitInventory>();
+        if (army == null) army = GetComponent<UnitInventory>();
         if (army != null) army.EmptyUnits();
     }
 
     private void GiveFoodRation()
     {
-        money.SetFood(settings.GetPreparationFood(roundNumber, CountProduction(false), LostLastRound()));
+        // Manche rejouée : même nourriture qu'à la manche nulle.
+        if (!gameRules.IsReplay || lastFoodGiven <= 0)
+            lastFoodGiven = settings.GetPreparationFood(rationRound, CountProduction(false), LostLastRound());
+        money.SetFood(lastFoodGiven);
     }
 
     private bool LostLastRound()
@@ -107,18 +151,29 @@ public class PlayerEconomy : MonoBehaviour
     }
 
     /// <summary>
-    /// Production totale (argent ou nourriture) des bâtiments debout de l'équipe.
+    /// Production totale (argent ou nourriture) des producteurs du joueur.
     /// Un producteur détruit à la manche précédente saute ce versement.
     /// </summary>
     private int CountProduction(bool moneyProduction)
     {
         int total = 0;
-        for (int i = 0; i < Combattant.All.Count; i++)
+        if (villageRoot != null)
         {
-            if (!(Combattant.All[i] is BaseBuilding building) || building.TeamId != team || !building.IsAlive) continue;
-            int production = moneyProduction ? building.GetMoneyPerRound() : building.GetFoodPerRound();
-            if (production > 0 && !building.ConsumeSkippedPayment()) total += production;
+            foreach (BaseBuilding building in villageRoot.GetComponentsInChildren<BaseBuilding>(true))
+                total += Produce(building, moneyProduction);
+            return total;
         }
+
+        for (int i = 0; i < Combattant.All.Count; i++)
+            if (Combattant.All[i] is BaseBuilding building && building.TeamId == team)
+                total += Produce(building, moneyProduction);
         return total;
+    }
+
+    private static int Produce(BaseBuilding building, bool moneyProduction)
+    {
+        if (building == null || !building.IsAlive) return 0;
+        int production = moneyProduction ? building.GetMoneyPerRound() : building.GetFoodPerRound();
+        return production > 0 && !building.ConsumeSkippedPayment() ? production : 0;
     }
 }
