@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 68948033010227701}
   m_Layer: 0
   m_Name: Bombe
-  m_TagString: Untagged
+  m_TagString: Building
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -149,12 +149,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 3169211959203645869}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 21877ed844d384945bbf278493fa94f5, type: 3}
+  m_Script: {fileID: 11500000, guid: 07311ecbaf47db44bb840a2dffc17965, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
+  teamId: 1
+  armor: 0
+  showHealthBar: 0
   buildingName: Bombe
+  description: "Pi\xE8ge cach\xE9 : explose quand une unit\xE9 ennemie passe \xE0 c\xF4t\xE9. Usage unique."
   buildingSprite: {fileID: 0}
-  price: 1
+  price: 50
   size: {x: 1, y: 1}
-  exclusionRadius: 1
+  exclusionRadius: 0
   buildingHpMax: 1
+  scoreValue: 0
+  isCentral: 0
+  explosionDamage: 45
+  triggerRadius: 1
+  explosionRadius: 1.6
+  fuseDelay: 0.4

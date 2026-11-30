@@ -107,12 +107,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21877ed844d384945bbf278493fa94f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
-  buildingName: elixir
+  teamId: 1
+  armor: 0
+  showHealthBar: 1
+  buildingName: "Extracteur d'\xE9lixir"
+  description: "Produit de l'\xE9lixir pour recruter des unit\xE9s \xE0 chaque manche."
   buildingSprite: {fileID: 0}
-  price: 50
+  price: 120
   size: {x: 2, y: 2}
-  exclusionRadius: 1
-  buildingHpMax: 150
+  exclusionRadius: 0
+  buildingHpMax: 250
+  scoreValue: 1
+  isCentral: 0
+  buildingIncomePerRound: 0
+  unitIncomePerRound: 50
 --- !u!61 &-3542167968887440110
 BoxCollider2D:
   m_ObjectHideFlags: 0
