@@ -12,6 +12,8 @@ public class BuildingTest
         unit.AddComponent<BaseBuilding>();
         BuildingObject script =
             unit.GetComponent<BuildingObject>();
+        bool destroyed = false;
+        script.Destroyed += b => destroyed = true;
         script.SetHpMax(50);
         script.SetHp(50);
         Assert.AreEqual(script.GetHp(), 50);
@@ -23,5 +25,6 @@ public class BuildingTest
         Assert.AreEqual(script.GetHp(), 0);
 
         yield return null;
+        Assert.IsTrue(destroyed);
     }
 }

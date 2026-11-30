@@ -1,8 +1,9 @@
-﻿/// <summary>Unité vide utilisée par les tests.</summary>
+using UnityEngine;
+
 public class TestUnit : UnitObject
 {
-    protected override void Attack(Combatant other)
+    public override void Behaviour()
     {
-        // VIDE
+        //VIDE
     }
 }
