@@ -13,23 +13,20 @@ public sealed class VerrouConnexion(IConnectionMultiplexer redis)
     public const int MaxEchecs = 5;
     public static readonly TimeSpan Duree = TimeSpan.FromMinutes(15);
 
-    private static RedisKey Cle(string identifiant) =>
-        "sae:loginfail:" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identifiant.Trim().ToLowerInvariant())));
+    private static readonly string LuaTenter = MagasinRefresh.Lire("tenter.lua");
 
-    public async Task<TimeSpan?> Bloque(string identifiant)
+    // Par compte s'il existe : sinon pseudo et email donneraient chacun 5 essais
+    private static RedisKey Cle(string identifiant, long? joueurId) =>
+        "sae:loginfail:" + (joueurId?.ToString() ??
+            Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(identifiant.Trim().ToLowerInvariant()))));
+
+    /// <summary>Compte la tentative ; renvoie le temps restant si le compte est bloqué.</summary>
+    public async Task<TimeSpan?> Tenter(string identifiant, long? joueurId)
     {
-        var db = redis.GetDatabase();
-        var n = await db.StringGetAsync(Cle(identifiant));
-        if (n.IsNull || (long)n < MaxEchecs) return null;
-        return await db.KeyTimeToLiveAsync(Cle(identifiant)) ?? Duree;
+        var r = (RedisResult[])(await redis.GetDatabase().ScriptEvaluateAsync(LuaTenter,
+            [Cle(identifiant, joueurId)], [(long)Duree.TotalSeconds]))!;
+        return (long)r[0] > MaxEchecs ? TimeSpan.FromSeconds((long)r[1]) : null;
     }
 
-    public async Task Echec(string identifiant)
-    {
-        var db = redis.GetDatabase();
-        var n = await db.StringIncrementAsync(Cle(identifiant));
-        if (n == 1) await db.KeyExpireAsync(Cle(identifiant), Duree);
-    }
-
-    public Task Reussite(string identifiant) => redis.GetDatabase().KeyDeleteAsync(Cle(identifiant));
+    public Task Reussite(string identifiant, long? joueurId) => redis.GetDatabase().KeyDeleteAsync(Cle(identifiant, joueurId));
 }

@@ -26,12 +26,12 @@ public sealed class MagasinRefresh(IConnectionMultiplexer redis, Parametres p)
     private IDatabase Db => redis.GetDatabase();
 
     public enum Statut { Ok, Inconnu, Invalide, Rejeu }
-    public sealed record Resultat(Statut Statut, long JoueurId = 0, string Famille = "");
+    public sealed record Resultat(Statut Statut, long JoueurId = 0, string NouveauJeton = "");
 
-    /// <summary>Crée un jeton ; famille null = nouvelle connexion.</summary>
-    public async Task<string> Emettre(long joueurId, string? famille = null)
+    /// <summary>Crée le premier jeton d'une famille (nouvelle connexion).</summary>
+    public async Task<string> Emettre(long joueurId)
     {
-        famille ??= Aleatoire(16);
+        var famille = Aleatoire(16);
         var id = Aleatoire(16);
         var secret = Aleatoire(32);
         var ttl = p.DureeRefresh;
@@ -54,23 +54,23 @@ public sealed class MagasinRefresh(IConnectionMultiplexer redis, Parametres p)
         return id + "." + secret;
     }
 
-    /// <summary>Vérifie et consomme un jeton (il ne peut servir qu'une fois).</summary>
+    /// <summary>Vérifie et consomme un jeton (il ne peut servir qu'une fois), et émet le suivant.</summary>
     public async Task<Resultat> Consommer(string jeton)
     {
         if (!Decouper(jeton, out var id, out var secret)) return new(Statut.Inconnu);
 
+        var nouvelId = Aleatoire(16);
+        var nouveauSecret = Aleatoire(32);
         var r = (RedisResult[])(await Db.ScriptEvaluateAsync(LuaConsommer,
-            [PrefixeJeton + id, "sae:rtused:" + id],
-            [Empreinte(secret), (long)p.DureeRefresh.TotalSeconds]))!;
+            [PrefixeJeton + id, "sae:rtused:" + id, PrefixeJeton + nouvelId],
+            [Empreinte(secret), (long)p.DureeRefresh.TotalSeconds, nouvelId, Empreinte(nouveauSecret), PrefixeJeton]))!;
 
         switch ((string?)r[0])
         {
             case "ok":
-                return new(Statut.Ok, (long)r[1], (string)r[2]!);
+                return new(Statut.Ok, (long)r[1], nouvelId + "." + nouveauSecret);
             case "rejeu":
-                var famille = (string)r[1]!;
-                await RevoquerFamille(famille);
-                return new(Statut.Rejeu, 0, famille);
+                return new(Statut.Rejeu);
             case "invalide":
                 return new(Statut.Invalide);
             default:
@@ -119,7 +119,7 @@ public sealed class MagasinRefresh(IConnectionMultiplexer redis, Parametres p)
     private static string Empreinte(string secret) =>
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));
 
-    private static string Lire(string fichier)
+    internal static string Lire(string fichier)
     {
         var a = typeof(MagasinRefresh).Assembly;
         using var s = a.GetManifestResourceStream("SaeApi.Securite.lua." + fichier)
