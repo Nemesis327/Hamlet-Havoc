@@ -17,9 +17,6 @@ public class DefenseBuilding : BuildingObject
     [SerializeField] private Projectile projectilePrefab;
     [SerializeField, Min(0.1f)] private float projectileSpeed = 8f;
 
-    /// <summary>Déclenché à chaque tir, avec la cible visée (pour l'animation).</summary>
-    public event System.Action<Combatant> Fired;
-
     private float cooldown;
     private Combatant currentTarget;
 
@@ -50,7 +47,6 @@ public class DefenseBuilding : BuildingObject
 
         Projectile.Spawn(projectilePrefab, origin, currentTarget, attackDamage, projectileSpeed, splashRadius, TeamId);
         cooldown = attackCooldown;
-        Fired?.Invoke(currentTarget);
     }
 
     public override string GetStatsDescription()

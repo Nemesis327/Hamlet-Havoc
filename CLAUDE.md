@@ -53,10 +53,6 @@ Dépendances : `Buildings` ← `Unit` ← `PlayerResources` ← `Map` ← `UI`.
 - `GameRules/` : `GameRules` (manches, phases, victoires), `GameTimers` (durées des phases).
 - `PlayerResources/` : `Money` (or = bâtiments, élixir = unités), `UnitInventory`.
 
-- `Buildings/Visuals/` (purement visuel, ne change pas le gameplay) : `SpriteAnimator` + `FrameAnimation` (animations image par image), `CombatantVisual` (flash/tremblement au coup, teinte d'état) → `BuildingVisual` (stades de dégradation selon les PV, fuite, débris/ruines à la destruction), `CannonVisual` (tir), `TrapVisual` (mèche, explosion, cratère). `UnitVisual` (dans `Unit/`) : repos, marche, attaque, coup, mort. Les visuels écoutent les événements du gameplay (`Damaged`, `Died`, `Fired`, `Armed`, `Exploded`, `AttackStarted`).
-
-Sprites : générés par `Tools/sprite_generator/generate.py` (pixel art, 16 px = 1 case) dans `Assets/Sprites/Redesign/` (une planche PNG + un JSON de découpe par entité). Pour modifier un dessin : éditer le script, le relancer (`python Tools/sprite_generator/generate.py`), puis réimporter/découper dans Unity (les noms de sprites `Entité_animation_index` doivent rester stables pour garder les références des prefabs). Le pivot des sprites de bâtiments est en bas au centre, sur un enfant `Visual` placé au centre de l'emprise.
-
 Équipes (prototype local) : les bâtiments posés sont dans l'équipe 1, les unités déployées dans l'équipe 2 (réglable sur `PlacementSystem` / `UnitPlacementSystem`). Le terrain (40×40) utilise `Assets/Sprites/Terrain/Tiles.png` et les tuiles de `Assets/Tiles/Grass/`.
 - `Village/` : sérialisation JSON du village (base de l'envoi à l'adversaire). Pas d'asmdef (Assembly-CSharp).
 - `BuildingDestroyer/` : libère les cases d'un bâtiment détruit (fait doublon avec `GridManager` + `Destroyed`).

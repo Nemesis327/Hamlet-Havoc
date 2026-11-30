@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7017290957475641988}
   - component: {fileID: 4706238123489696594}
-  - component: {fileID: 7216274024760457137}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -28,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 5, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4918489354745174692}
@@ -80,9 +79,9 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 10
+  m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 143757583, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
+  m_Sprite: {fileID: 1688173162796275254, guid: c74aa01b5813b1e47a82c30cf9abe378, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -93,18 +92,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &7216274024760457137
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7989205691432318405}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 66c892bea26d6f44b9504680810c80dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Buildings::SpriteAnimator
 --- !u!1001 &8243790647192611685
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -200,9 +187,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2155070739832583378}
-    - targetCorrespondingSourceObject: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 7803068206629817053}
   m_SourcePrefab: {fileID: 100100000, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
 --- !u!4 &4918489354745174692 stripped
 Transform:
@@ -231,7 +215,7 @@ MonoBehaviour:
   showHealthBar: 1
   unitName: Paladin
   description: "Guerrier en armure lourde qui fonce sur les d\xE9fenses."
-  unitSprite: {fileID: 143757583, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
+  unitSprite: {fileID: 1688173162796275254, guid: c74aa01b5813b1e47a82c30cf9abe378, type: 3}
   price: 80
   targetType: 3
   housingSpace: 2
@@ -241,57 +225,3 @@ MonoBehaviour:
   unitAtkSpeed: 1.2
   unitMoveSpeed: 1.2
   unitRange: 0.6
---- !u!114 &7803068206629817053
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8392473905358029445}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2ecfd3a05e4c44742a66cfedfe755447, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unit::UnitVisual
-  animator: {fileID: 7216274024760457137}
-  hitFlashColor: {r: 1, g: 0.45, b: 0.45, a: 1}
-  hitFlashDuration: 0.12
-  hitShake: 0.06
-  idle:
-    frames:
-    - {fileID: 143757583, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 847501842, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    framesPerSecond: 3
-    loop: 1
-  walk:
-    frames:
-    - {fileID: -599576141, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 1520757155, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: -997345014, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 102045706, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    framesPerSecond: 8
-    loop: 1
-  attack:
-    frames:
-    - {fileID: 512546056, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 1471501219, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 1729390566, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 1011952702, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    framesPerSecond: 12
-    loop: 0
-  hit:
-    frames:
-    - {fileID: -1322555496, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: -1104360887, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    framesPerSecond: 10
-    loop: 0
-  death:
-    frames:
-    - {fileID: -846320696, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 430009812, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 1201859361, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 711358077, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    - {fileID: 684869612, guid: 9f20d97b4c4b4c84d9fe0b1cc42719e4, type: 3}
-    framesPerSecond: 8
-    loop: 0
-  corpseFadeDuration: 0.8
