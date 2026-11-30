@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Barre de sélection en bas de l'écran, construite automatiquement à partir des listes de prefabs :
-/// une section Bâtiments (payés en or) et une section Unités (payées en élixir).
+/// une section Bâtiments (payés en argent) et une section Unités (payées en nourriture).
 /// Survoler une carte affiche ses caractéristiques, cliquer la sélectionne (re-cliquer désélectionne),
 /// les touches 1 à 9 servent de raccourcis.
 /// Pour ajouter un bâtiment ou une unité : glisser son prefab dans la liste correspondante.
@@ -28,14 +28,16 @@ public class SelectionBar : MonoBehaviour
     [SerializeField] private Vector2 cardSize = new Vector2(112f, 132f);
     [SerializeField] private Color panelColor = new Color(0.07f, 0.08f, 0.11f, 0.9f);
     [SerializeField] private Color goldColor = new Color(1f, 0.82f, 0.3f);
-    [SerializeField] private Color elixirColor = new Color(0.85f, 0.45f, 1f);
+    [SerializeField] private Color foodColor = new Color(0.55f, 0.9f, 0.35f);
+
+    private const float ResourcesWidth = 290f;
 
     private readonly List<SelectionButton> buttons = new List<SelectionButton>();
     private RectTransform infoPanel;
     private TextMeshProUGUI infoTitle;
     private TextMeshProUGUI infoBody;
     private TextMeshProUGUI goldLabel;
-    private TextMeshProUGUI elixirLabel;
+    private TextMeshProUGUI foodLabel;
 
     private void Start()
     {
@@ -95,7 +97,7 @@ public class SelectionBar : MonoBehaviour
         int hotkey = 1;
         if (buildingPrefabs.Length > 0)
         {
-            Transform cards = CreateSection(content, "BÂTIMENTS", "payés en or", goldColor);
+            Transform cards = CreateSection(content, "BÂTIMENTS", "payés en argent", goldColor);
             foreach (BuildingObject building in buildingPrefabs)
             {
                 if (building == null) continue;
@@ -108,11 +110,11 @@ public class SelectionBar : MonoBehaviour
             Image separator = UIFactory.CreateImage("Separator", content, new Color(1f, 1f, 1f, 0.12f));
             UIFactory.SetSize(separator, 2f, barHeight - 40f);
 
-            Transform cards = CreateSection(content, "UNITÉS", "payées en élixir", elixirColor);
+            Transform cards = CreateSection(content, "UNITÉS", "payées en nourriture", foodColor);
             foreach (UnitObject unit in unitPrefabs)
             {
                 if (unit == null) continue;
-                AddButton(cards, unit, Display(unit.GetName(), unit.name), Icon(unit.GetSprite(), unit), unit.GetPrice(), elixirColor, ref hotkey);
+                AddButton(cards, unit, Display(unit.GetName(), unit.name), Icon(unit.GetSprite(), unit), unit.GetPrice(), foodColor, ref hotkey);
             }
         }
 
@@ -169,12 +171,21 @@ public class SelectionBar : MonoBehaviour
         column.childControlWidth = true;
         column.childControlHeight = true;
         column.childForceExpandWidth = false;
-        UIFactory.SetSize(box, 230f, -1f);
+        UIFactory.SetSize(box, ResourcesWidth, -1f);
 
-        goldLabel = UIFactory.CreateText("Gold", box, "", 30f, goldColor, TextAlignmentOptions.Right, FontStyles.Bold);
-        UIFactory.SetSize(goldLabel, 230f, 38f);
-        elixirLabel = UIFactory.CreateText("Elixir", box, "", 30f, elixirColor, TextAlignmentOptions.Right, FontStyles.Bold);
-        UIFactory.SetSize(elixirLabel, 230f, 38f);
+        goldLabel = CreateResourceLabel("Gold", box, goldColor);
+        foodLabel = CreateResourceLabel("Food", box, foodColor);
+    }
+
+    private static TextMeshProUGUI CreateResourceLabel(string name, Transform parent, Color color)
+    {
+        TextMeshProUGUI label = UIFactory.CreateText(name, parent, "", 30f, color, TextAlignmentOptions.Right, FontStyles.Bold);
+        // Le texte rétrécit plutôt que d'être coupé si le montant devient grand.
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 18f;
+        label.fontSizeMax = 30f;
+        UIFactory.SetSize(label, ResourcesWidth, 38f);
+        return label;
     }
 
     private void CreateHelp(RectTransform root)
@@ -262,12 +273,12 @@ public class SelectionBar : MonoBehaviour
     {
         if (money == null) return;
         int gold = money.getBuildingMoney();
-        int elixir = money.getUnitMoney();
-        goldLabel.text = "Or  " + gold;
-        elixirLabel.text = "Élixir  " + elixir;
+        int food = money.GetFood();
+        goldLabel.text = "Argent  " + gold;
+        foodLabel.text = "Nourriture  " + food;
 
         foreach (SelectionButton button in buttons)
-            button.SetAffordable(button.Item is UnitObject ? elixir >= button.Price : gold >= button.Price);
+            button.SetAffordable(button.Item is UnitObject ? food >= button.Price : gold >= button.Price);
     }
 
     private void ShowInfo(SelectionButton button)
@@ -277,14 +288,14 @@ public class SelectionBar : MonoBehaviour
         if (button.Item is BuildingObject building)
         {
             title = Display(building.GetName(), building.name);
-            body = "<color=#FFD24D>" + building.CategoryLabel + "  •  " + building.GetPrice() + " or</color>\n";
+            body = "<color=#FFD24D>" + building.CategoryLabel + "  •  " + building.GetPrice() + " argent</color>\n";
             body += Describe(building.GetDescription()) + building.GetStatsDescription();
         }
         else
         {
             UnitObject unit = (UnitObject)button.Item;
             title = Display(unit.GetName(), unit.name);
-            body = "<color=#D973FF>Unité  •  " + unit.GetPrice() + " élixir</color>\n";
+            body = "<color=#8CE659>Unité  •  " + unit.GetPrice() + " nourriture</color>\n";
             body += Describe(unit.GetDescription()) + unit.GetStatsDescription();
         }
 

@@ -13,7 +13,8 @@ public class GameRules : MonoBehaviour
     [Header("Game Settings")]
     [SerializeField] private int phase;
     [SerializeField] private int round;
-    [SerializeField] private int maxRounds;
+    [Tooltip("Format de la partie : 5 = BO5, il faut 3 manches gagnées.")]
+    [SerializeField] private int maxRounds = 5;
     [SerializeField] private int maxPhases;
     [Header("Info")]
     [SerializeField] private int winsP1;
@@ -22,6 +23,15 @@ public class GameRules : MonoBehaviour
 
     /// <summary>Déclenché à la fin de la partie, avec le numéro du vainqueur.</summary>
     public event Action<int> GameEnded;
+
+    /// <summary>Déclenché à chaque changement de phase, avec la nouvelle phase.</summary>
+    public event Action<int> PhaseChanged;
+
+    /// <summary>Déclenché à la fin de chaque manche, avec son vainqueur (1, 2 ou <see cref="Draw"/>).</summary>
+    public event Action<int> RoundEnded;
+
+    /// <summary>Vainqueur de la dernière manche jouée (<see cref="Draw"/> avant la première).</summary>
+    public int LastRoundWinner { get; private set; }
 
     /// <summary>Vainqueur de la partie (0 tant qu'elle n'est pas terminée).</summary>
     public int GameWinner { get; private set; }
@@ -45,9 +55,14 @@ public class GameRules : MonoBehaviour
         winsP1 = 0;
         winsP2 = 0;
         GameWinner = 0;
+        LastRoundWinner = Draw;
     }
 
-    public void NextPhase() { phase++; }
+    public void NextPhase()
+    {
+        phase++;
+        PhaseChanged?.Invoke(phase);
+    }
 
     /// <summary>Termine la manche. <paramref name="winner"/> vaut 1, 2 ou <see cref="Draw"/>.</summary>
     public void NextRound(int winner)
@@ -64,11 +79,15 @@ public class GameRules : MonoBehaviour
             return;
         }
 
+        LastRoundWinner = winner;
+        RoundEnded?.Invoke(winner);
+
         int gameWinner = CheckWinner();
         if (gameWinner == -1)
         {
             round++;
             phase = ConstructionPhase;
+            PhaseChanged?.Invoke(phase);
         }
         else
             EndGame(gameWinner);
