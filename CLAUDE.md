@@ -6,13 +6,14 @@ Guide pour Claude Code (et tout assistant IA) sur ce dépôt. Répondre en **fra
 
 Jeu Unity 2D multijoueur en ligne, 1v1 via matchmaking.
 
-- Partie en **3 manches gagnantes** (Bo3 configurable via `GameRules.maxRounds`).
+- Partie en **BO5** : le premier à **3 manches gagnées** l'emporte (`GameRules.maxRounds` = 5).
 - **1 manche = 3 phases** :
-  1. **Construction** : placement des bâtiments sur la grille avec `buildingMoney`.
-  2. **Préparation des troupes** : achat des unités avec `unitMoney` (`UnitInventory`).
+  1. **Construction** : placement des bâtiments sur la grille avec l'**argent** (gardé d'une manche à l'autre).
+  2. **Préparation des troupes** : recrutement des unités avec la **nourriture** (ration de la manche, perdue si elle n'est pas utilisée).
   3. **Attaque** : les unités attaquent le village adverse seules (aucun ordre du joueur). Les deux attaques sont simultanées et durent un temps limité.
 - Gagner la manche : détruire le bâtiment central (victoire immédiate), sinon le meilleur score (bâtiments détruits) à la fin du timer.
-- Bâtiments passifs (ex. Maison, Elixir) ou défensifs (ex. Canon, Bombe). Unités avec leurs propres stats (Archer, Paladin…).
+- Bâtiment principal : la **Maison** (1 par joueur, posée automatiquement au centre, non revendable). Bâtiments de production : **Banque** (argent) et **Ferme** (nourriture). Défenses : Canon, Bombe, Rempart. Unités avec leurs propres stats (Archer, Paladin…).
+- Économie (modèle « ration par manche », chiffres dans `EconomySettings`) : argent de départ 1000, puis +300 par manche + 80 par banque (max 3) ; ration de nourriture 300 / 350 / 400 / 450 / 500 (plafond) + 50 par ferme (max 4) ; le perdant de la manche précédente reçoit +100 d'argent et +50 de nourriture.
 
 > ⚠️ Le README parle encore de 2 phases : la référence est **3 phases**.
 
@@ -46,16 +47,16 @@ Chaque dossier a son `.asmdef` : penser à ajouter la référence quand un assem
 
 Dépendances : `Buildings` ← `Unit` ← `PlayerResources` ← `Map` ← `UI`.
 
-- `Buildings/` : `Combatant` (équipe, PV, armure, `TakeDamage`, événement `Died`, registre `Combatant.All`, `AimPoint` = centre visuel) → `BuildingObject` (abstrait : prix, taille, exclusion, score, bâtiment central, événement `Destroyed`) → `BaseBuilding` (passif, revenus par manche), `DefenseBuilding` (tire sur les unités), `TrapBuilding` (bombe, non ciblable), `testBat`. `Projectile` (générique, part du tireur et suit sa cible, dégâts à l'arrivée, zone optionnelle), `HealthBar`, `ImpactEffect`, `SpriteFactory`.
+- `Buildings/` : `Combatant` (équipe, PV, armure, `TakeDamage`, événement `Died`, registre `Combatant.All`, `AimPoint` = centre visuel) → `BuildingObject` (abstrait : prix, taille, exclusion, score, limite par joueur, bâtiment central, événement `Destroyed`) → `BaseBuilding` (passif, argent / nourriture par manche), `DefenseBuilding` (tire sur les unités), `TrapBuilding` (bombe, non ciblable), `testBat`. `Projectile` (générique, part du tireur et suit sa cible, dégâts à l'arrivée, zone optionnelle), `HealthBar`, `ImpactEffect`, `SpriteFactory`.
 - `Unit/` : `UnitObject : Combatant` (abstrait : recherche de cible selon `TargetType`, déplacement, cadence) → `Archer` (flèches à effets), `Paladin` (mêlée). Chaque unité n'implémente que `Attack()`. `Arrow : Projectile` + `ArrowEffectHandler`.
-- `Map/` : `GridManager` (singleton, grille logique de `Node`, terrain = case dans la grille ET tuile peinte), `PlacementSystem` (poser / déplacer / revendre des bâtiments), `UnitPlacementSystem` (déployer des unités), `PlacementCoordinator` (sélection unique partagée), `GridSurvole` (aperçu vert/rouge + fantôme).
+- `Map/` : `GridManager` (singleton, grille logique de `Node`, terrain = case dans la grille ET tuile peinte), `PlacementSystem` (poser / déplacer / revendre des bâtiments, limites, pose auto du bâtiment principal), `UnitPlacementSystem` (déployer des unités), `PlacementCoordinator` (sélection unique partagée), `GridSurvole` (aperçu vert/rouge + fantôme).
 - `UI/` : `SelectionBar` (barre du bas générée depuis des listes de prefabs, infobulle de caractéristiques, raccourcis 1-9), `SelectionButton`, `UIFactory`.
 - `GameRules/` : `GameRules` (manches, phases, victoires), `GameTimers` (durées des phases).
-- `PlayerResources/` : `Money` (or = bâtiments, élixir = unités), `UnitInventory`.
+- `PlayerResources/` : `Money` (argent = bâtiments, nourriture = unités), `EconomySettings` (règles chiffrées), `PlayerEconomy` (applique les règles à chaque phase), `UnitInventory`.
 
 Équipes (prototype local) : les bâtiments posés sont dans l'équipe 1, les unités déployées dans l'équipe 2 (réglable sur `PlacementSystem` / `UnitPlacementSystem`). Le terrain (40×40) utilise `Assets/Sprites/Terrain/Tiles.png` et les tuiles de `Assets/Tiles/Grass/`.
 - `Village/` : sérialisation JSON du village (base de l'envoi à l'adversaire). Pas d'asmdef (Assembly-CSharp).
-- `Assets/Editor/` : outils éditeur de réparation de scène.
+- `Assets/Editor/` : outils éditeur (menu **SAE**) : `BuildingSetupTool` câble prefabs et scène pour les bâtiments, `BuildingSpriteImporter` règle l'import des sprites de `Assets/Sprites/Buildings/` (pixel art, 64 px par case, pivot en bas à gauche).
 
 Les managers se retrouvent par **tags** (`GameManager`, `InputManager`, `ResourcesManager`, `Building`).
 

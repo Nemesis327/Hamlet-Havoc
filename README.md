@@ -28,8 +28,8 @@ Les joueurs se connectent à leur compte et lancent une partie. Une fois leur ad
 
 **1 manche = 3 phases :**
 
-1. **Construction** : placement des bâtiments sur la grille avec `buildingMoney`.
-2. **Préparation des troupes** : achat des unités avec `unitMoney` (`UnitInventory`).
+1. **Construction** : placement des bâtiments sur la grille avec l'**argent** (gardé d'une manche à l'autre).
+2. **Préparation des troupes** : recrutement des unités avec la **nourriture** (ration de la manche, perdue si elle n'est pas utilisée).
 3. **Attaque** : les unités attaquent le village adverse seules (aucun ordre du joueur). Les deux attaques sont simultanées et durent un temps limité.
 
 
@@ -38,7 +38,7 @@ Les joueurs se connectent à leur compte et lancent une partie. Une fois leur ad
 
 Celui qui fait le score le plus élevé (en détruisant des bâtiments du village) ou détruit le bâtiment central en premier gagne la manche.
 Plus de ressources sont attribuées à chaque manche pour faire des villages plus grands et/ou plus sophistiqués.
-Nous envisageons de faire à ce que chaque partie soit divisée en 2 ou 3 manches gagnantes.
+Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la partie.
 
 
 
