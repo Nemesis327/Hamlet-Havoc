@@ -18,7 +18,7 @@ public class DefenseBuilding : BuildingObject
     [SerializeField, Min(0.1f)] private float projectileSpeed = 8f;
 
     private float cooldown;
-    private Combatant currentTarget;
+    private Combattant currentTarget;
 
     public override bool IsDefensive => true;
     public override string CategoryLabel => "Défense";

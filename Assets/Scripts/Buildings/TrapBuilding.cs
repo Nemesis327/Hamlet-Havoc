@@ -16,7 +16,7 @@ public class TrapBuilding : BuildingObject
     [Tooltip("Délai entre le déclenchement et l'explosion.")]
     [SerializeField, Min(0f)] private float fuseDelay = 0.4f;
 
-    private static readonly List<Combatant> hits = new List<Combatant>();
+    private static readonly List<Combattant> hits = new List<Combattant>();
     private float fuseTimer = -1f;
 
     public override bool IsTargetable => false;
@@ -42,7 +42,7 @@ public class TrapBuilding : BuildingObject
         if (fuseTimer > 0f) return;
 
         FindEnemiesInRadius(TeamId, center, explosionRadius, hits, c => !c.IsBuilding);
-        foreach (Combatant hit in hits)
+        foreach (Combattant hit in hits)
             hit.TakeDamage(explosionDamage);
 
         ImpactEffect.Play(center, explosionRadius, new Color(1f, 0.55f, 0.1f, 0.8f));

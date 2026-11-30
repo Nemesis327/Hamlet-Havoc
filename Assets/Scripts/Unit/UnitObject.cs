@@ -1,11 +1,11 @@
 ﻿using System.Collections;
-using System.Diagnostics;
 using UnityEngine;
 
-public abstract class UnitObject : MonoBehaviour
+public abstract class UnitObject : Combattant
 {
     [Header("Identity")]
     [SerializeField] private string unitName;
+    [SerializeField, TextArea(2, 4)] private string description;
     [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
     [SerializeField] private TargetType targetType;
@@ -21,8 +21,6 @@ public abstract class UnitObject : MonoBehaviour
 
     [Header("Mort")]
     [SerializeField] private float corpseDuration = 4f;
-
-    private int currentHp;
     private float moveSpeedMultiplier = 1f;
     private float atkSpeedMultiplier = 1f;
     private float atkMultiplier = 1f;
@@ -30,11 +28,16 @@ public abstract class UnitObject : MonoBehaviour
     private bool isBuffed = false;
     private bool isDead = false;
     private Coroutine deathCoroutine;
+    public override int MaxHealth => unitHpMax;
+
 
     // GETTERS
     public string GetName()
     {
         return unitName;
+    }
+    public string GetDescription() { 
+        return description; 
     }
     public Sprite GetSprite()
     {
@@ -171,16 +174,9 @@ public abstract class UnitObject : MonoBehaviour
             GetHpMax() * hpPercentage
         );
     }
-
     public void SetBuffed(bool value)
     {
         isBuffed = value;
-    }
-
-    // INITIALISATION
-    protected virtual void Start()
-    {
-        currentHp = unitHpMax;
     }
 
     // DEPLACEMENT
@@ -282,29 +278,7 @@ public abstract class UnitObject : MonoBehaviour
 
         return closestTarget;
     }
-    public void TakeDamage(int damage)
-    {
-        if (isDead)
-            return;
-
-        currentHp -= damage;
-
-        if (currentHp <= 0)
-        {
-            currentHp = 0;
-            Die();
-        }
-    }
-    public void Heal(int amount)
-    {
-        currentHp += amount;
-
-        if (currentHp > GetHpMax())
-        {
-            currentHp = GetHpMax();
-        }
-    }
-    protected virtual void Die()
+    protected override void Die()
     {
         if (isDead)
             return;
