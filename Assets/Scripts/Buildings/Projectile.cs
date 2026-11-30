@@ -17,9 +17,9 @@ public class Projectile : MonoBehaviour
     [Tooltip("Hauteur de la courbe (0 = tir tendu). Donne un effet de tir en cloche.")]
     [SerializeField, Min(0f)] private float arcHeight;
 
-    private static readonly List<Combatant> splashHits = new List<Combatant>();
+    private static readonly List<Combattant> splashHits = new List<Combattant>();
 
-    private Combatant target;
+    private Combattant target;
     private Vector3 lastTargetPosition;
     private Vector3 startPosition;
     private Vector3 groundPosition;
@@ -30,14 +30,14 @@ public class Projectile : MonoBehaviour
     private float lifetime;
     private float traveled;
 
-    protected Combatant Target => target;
+    protected Combattant Target => target;
     protected int TeamId => teamId;
 
     /// <summary>
     /// Crée un projectile à <paramref name="from"/> qui ira jusqu'à <paramref name="target"/>.
     /// Si <paramref name="prefab"/> est vide, un boulet par défaut est généré.
     /// </summary>
-    public static Projectile Spawn(Projectile prefab, Vector3 from, Combatant target, int damage, float speed, float splashRadius, int teamId)
+    public static Projectile Spawn(Projectile prefab, Vector3 from, Combattant target, int damage, float speed, float splashRadius, int teamId)
     {
         if (target == null) return null;
         from.z = 0f;
@@ -64,7 +64,7 @@ public class Projectile : MonoBehaviour
         return projectile;
     }
 
-    public void Launch(Combatant newTarget, int newDamage, float newSpeed, float newSplashRadius, int newTeamId)
+    public void Launch(Combattant newTarget, int newDamage, float newSpeed, float newSplashRadius, int newTeamId)
     {
         target = newTarget;
         damage = newDamage;
@@ -125,8 +125,8 @@ public class Projectile : MonoBehaviour
     {
         if (splashRadius > 0f)
         {
-            Combatant.FindEnemiesInRadius(teamId, lastTargetPosition, splashRadius, splashHits, c => c.IsTargetable);
-            foreach (Combatant hit in splashHits)
+            Combattant.FindEnemiesInRadius(teamId, lastTargetPosition, splashRadius, splashHits, c => c.IsTargetable);
+            foreach (Combattant hit in splashHits)
             {
                 hit.TakeDamage(damage);
                 OnHit(hit);
@@ -135,7 +135,7 @@ public class Projectile : MonoBehaviour
         }
         else if (target != null && target.IsAlive)
         {
-            Combatant hit = target;
+            Combattant hit = target;
             hit.TakeDamage(damage);
             OnHit(hit);
         }
@@ -144,5 +144,5 @@ public class Projectile : MonoBehaviour
     }
 
     /// <summary>Appelé pour chaque combattant touché (après les dégâts). Sert aux effets spéciaux.</summary>
-    protected virtual void OnHit(Combatant hit) { }
+    protected virtual void OnHit(Combattant hit) { }
 }
