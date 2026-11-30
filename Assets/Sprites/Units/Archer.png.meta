@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8c134053738b0f64c8aff348501fe0a1
+guid: b6f5bd8bd628a5944b74322003cb2be9
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7132172409892320828
-    second: Archer_0
+      213: -4007314850231510067
+    second: archer_ia_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Archer_0
+      name: archer_ia_0
       rect:
         serializedVersion: 2
-        x: 3
+        x: 0
         y: 0
-        width: 27
-        height: 32
+        width: 373
+        height: 388
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4c9c6872bfe650d90800000000000000
-      internalID: -7132172409892320828
+      spriteID: dcb9dc810682368c0800000000000000
+      internalID: -4007314850231510067
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Archer_0: -7132172409892320828
+      archer_ia_0: -4007314850231510067
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

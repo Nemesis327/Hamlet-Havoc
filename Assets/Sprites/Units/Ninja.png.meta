@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: d7fee1807fd3e3a4aacc7736a9d68505
+guid: 36ed8428912bf594fa65e2b77c1618f4
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4824589074031498221
-    second: Ninja 1_0
+      213: 7227880509389351662
+    second: ninja_ia_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Ninja 1_0
+      name: ninja_ia_0
       rect:
         serializedVersion: 2
-        x: 25
-        y: 2
-        width: 42
-        height: 71
+        x: 0
+        y: 0
+        width: 471
+        height: 530
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: de3d0e8733264f240800000000000000
-      internalID: 4824589074031498221
+      spriteID: eea2f1147079e4460800000000000000
+      internalID: 7227880509389351662
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Ninja 1_0: 4824589074031498221
+      ninja_ia_0: 7227880509389351662
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
