@@ -12,7 +12,8 @@ using Object = UnityEngine.Object;
 /// - nouveaux sprites (Assets/Sprites/Buildings) sur les prefabs ;
 /// - l'Extracteur d'élixir devient la Ferme (nourriture), création de la Banque (argent) ;
 /// - la Maison devient le bâtiment principal (posé automatiquement, 1 par joueur) ;
-/// - scène ouverte : BO5, barre de sélection, bâtiment principal, économie par manche.
+/// - scène ouverte : BO5, durées des phases, affichage de la phase, barre de sélection,
+///   bâtiment principal, économie par manche.
 /// Relançable sans risque. La scène reste à enregistrer (Ctrl+S).
 /// </summary>
 public static class BuildingSetupTool
@@ -28,7 +29,7 @@ public static class BuildingSetupTool
 
     private static readonly string[] SpriteNames = { "Maison", "Banque", "Ferme", "Canon", "Rempart", "Bombe" };
 
-    [MenuItem("SAE/Mettre à jour les bâtiments (économie et sprites)")]
+    [MenuItem("SAE/Mettre à jour la scène (bâtiments, économie, phases)")]
     public static void Run()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -42,21 +43,22 @@ public static class BuildingSetupTool
 
         EditPrefab(MaisonPath, root => Configure(root, "Maison",
             "Bâtiment principal du village, posé automatiquement au centre. S'il est détruit, la manche est perdue.",
-            "Maison", new Vector2Int(4, 4), price: 0, hp: 1500, score: 5, maxCount: 1, central: true, money: 0, food: 0));
+            "Maison", new Vector2Int(4, 4), price: 0, hp: 2000, score: 5, maxCount: 1, central: true, money: 0, food: 0));
 
         EditPrefab(FermePath, root => Configure(root, "Ferme",
             "Produit de la nourriture pour recruter des unités pendant la phase de préparation.",
-            "Ferme", new Vector2Int(2, 2), price: 120, hp: 250, score: 1, maxCount: 4, central: false, money: 0, food: 50));
+            "Ferme", new Vector2Int(2, 2), price: 120, hp: 350, score: 1, maxCount: 4, central: false, money: 0, food: 50));
 
         EditPrefab(BanquePath, root => Configure(root, "Banque",
             "Produit de l'argent au début de chaque manche suivante.",
-            "Banque", new Vector2Int(3, 3), price: 200, hp: 450, score: 2, maxCount: 3, central: false, money: 80, food: 0));
+            "Banque", new Vector2Int(3, 3), price: 200, hp: 600, score: 2, maxCount: 3, central: false, money: 80, food: 0));
 
         EditPrefab(CanonPath, root => ApplySprite(root, "Canon"));
         EditPrefab(RempartPath, root => ApplySprite(root, "Rempart"));
         EditPrefab(BombePath, root => ApplySprite(root, "Bombe"));
 
         AssetDatabase.SaveAssets();
+        BalanceTool.Apply();
         UpdateOpenScene();
     }
 
@@ -213,6 +215,26 @@ public static class BuildingSetupTool
             serialized.FindProperty("maxRounds").intValue = 5;
             serialized.ApplyModifiedProperties();
             done.Add("BO5");
+
+            // Durées jouables, seulement si elles sont encore aux valeurs de test (quelques secondes).
+            GameTimers timers = rules.GetComponent<GameTimers>();
+            if (timers != null && timers.GetPhaseDuration(GameRules.ConstructionPhase) <= 10f)
+            {
+                Undo.RecordObject(timers, "Durées des phases");
+                timers.SetPhaseDurations(60f, 45f, 90f);
+                EditorUtility.SetDirty(timers);
+                done.Add("phases 60 / 45 / 90 s");
+            }
+        }
+
+        // Écran de recrutement puis bandeau de phase, en derniers dans le Canvas :
+        // l'écran gris couvre le terrain et la barre, le bandeau (bouton « Prêt ») reste au-dessus.
+        RecruitmentScreen recruitment = EnsureUiComponent<RecruitmentScreen>("Recruitment Screen", done, "écran de recrutement ajouté");
+        PhaseHud hud = EnsureUiComponent<PhaseHud>("Phase HUD", done, "affichage de la phase ajouté");
+        if (recruitment != null && hud != null && recruitment.transform.parent == hud.transform.parent)
+        {
+            recruitment.transform.SetAsLastSibling();
+            hud.transform.SetAsLastSibling();
         }
 
         BuildingObject maison = AssetDatabase.LoadAssetAtPath<BuildingObject>(MaisonPath);
@@ -268,6 +290,28 @@ public static class BuildingSetupTool
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
         Debug.Log("Bâtiments mis à jour (prefabs enregistrés). Scène : " + string.Join(", ", done)
             + ". Enregistrez la scène (Ctrl+S).");
+    }
+
+    /// <summary>Trouve le composant d'interface dans la scène, ou le crée sous le Canvas de la barre de sélection.</summary>
+    private static T EnsureUiComponent<T>(string objectName, List<string> done, string message) where T : Component
+    {
+        T existing = Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);
+        if (existing != null) return existing;
+
+        SelectionBar bar = Object.FindAnyObjectByType<SelectionBar>(FindObjectsInactive.Include);
+        Canvas canvas = bar != null ? bar.GetComponentInParent<Canvas>() : Object.FindAnyObjectByType<Canvas>();
+        if (canvas == null)
+        {
+            Debug.LogError("Aucun Canvas dans la scène pour « " + objectName + " ».");
+            return null;
+        }
+
+        GameObject go = new GameObject(objectName, typeof(RectTransform));
+        Undo.RegisterCreatedObjectUndo(go, objectName);
+        go.layer = LayerMask.NameToLayer("UI");
+        go.transform.SetParent(canvas.transform, false);
+        done.Add(message);
+        return go.AddComponent<T>();
     }
 
     /// <summary>« Or » et « Élixir » deviennent « Argent » et « Nourriture » sur les boutons de debug.</summary>

@@ -90,10 +90,70 @@ public abstract class BuildingObject : Combattant
     [ContextMenu("JustDie LOL")]
     private void DebugKill() => TakeDamage(CurrentHealth + Armor);
 
+    // ------------------------------------------------------------------
+    // Ruine et restauration : un bâtiment détruit au combat reste sur le terrain
+    // (inactif et non ciblable) jusqu'à la fin de la manche, puis redevient neuf.
+    // ------------------------------------------------------------------
+
+    private static readonly Color RuinTint = new Color(0.33f, 0.29f, 0.29f, 0.85f);
+
+    private SpriteRenderer[] bodyRenderers = new SpriteRenderer[0];
+    private Color[] bodyColors = new Color[0];
+
+    /// <summary>Vrai quand le bâtiment a été détruit pendant l'attaque en cours.</summary>
+    public bool IsRuined { get; private set; }
+
+    /// <summary>Déclenché quand le bâtiment retrouve son état d'origine.</summary>
+    public event Action<BuildingObject> Restored;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        CacheRenderers();
+    }
+
+    /// <summary>Mémorise les sprites du bâtiment (avant l'ajout de la barre de vie).</summary>
+    private void CacheRenderers()
+    {
+        bodyRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+        bodyColors = new Color[bodyRenderers.Length];
+        for (int i = 0; i < bodyRenderers.Length; i++) bodyColors[i] = bodyRenderers[i].color;
+    }
+
     protected override void Die()
     {
+        IsRuined = true;
+        SetTint(true);
+        OnRuined();
         BuildingKilled?.Invoke(this);
-        base.Die();
+    }
+
+    /// <summary>Appelé quand le bâtiment tombe en ruine.</summary>
+    protected virtual void OnRuined() { }
+
+    /// <summary>Remet le bâtiment dans son état d'origine : debout, PV au maximum.</summary>
+    public virtual void Restore()
+    {
+        if (IsRuined)
+        {
+            IsRuined = false;
+            SetTint(false);
+        }
+        RestoreFullHealth();
+        Restored?.Invoke(this);
+    }
+
+    /// <summary>Restaure tous les bâtiments de la scène (fin de manche).</summary>
+    public static void RestoreAll()
+    {
+        for (int i = All.Count - 1; i >= 0; i--)
+            if (All[i] is BuildingObject building) building.Restore();
+    }
+
+    private void SetTint(bool ruined)
+    {
+        for (int i = 0; i < bodyRenderers.Length; i++)
+            if (bodyRenderers[i] != null) bodyRenderers[i].color = ruined ? bodyColors[i] * RuinTint : bodyColors[i];
     }
 
     protected virtual void OnDestroy()

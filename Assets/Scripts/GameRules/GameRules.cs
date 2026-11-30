@@ -39,6 +39,31 @@ public class GameRules : MonoBehaviour
     private void Start()
     {
         playing = true;
+        UpdateCombatState();
+    }
+
+    private void OnDestroy()
+    {
+        if (Application.isPlaying) CombatState.IsActive = true;
+    }
+
+    /// <summary>Le combat n'est actif que pendant l'attaque d'une partie en cours.</summary>
+    private void UpdateCombatState()
+    {
+        // En EditMode (tests), on ne touche pas à l'état global.
+        if (Application.isPlaying) CombatState.IsActive = playing && phase == AttackPhase;
+    }
+
+    /// <summary>Nom affichable d'une phase.</summary>
+    public static string PhaseName(int phase)
+    {
+        switch (phase)
+        {
+            case ConstructionPhase: return "Construction";
+            case PreparationPhase: return "Préparation des troupes";
+            case AttackPhase: return "Attaque";
+            default: return "—";
+        }
     }
 
     //Getters
@@ -61,6 +86,7 @@ public class GameRules : MonoBehaviour
     public void NextPhase()
     {
         phase++;
+        UpdateCombatState();
         PhaseChanged?.Invoke(phase);
     }
 
@@ -80,6 +106,8 @@ public class GameRules : MonoBehaviour
         }
 
         LastRoundWinner = winner;
+        // Les villages retrouvent leur état d'origine avant la manche suivante.
+        BuildingObject.RestoreAll();
         RoundEnded?.Invoke(winner);
 
         int gameWinner = CheckWinner();
@@ -87,6 +115,7 @@ public class GameRules : MonoBehaviour
         {
             round++;
             phase = ConstructionPhase;
+            UpdateCombatState();
             PhaseChanged?.Invoke(phase);
         }
         else
@@ -104,6 +133,7 @@ public class GameRules : MonoBehaviour
     {
         playing = false;
         GameWinner = winner;
+        UpdateCombatState();
         Debug.Log("Player" + winner + " has won!");
         GameEnded?.Invoke(winner);
     }

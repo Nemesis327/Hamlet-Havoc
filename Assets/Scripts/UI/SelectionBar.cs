@@ -22,6 +22,11 @@ public class SelectionBar : MonoBehaviour
     [SerializeField] private PlacementSystem placementSystem;
     [SerializeField] private UnitPlacementSystem unitPlacementSystem;
     [SerializeField] private Money money;
+    private GameRules gameRules;
+    private UnitInventory army;
+
+    /// <summary>Unités proposées (servent aussi à l'écran de recrutement).</summary>
+    public IReadOnlyList<UnitObject> UnitPrefabs => unitPrefabs;
 
     [Header("Apparence")]
     [SerializeField] private float barHeight = 190f;
@@ -48,6 +53,9 @@ public class SelectionBar : MonoBehaviour
             GameObject resources = GameObject.FindGameObjectWithTag("ResourcesManager");
             money = resources != null ? resources.GetComponent<Money>() : FindAnyObjectByType<Money>();
         }
+        if (money != null) army = money.GetComponent<UnitInventory>();
+        GameObject rulesObject = GameObject.FindGameObjectWithTag("GameRules");
+        gameRules = rulesObject != null ? rulesObject.GetComponent<GameRules>() : FindAnyObjectByType<GameRules>();
 
         Build();
         PlacementCoordinator.SelectionChanged += RefreshSelection;
@@ -110,7 +118,7 @@ public class SelectionBar : MonoBehaviour
             Image separator = UIFactory.CreateImage("Separator", content, new Color(1f, 1f, 1f, 0.12f));
             UIFactory.SetSize(separator, 2f, barHeight - 40f);
 
-            Transform cards = CreateSection(content, "UNITÉS", "payées en nourriture", foodColor);
+            Transform cards = CreateSection(content, "TROUPES", "à placer pendant l'attaque", foodColor);
             foreach (UnitObject unit in unitPrefabs)
             {
                 if (unit == null) continue;
@@ -191,7 +199,7 @@ public class SelectionBar : MonoBehaviour
     private void CreateHelp(RectTransform root)
     {
         TextMeshProUGUI help = UIFactory.CreateText("Help", root,
-            "Clic gauche : poser   •   Clic droit / Échap : annuler   •   Sans sélection : clic = déplacer, clic droit = revendre",
+            "Clic gauche : poser   •   Clic droit / Échap : annuler   •   Sans sélection : clic = déplacer, clic droit = revendre (50 %, 100 % si posé dans la phase)   •   Zones claires : troupes interdites",
             16f, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Center);
         RectTransform rect = help.rectTransform;
         rect.anchorMin = new Vector2(0f, 1f);
@@ -226,8 +234,24 @@ public class SelectionBar : MonoBehaviour
     // Comportement
     // ------------------------------------------------------------------
 
+    /// <summary>Bâtiments en phase de construction, unités en phase de préparation (tout, sans règles de partie).</summary>
+    private bool IsAvailableNow(SelectionButton button)
+    {
+        if (gameRules == null) return true;
+        if (!gameRules.isPlaying()) return false;
+        // Les troupes achetées en préparation se placent pendant l'attaque.
+        int phase = button.Item is UnitObject ? GameRules.AttackPhase : GameRules.ConstructionPhase;
+        return gameRules.getPhase() == phase;
+    }
+
+    /// <summary>Troupes de ce type encore à placer (armée achetée en préparation).</summary>
+    private int TroopsLeft(UnitObject unit) => army != null ? army.CountOf(unit) : 0;
+
     private void OnButtonClicked(SelectionButton button)
     {
+        if (!IsAvailableNow(button)) return;
+        if (button.Item is UnitObject troop && TroopsLeft(troop) <= 0) return;
+
         bool alreadySelected = button.Item == (Component)PlacementCoordinator.SelectedBuilding
                                || button.Item == (Component)PlacementCoordinator.SelectedUnit;
         if (alreadySelected)
@@ -274,11 +298,24 @@ public class SelectionBar : MonoBehaviour
         if (money == null) return;
         int gold = money.getBuildingMoney();
         int food = money.GetFood();
+        bool attacking = gameRules != null && gameRules.getPhase() == GameRules.AttackPhase;
         goldLabel.text = "Argent  " + gold;
-        foodLabel.text = "Nourriture  " + food;
+        foodLabel.text = attacking && army != null
+            ? "Troupes  " + army.getNumberOfUnitsInInventory()
+            : "Nourriture  " + food;
 
         foreach (SelectionButton button in buttons)
-            button.SetAffordable(button.Item is UnitObject ? food >= button.Price : gold >= button.Price);
+        {
+            if (button.Item is UnitObject unit)
+            {
+                // Pendant l'attaque, la carte montre le nombre de troupes à placer au lieu du prix.
+                int left = TroopsLeft(unit);
+                button.SetPriceText(attacking ? "x" + left : unit.GetPrice().ToString());
+                button.SetAffordable(IsAvailableNow(button) && left > 0);
+            }
+            else
+                button.SetAffordable(IsAvailableNow(button) && gold >= button.Price);
+        }
     }
 
     private void ShowInfo(SelectionButton button)

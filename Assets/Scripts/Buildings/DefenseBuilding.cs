@@ -32,7 +32,10 @@ public class DefenseBuilding : BuildingObject
     public void SetAttackRange(float value) { if (value > 0f) attackRange = value; }
     public void SetAttackCooldown(float value) { if (value > 0f) attackCooldown = value; }
 
-    private void Update() => Behaviour();
+    private void Update()
+    {
+        if (CombatState.IsActive && IsAlive) Behaviour();
+    }
 
     public override void Behaviour()
     {

@@ -18,7 +18,7 @@ public class Pretre : UnitObject
 
     protected override void Update()
     {
-        if (IsDead())
+        if (IsDead() || !CombatState.IsActive)
             return;
 
         base.Update();
@@ -43,6 +43,14 @@ public class Pretre : UnitObject
         }
 
         base.Behaviour();
+    }
+
+    public int GetHealAmount() => healAmount;
+
+    public void SetHealAmounts(int heal, int miracleHeal)
+    {
+        if (heal > 0) healAmount = heal;
+        if (miracleHeal > 0) miracleHealAmount = miracleHeal;
     }
 
     /// <summary>Allié blessé le plus proche.</summary>

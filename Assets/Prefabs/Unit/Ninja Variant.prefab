@@ -190,19 +190,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f6957dc2a89e2447bc01c584e09148e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unit::Ninja
+  teamId: 1
+  armor: 0
+  showHealthBar: 1
   unitName: Ninja
+  description: 
   unitSprite: {fileID: 4824589074031498221, guid: d7fee1807fd3e3a4aacc7736a9d68505, type: 3}
   price: 100
   targetType: 2
-  unitHpMax: 100
-  unitAtkOnEnemy: 50
-  unitAtkOnBuilding: 10
+  housingSpace: 1
+  unitHpMax: 170
+  unitAtkOnEnemy: 60
+  unitAtkOnBuilding: 24
   unitAtkSpeed: 1
   unitMoveSpeed: 5
   unitRange: 3
-  unitIdPlayer: 2
   corpseDuration: 4
   shurikenPrefab: {fileID: 7195219768240954874, guid: 15786cb4c8f424042aeb4dae7474401b, type: 3}
+  shurikenSpeed: 10
 --- !u!4 &8147358761956733695 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
