@@ -27,6 +27,8 @@ public class SelectionBar : MonoBehaviour
 
     /// <summary>Unités proposées (servent aussi à l'écran de recrutement).</summary>
     public IReadOnlyList<UnitObject> UnitPrefabs => unitPrefabs;
+    /// <summary>Bâtiments proposés (servent aussi au chargement d'un village).</summary>
+    public IReadOnlyList<BuildingObject> BuildingPrefabs => buildingPrefabs;
 
     [Header("Apparence")]
     [SerializeField] private float barHeight = 190f;
@@ -69,8 +71,17 @@ public class SelectionBar : MonoBehaviour
 
     private void Update()
     {
+        FollowActivePlayer();
         RefreshMoney();
         HandleHotkeys();
+    }
+
+    /// <summary>En 1v1, l'argent et l'armée affichés sont ceux du joueur actif.</summary>
+    private void FollowActivePlayer()
+    {
+        if (placementSystem != null && placementSystem.ActiveMoney != null) money = placementSystem.ActiveMoney;
+        if (unitPlacementSystem != null && unitPlacementSystem.Army != null) army = unitPlacementSystem.Army;
+        else if (money != null) army = money.GetComponent<UnitInventory>();
     }
 
     // ------------------------------------------------------------------
@@ -199,7 +210,7 @@ public class SelectionBar : MonoBehaviour
     private void CreateHelp(RectTransform root)
     {
         TextMeshProUGUI help = UIFactory.CreateText("Help", root,
-            "Clic gauche : poser   •   Clic droit / Échap : annuler   •   Sans sélection : clic = déplacer, clic droit = revendre (50 %, 100 % si posé dans la phase)   •   Zones claires : troupes interdites",
+            "Clic gauche : poser   •   Clic droit : annuler   •   Sans sélection : clic = déplacer, clic droit = revendre (50 %, 100 % si posé dans la phase)   •   Zones claires : troupes interdites   •   Échap : annuler / pause",
             16f, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Center);
         RectTransform rect = help.rectTransform;
         rect.anchorMin = new Vector2(0f, 1f);
@@ -238,7 +249,7 @@ public class SelectionBar : MonoBehaviour
     private bool IsAvailableNow(SelectionButton button)
     {
         if (gameRules == null) return true;
-        if (!gameRules.isPlaying()) return false;
+        if (!gameRules.isPlaying() || gameRules.IsAwaitingPlayer) return false;
         // Les troupes achetées en préparation se placent pendant l'attaque.
         int phase = button.Item is UnitObject ? GameRules.AttackPhase : GameRules.ConstructionPhase;
         return gameRules.getPhase() == phase;
@@ -249,8 +260,19 @@ public class SelectionBar : MonoBehaviour
 
     private void OnButtonClicked(SelectionButton button)
     {
-        if (!IsAvailableNow(button)) return;
-        if (button.Item is UnitObject troop && TroopsLeft(troop) <= 0) return;
+        if (PlacementCoordinator.InputLocked) return;
+        if (!IsAvailableNow(button))
+        {
+            Feedback.Refuse(button.Item is UnitObject
+                ? "Les troupes s'achètent en préparation et se posent pendant votre attaque."
+                : "Les bâtiments se construisent pendant votre phase de construction.");
+            return;
+        }
+        if (button.Item is UnitObject troop && TroopsLeft(troop) <= 0)
+        {
+            Feedback.Refuse("Vous n'avez plus de troupe de ce type (achetez-les pendant la préparation).");
+            return;
+        }
 
         bool alreadySelected = button.Item == (Component)PlacementCoordinator.SelectedBuilding
                                || button.Item == (Component)PlacementCoordinator.SelectedUnit;
@@ -275,7 +297,7 @@ public class SelectionBar : MonoBehaviour
     private void HandleHotkeys()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null) return;
+        if (keyboard == null || PlacementCoordinator.InputLocked) return;
         for (int i = 0; i < buttons.Count && i < 9; i++)
         {
             if (keyboard[Key.Digit1 + i].wasPressedThisFrame || keyboard[Key.Numpad1 + i].wasPressedThisFrame)

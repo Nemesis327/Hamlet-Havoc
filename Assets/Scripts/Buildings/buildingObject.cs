@@ -39,6 +39,8 @@ public abstract class BuildingObject : Combattant
     public virtual string CategoryLabel => "Passif";
     /// <summary>Vrai si on peut en poser plusieurs en maintenant le clic (ex. remparts).</summary>
     public virtual bool SupportsDragPlacement => false;
+    /// <summary>Vrai si la destruction de ce bâtiment compte pour gagner la manche (faux : remparts, bombes).</summary>
+    public virtual bool CountsForScore => true;
 
     // GETTERS
     public string GetName() { return buildingName; }
@@ -86,9 +88,6 @@ public abstract class BuildingObject : Combattant
         }
         return count;
     }
-
-    [ContextMenu("JustDie LOL")]
-    private void DebugKill() => TakeDamage(CurrentHealth + Armor);
 
     // ------------------------------------------------------------------
     // Ruine et restauration : un bâtiment détruit au combat reste sur le terrain
@@ -150,6 +149,14 @@ public abstract class BuildingObject : Combattant
             if (All[i] is BuildingObject building) building.Restore();
     }
 
+    /// <summary>Restaure tous les bâtiments sous <paramref name="root"/>, même cachés (village inactif).</summary>
+    public static void RestoreAllUnder(Transform root)
+    {
+        if (root == null) return;
+        foreach (BuildingObject building in root.GetComponentsInChildren<BuildingObject>(true))
+            building.Restore();
+    }
+
     private void SetTint(bool ruined)
     {
         for (int i = 0; i < bodyRenderers.Length; i++)
@@ -167,7 +174,7 @@ public abstract class BuildingObject : Combattant
         text += "\nTaille : " + size.x + "x" + size.y;
         if (scoreValue > 0) text += "\nScore : " + scoreValue;
         if (maxCount > 0) text += "\nLimite : " + maxCount;
-        if (isCentral) text += "\nBâtiment principal : sa destruction fait perdre la manche";
+        if (isCentral) text += "\nBâtiment principal : le détruire fait gagner la manche (le plus rapide si les deux tombent)";
         return text;
     }
 

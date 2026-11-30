@@ -56,24 +56,31 @@ public class AttackPhaseTest
     }
 
     [UnityTest]
-    public IEnumerator EndAttackFinishesTheRound()
+    public IEnumerator EndAttackGoesToTheSecondAttackThenEndsTheRound()
     {
         GameRules rules = Create<GameRules>("Rules", Vector3.zero);
         GameTimers timers = rules.gameObject.AddComponent<GameTimers>();
         rules.setMaxRounds(5);
-        rules.NextPhase();
         yield return null;
+        rules.StartGame();
+        TestTurns.Ready(rules);
 
         timers.EndAttack();
         Assert.AreEqual(GameRules.ConstructionPhase, rules.getPhase(), "Sans effet hors de l'attaque.");
 
-        timers.SkipPhase();
-        timers.SkipPhase();
+        TestTurns.SkipToAttack(rules, timers);
         Assert.AreEqual(GameRules.AttackPhase, rules.getPhase());
+        Assert.AreEqual(1, rules.ActivePlayer);
 
         timers.EndAttack();
+        Assert.AreEqual(2, rules.ActivePlayer, "Au tour de l'autre joueur d'attaquer.");
+        timers.EndAttack();
+        Assert.AreEqual(2, rules.ActivePlayer, "Sans effet pendant l'écran de transition.");
+
+        TestTurns.Ready(rules);
+        timers.EndAttack();
         Assert.AreEqual(GameRules.ConstructionPhase, rules.getPhase());
-        Assert.AreEqual(1, rules.getRound());
+        Assert.AreEqual(2, rules.getRound());
         Assert.IsFalse(CombatState.IsActive);
     }
 
