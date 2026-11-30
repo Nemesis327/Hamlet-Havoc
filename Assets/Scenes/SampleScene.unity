@@ -19093,8 +19093,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimers
   timer: 0
-  phase1Duration: 3
-  phase2Duration: 5
+  constructionDuration: 3
+  preparationDuration: 3
+  attackDuration: 5
 --- !u!114 &1879611991
 MonoBehaviour:
   m_ObjectHideFlags: 0

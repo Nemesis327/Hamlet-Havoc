@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 public class MedecinDePeste : UnitObject
@@ -26,38 +25,16 @@ public class MedecinDePeste : UnitObject
 
     private void GiveBonus(UnitObject ally)
     {
-        ally.SetBuffed(true);
-
-        ally.SetAtkMultiplier(atkMultiplierTemp);
-        ally.SetAtkSpeedMultiplier(atkSpeedMultiplierTemp);
-        ally.SetMoveSpeedMultiplier(moveSpeedMultiplierTemp);
-        ally.SetHpMultiplier(hpMultiplierTemp);
+        ally.ApplyBuff(
+            atkMultiplierTemp,
+            atkSpeedMultiplierTemp,
+            moveSpeedMultiplierTemp,
+            hpMultiplierTemp,
+            buffDuration
+        );
 
         Debug.Log(
             GetName() + " donne tous ses bonus à " + ally.GetName()
-        );
-
-        Debug.Log("Stats du paladin : PV = " + ally.GetHp() + ", Vitesse = " + ally.GetMoveSpeed() + ", atk = " + ally.GetAtkOnEnemy());
-
-        StartCoroutine(RemoveBonusAfterDuration(ally));
-    }
-
-    private IEnumerator RemoveBonusAfterDuration(UnitObject ally)
-    {
-        yield return new WaitForSeconds(buffDuration);
-
-        if (ally == null)
-            yield break;
-
-        ally.SetAtkMultiplier(1f);
-        ally.SetAtkSpeedMultiplier(1f);
-        ally.SetMoveSpeedMultiplier(1f);
-        ally.SetHpMultiplier(1f);
-
-        ally.SetBuffed(false);
-
-        Debug.Log(
-            "Les bonus de " + ally.GetName() + " ont pris fin."
         );
     }
 }

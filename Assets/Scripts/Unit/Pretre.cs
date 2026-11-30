@@ -34,8 +34,8 @@ public class Pretre : UnitObject
         if (isCastingMiracle)
             return;
 
-        // Le Miracle est disponible
-        if (miracleTimer <= 0f)
+        // Le Miracle est disponible : on le garde tant que personne n'en a besoin
+        if (miracleTimer <= 0f && IsMiracleUseful())
         {
             CastMiracle();
 
@@ -67,6 +67,22 @@ public class Pretre : UnitObject
         );
     }
 
+    /// <summary>Vrai si un allié à portée du Miracle est blessé ou mort.</summary>
+    private bool IsMiracleUseful()
+    {
+        for (int i = 0; i < All.Count; i++)
+        {
+            if (All[i] is UnitObject ally && IsInMiracleRange(ally) && (ally.IsDead() || IsWounded(ally)))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IsInMiracleRange(UnitObject ally) =>
+        ally != this && ally.TeamId == TeamId
+        && Vector2.Distance(transform.position, ally.transform.position) <= miracleRadius;
+
     private void CastMiracle()
     {
         isCastingMiracle = true;
@@ -84,6 +100,13 @@ public class Pretre : UnitObject
             miracleChannelDuration
         );
 
+        // Mort pendant la canalisation : le Miracle est interrompu.
+        if (IsDead())
+        {
+            isCastingMiracle = false;
+            yield break;
+        }
+
         ApplyMiracle();
 
         miracleTimer = miracleCooldown;
@@ -96,15 +119,7 @@ public class Pretre : UnitObject
         // Les alliés morts restent dans le registre tant que leur corps est là.
         for (int i = 0; i < All.Count; i++)
         {
-            if (!(All[i] is UnitObject unit) || unit == this || unit.TeamId != TeamId)
-                continue;
-
-            float distance = Vector2.Distance(
-                transform.position,
-                unit.transform.position
-            );
-
-            if (distance > miracleRadius)
+            if (!(All[i] is UnitObject unit) || !IsInMiracleRange(unit))
                 continue;
 
             // Unité morte : tentative de résurrection

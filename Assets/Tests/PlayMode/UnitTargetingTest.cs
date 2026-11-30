@@ -79,4 +79,113 @@ public class UnitTargetingTest
         yield return null;
         Assert.AreEqual(75, house.GetHp());
     }
+
+    /// <summary>Bâtiment 4x4 dont le pivot est le coin bas-gauche, comme la Maison.</summary>
+    private BaseBuilding CreateLargeBuilding(float x, float y)
+    {
+        BaseBuilding house = Create<BaseBuilding>(1, x);
+        house.transform.position = new Vector3(x, y, 0f);
+        BoxCollider2D box = house.gameObject.AddComponent<BoxCollider2D>();
+        box.size = new Vector2(4f, 4f);
+        box.offset = new Vector2(2f, 2f);
+        Physics2D.SyncTransforms();
+        return house;
+    }
+
+    [UnityTest]
+    public IEnumerator UnitStopsAtTheNearestEdgeOfALargeBuilding()
+    {
+        BaseBuilding house = CreateLargeBuilding(5f, -2f); // occupe [5;9] x [-2;2]
+        Paladin paladin = CreatePaladin(TargetType.Building);
+        paladin.SetRange(1f);
+        paladin.SetSpeed(20f);
+        paladin.SetAtkOnBuilding(25);
+        paladin.SetAtkSpeed(10f);
+
+        yield return new WaitForSeconds(1f);
+
+        Assert.AreEqual(75, house.GetHp());
+        // Devant le milieu du bord gauche, pas au pivot (5 ; -2).
+        Assert.AreEqual(0f, paladin.transform.position.y, 0.05f);
+        Assert.That(paladin.transform.position.x, Is.InRange(3.9f, 4.2f));
+    }
+
+    [UnityTest]
+    public IEnumerator ArrowUsesBuildingDamageAgainstBuildings()
+    {
+        BaseBuilding house = Create<BaseBuilding>(1, 3f);
+        Archer archer = Create<Archer>(2, 0f);
+        archer.SetTargetType(TargetType.Building);
+        archer.SetRange(5f);
+        archer.SetAtkOnEnemy(18);
+        archer.SetAtkOnBuilding(12);
+        archer.SetAtkSpeed(10f);
+
+        yield return new WaitForSeconds(1f);
+
+        Assert.AreEqual(88, house.GetHp());
+    }
+
+    [UnityTest]
+    public IEnumerator BombUsesDamageSuitedToEachTarget()
+    {
+        BaseBuilding house = Create<BaseBuilding>(1, 3f);
+        TestUnit enemy = Create<TestUnit>(1, 3.5f);
+        GameObject template = new GameObject("Bomb Template");
+        created.Add(template);
+        template.transform.position = new Vector3(100f, 100f, 0f);
+        Bombe prefab = template.AddComponent<Bombe>();
+
+        Bombe bombe = (Bombe)Projectile.Spawn(prefab, Vector3.zero, house, 20, 20f, prefab.ExplosionRadius, 2);
+        bombe.SetDamageOnBuilding(5);
+        prefab.gameObject.SetActive(false);
+
+        yield return new WaitForSeconds(0.5f);
+
+        Assert.AreEqual(95, house.GetHp());
+        Assert.AreEqual(80, enemy.GetHp());
+    }
+
+    [UnityTest]
+    public IEnumerator PriestWithZeroRangeHealsByTouching()
+    {
+        Pretre priest = Create<Pretre>(2, 0f);
+        priest.SetSpeed(20f);
+        priest.SetAtkSpeed(0.2f);
+        TestUnit ally = Create<TestUnit>(2, 6f);
+        ally.TakeDamage(50);
+
+        // Le Miracle (3 s de canalisation) soigne d'abord et passe en recharge.
+        yield return new WaitForSeconds(4f);
+        Assert.AreEqual(100, ally.GetHp());
+
+        ally.transform.position = new Vector3(10f, 0f, 0f);
+        ally.TakeDamage(60);
+        yield return new WaitForSeconds(1f);
+
+        Assert.Greater(ally.GetHp(), 40);
+    }
+
+    [UnityTest]
+    public IEnumerator BuffAndSlowDoNotCorruptStats()
+    {
+        TestUnit unit = Create<TestUnit>(2, 0f);
+        unit.SetSpeed(2f);
+        unit.SetAtkSpeed(1f);
+
+        unit.ApplyBuff(1.5f, 0.5f, 1.5f, 1.5f, 0.3f);
+        unit.AddMoveSpeedMultiplier(0.5f); // paralysie reçue pendant le bonus
+        Assert.AreEqual(1.5f, unit.GetMoveSpeed(), 0.001f);
+        Assert.AreEqual(150, unit.GetHpMax());
+
+        yield return new WaitForSeconds(0.6f);
+        Assert.IsFalse(unit.IsBuffed());
+        Assert.AreEqual(1f, unit.GetMoveSpeed(), 0.001f);
+
+        unit.RemoveMoveSpeedMultiplier(0.5f);
+        Assert.AreEqual(2f, unit.GetMoveSpeed(), 0.001f);
+        Assert.AreEqual(1f, unit.GetAtkSpeed(), 0.001f);
+        Assert.AreEqual(100, unit.GetHpMax());
+        Assert.AreEqual(100, unit.GetHp());
+    }
 }
