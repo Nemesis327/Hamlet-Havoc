@@ -34,7 +34,9 @@ public class UnitInventory : MonoBehaviour
             int j = 0;
             for (int i = 0; i < temp.Length; i++)
             {
-                if (temp[i] != unit || removed)
+                // Même critère que isUnitInInventory (le type), sinon le tableau
+                // raccourci déborde quand on retire une autre instance du même type.
+                if (temp[i].GetType() != unit.GetType() || removed)
                 {
                     units[j] = temp[i];
                     j++;

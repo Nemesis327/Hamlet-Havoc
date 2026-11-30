@@ -1,82 +1,71 @@
 using System.Collections;
 using UnityEngine;
 
+/// <summary>Applique les effets des flèches (dégâts sur la durée, paralysie) sur un combattant.</summary>
 public class ArrowEffectHandler : MonoBehaviour
 {
-    private UnitObject unit;
-    private BuildingObject building;
+    private const float EffectDuration = 5f;
+    private const int DamagePerTick = 5;
+
+    private Combatant combatant;
+    private Coroutine damageRoutine;
+    private Coroutine paralysisRoutine;
 
     private void Awake()
     {
-        unit = GetComponent<UnitObject>();
-        building = GetComponent<BuildingObject>();
+        combatant = GetComponent<Combatant>();
     }
 
     public void ApplyEffect(ArrowEffectType effectType)
     {
+        if (combatant == null) return;
+
         switch (effectType)
         {
             case ArrowEffectType.Poison:
-                if (unit != null)
-                {
-                    Debug.Log(unit.GetName() + " est empoisonné !");
-                    StartCoroutine(DamageOverTime(5f));
-                }
-                break;
-
             case ArrowEffectType.Burn:
-                Debug.Log(
-                    (unit != null ? unit.GetName() : building.GetName())
-                    + " est en feu !"
-                );
-
-                StartCoroutine(DamageOverTime(5f));
+                // Un nouvel effet relance la durée au lieu de se cumuler.
+                if (damageRoutine != null) StopCoroutine(damageRoutine);
+                damageRoutine = StartCoroutine(DamageOverTime(effectType == ArrowEffectType.Burn ? new Color(1f, 0.55f, 0.2f) : new Color(0.55f, 1f, 0.4f)));
                 break;
 
             case ArrowEffectType.Paralysis:
-                if (unit != null)
-                {
-                    StartCoroutine(Paralyze(unit, 5f));
-                }
+                if (combatant is UnitObject unit && paralysisRoutine == null)
+                    paralysisRoutine = StartCoroutine(Paralyze(unit));
                 break;
         }
     }
 
-    private IEnumerator DamageOverTime(float duration)
+    private IEnumerator DamageOverTime(Color tint)
     {
-        float timer = 0f;
+        SpriteRenderer spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        Color original = spriteRenderer != null ? spriteRenderer.color : Color.white;
+        if (spriteRenderer != null) spriteRenderer.color = tint;
 
-        while (timer < duration)
+        for (float timer = 0f; timer < EffectDuration; timer += 1f)
         {
             yield return new WaitForSeconds(1f);
-
-            if (unit != null)
-            {
-                Debug.Log(unit.GetName() + " subit 10 dégâts de l'effet.");
-                unit.TakeDamage(10);
-            }
-            else if (building != null)
-            {
-                Debug.Log(building.GetName() + " subit 10 dégâts de l'effet.");
-                building.TakeDamage(10);
-            }
-
-            timer += 1f;
+            if (combatant == null || !combatant.IsAlive) yield break;
+            combatant.TakeDamage(DamagePerTick);
         }
+
+        if (spriteRenderer != null) spriteRenderer.color = original;
+        damageRoutine = null;
     }
 
-    private IEnumerator Paralyze(UnitObject target, float duration)
+    private IEnumerator Paralyze(UnitObject target)
     {
-        Debug.Log(target.GetName() + " est paralysé !");
-
+        // Ralenti de moitié, attaque deux fois plus lente.
         target.AddMoveSpeedMultiplier(0.5f);
         target.AddAtkSpeedMultiplier(2f);
 
-        yield return new WaitForSeconds(duration);
+        yield return new WaitForSeconds(EffectDuration);
 
-        target.RemoveMoveSpeedMultiplier(0.5f);
-        target.RemoveAtkSpeedMultiplier(2f);
-
-        Debug.Log(target.GetName() + " n'est plus paralysé.");
+        if (target != null)
+        {
+            target.RemoveMoveSpeedMultiplier(0.5f);
+            target.RemoveAtkSpeedMultiplier(2f);
+        }
+        paralysisRoutine = null;
     }
 }

@@ -2,27 +2,16 @@ using UnityEngine;
 
 public class Arrow : MonoBehaviour
 {
-    private int damage;
     private ArrowEffectType effectType;
-    private Transform target;
 
-    public void Setup(int damage, ArrowEffectType effectType, Transform target)
+    public void SetEffect(ArrowEffectType effect) => effectType = effect;
+
+    protected override void OnHit(Combatant hit)
     {
-        this.damage = damage;
-        this.effectType = effectType;
-        this.target = target;
+        if (effectType == ArrowEffectType.None || hit == null || !hit.IsAlive) return;
 
-        //Rotation de la flèche
-        Spinning();
-    }
-
-    private void Spinning()
-    {
-        Vector2 dir = target.position - transform.position;
-
-        Quaternion rot = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1);
-        rot.x = 0;
-        rot.y = 0;
+        // Les bâtiments ne peuvent qu'être brûlés.
+        if (hit.IsBuilding && effectType != ArrowEffectType.Burn) return;
 
         transform.rotation = rot;
     }
@@ -71,20 +60,5 @@ public class Arrow : MonoBehaviour
         }
 
         handler.ApplyEffect(effectType);
-    }
-
-    private void Update()
-    {
-        if (target == null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        transform.position = Vector2.MoveTowards(
-            transform.position,
-            target.position,
-            10f * Time.deltaTime
-        );
     }
 }
