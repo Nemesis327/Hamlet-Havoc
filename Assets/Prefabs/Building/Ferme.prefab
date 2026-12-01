@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: -3542167968887440110}
   - component: {fileID: -2775527499273696697}
   m_Layer: 0
-  m_Name: Elexir
+  m_Name: Ferme
   m_TagString: Building
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -248772514725067022, guid: bebd71658152d80458c28d7acb5cb7ed, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 86bae43e5661ed747996292e6cf69ba8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -110,17 +110,18 @@ MonoBehaviour:
   teamId: 1
   armor: 0
   showHealthBar: 1
-  buildingName: "Extracteur d'\xE9lixir"
-  description: "Produit de l'\xE9lixir pour recruter des unit\xE9s \xE0 chaque manche."
-  buildingSprite: {fileID: 0}
+  buildingName: Ferme
+  description: "Produit de la nourriture pour recruter des unit\xE9s pendant la phase de pr\xE9paration."
+  buildingSprite: {fileID: 21300000, guid: 86bae43e5661ed747996292e6cf69ba8, type: 3}
   price: 120
   size: {x: 2, y: 2}
   exclusionRadius: 0
-  buildingHpMax: 250
+  maxCount: 3
+  buildingHpMax: 350
   scoreValue: 1
   isCentral: 0
-  buildingIncomePerRound: 0
-  unitIncomePerRound: 50
+  moneyPerRound: 0
+  foodPerRound: 70
 --- !u!61 &-3542167968887440110
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -159,7 +160,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
-    oldSize: {x: 1.875, y: 2}
+    oldSize: {x: 2, y: 2}
     newSize: {x: 1.875, y: 2}
     adaptiveTilingThreshold: 0.5
     drawMode: 0

@@ -100,14 +100,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
-      propertyPath: m_FlipX
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
-      propertyPath: m_FlipY
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Radius
       value: 0.4969172
@@ -168,6 +160,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
+      propertyPath: m_FlipX
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4706238123489696594, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
+      propertyPath: m_FlipY
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 3834315853354289691, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
     m_RemovedGameObjects: []
@@ -206,15 +206,15 @@ MonoBehaviour:
   price: 50
   targetType: 2
   housingSpace: 1
-  unitHpMax: 60
-  unitAtkOnEnemy: 18
-  unitAtkOnBuilding: 12
+  unitHpMax: 110
+  unitAtkOnEnemy: 24
+  unitAtkOnBuilding: 20
   unitAtkSpeed: 1
-  unitMoveSpeed: 2
+  unitMoveSpeed: 2.5
   unitRange: 5
-  unitIdPlayer: 0
   corpseDuration: 4
   arrowPrefab: {fileID: 5497433493876480907, guid: 88e58b753fd253c4997a369f4561fcf2, type: 3}
+  arrowSpeed: 10
   effectChance: 30
   poisonChance: 33.3
   burnChance: 33.4

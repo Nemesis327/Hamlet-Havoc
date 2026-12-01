@@ -8,6 +8,11 @@ public class Arrow : Projectile
     }
 
     protected override void OnHit(Combattant hit)
+        //Rotation de la flèche
+        Spinning();
+    }
+
+    private void Spinning()
     {
         if (effectType == ArrowEffectType.None)
             return;

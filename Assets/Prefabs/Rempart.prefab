@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 8a4a0df5e4e67d84d8561f8dc07aa86b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b83db455e2bf93e44bc792ca69d69518, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -157,10 +157,11 @@ MonoBehaviour:
   showHealthBar: 1
   buildingName: Rempart
   description: "Bloc de pierre solide et bon march\xE9 pour fermer le village. Peut \xEAtre coll\xE9 aux autres b\xE2timents."
-  buildingSprite: {fileID: 21300000, guid: 8a4a0df5e4e67d84d8561f8dc07aa86b, type: 3}
+  buildingSprite: {fileID: 21300000, guid: b83db455e2bf93e44bc792ca69d69518, type: 3}
   price: 10
   size: {x: 1, y: 1}
   exclusionRadius: 0
-  buildingHpMax: 400
+  maxCount: 0
+  buildingHpMax: 500
   scoreValue: 0
   isCentral: 0

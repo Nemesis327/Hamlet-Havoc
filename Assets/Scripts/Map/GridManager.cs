@@ -33,6 +33,8 @@ public class GridManager : MonoBehaviour
     public Grid Grid => grid;
     public Tilemap TerrainTilemap => terrainTilemap;
     public Vector2Int Origin => origin;
+    /// <summary>Augmente à chaque changement d'occupation : permet de ne redessiner que si besoin.</summary>
+    public int OccupancyVersion { get; private set; }
 
     private void Awake()
     {
@@ -64,6 +66,7 @@ public class GridManager : MonoBehaviour
 
         buildingOrigins.Clear();
         existingBuildingsRegistered = false;
+        OccupancyVersion++;
     }
 
     private void OnDestroy()
@@ -179,6 +182,7 @@ public class GridManager : MonoBehaviour
         Vector2Int size = building.GetSize();
         AdjustFootprint(cell.x, cell.y, size, 1);
         AdjustExclusionZone(cell.x, cell.y, size, Mathf.Max(0, building.GetExclusionRadius()), 1);
+        OccupancyVersion++;
     }
 
     public bool UnregisterBuilding(BuildingObject building)
@@ -192,7 +196,26 @@ public class GridManager : MonoBehaviour
         Vector2Int size = building.GetSize();
         AdjustFootprint(cell.x, cell.y, size, -1);
         AdjustExclusionZone(cell.x, cell.y, size, Mathf.Max(0, building.GetExclusionRadius()), -1);
+        OccupancyVersion++;
         return true;
+    }
+
+    /// <summary>
+    /// Vrai si la case est sur un bâtiment ou à <= <paramref name="distance"/> cases de lui (diagonales comprises).
+    /// Les pièges sont ignorés : sinon la zone interdite révélerait les bombes cachées.
+    /// </summary>
+    public bool IsNearBuilding(int x, int y, int distance)
+    {
+        distance = Mathf.Max(0, distance);
+        foreach (KeyValuePair<BuildingObject, Vector3Int> entry in buildingOrigins)
+        {
+            if (entry.Key == null || entry.Key is TrapBuilding) continue;
+            Vector2Int size = entry.Key.GetSize();
+            if (x >= entry.Value.x - distance && x < entry.Value.x + size.x + distance
+                && y >= entry.Value.y - distance && y < entry.Value.y + size.y + distance)
+                return true;
+        }
+        return false;
     }
 
     public bool TryGetBuildingCell(BuildingObject building, out Vector3Int cell)
@@ -202,7 +225,7 @@ public class GridManager : MonoBehaviour
 
     private void HandleBuildingDestroyed(BuildingObject building) => UnregisterBuilding(building);
 
-    // Compatibilité avec le code existant (Village, BuildingDestroyer).
+    // Compatibilité avec le code existant (Village).
     public void SetCellOccupied(int x, int y)
     {
         if (TryGetNode(x, y, out Node node)) node.buildingOccupants++;

@@ -1,14 +1,11 @@
 using UnityEngine;
 
-/// <summary>
-/// Bombe du clown : projectile tournant qui explose en zone.
-/// </summary>
+/// <summary>Bombe du clown : projectile tournant qui explose en zone.</summary>
 public class Bombe : Projectile
 {
     private const float SpinSpeed = 720f;
 
-    [SerializeField, Min(0f)]
-    private float explosionRadius = 2f;
+    [SerializeField, Min(0f)] private float explosionRadius = 2f;
 
     private int damageOnBuilding;
     private float angle;
