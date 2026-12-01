@@ -192,12 +192,22 @@ public abstract class UnitObject : Combattant
             return;
         }
 
-        Vector2 direction = (
-            target.position - transform.position
-        ).normalized;
+        // Par défaut : ligne droite vers la cible (ancien comportement).
+        Vector3 destination = target.position;
 
-        transform.position +=
-            (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
+        // Si un calcul de trajet est dans la scène, on va vers son prochain point de passage.
+        IPathfinder pathfinder = PathfinderLocator.Current;
+        if (pathfinder != null && pathfinder.TryGetNextWaypoint(this, target, out Vector3 waypoint))
+        {
+            destination = waypoint;
+        }
+
+        destination.z = transform.position.z;
+        transform.position = Vector3.MoveTowards(
+            transform.position,
+            destination,
+            GetMoveSpeed() * Time.deltaTime
+        );
     }
 
     public void AddMoveSpeedMultiplier(float multiplier)
@@ -259,19 +269,42 @@ public abstract class UnitObject : Combattant
         // Cherche les bâtiments ennemis
         if (targetType == TargetType.Building || targetType == TargetType.Both)
         {
-            BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
+            // Avec le calcul de trajet : le plus proche EN MARCHE (contourne les murs).
+            IPathfinder pathfinder = PathfinderLocator.Current;
+            BuildingObject byPath = pathfinder != null
+                ? pathfinder.FindClosestBuildingByPath(this, false)
+                : null;
 
-            foreach (BuildingObject building in buildings)
+            if (byPath != null)
             {
                 float distance = Vector2.Distance(
                     transform.position,
-                    building.transform.position
+                    byPath.transform.position
                 );
 
                 if (distance < closestDistance)
                 {
                     closestDistance = distance;
-                    closestTarget = building.gameObject;
+                    closestTarget = byPath.gameObject;
+                }
+            }
+            else
+            {
+                // Sans calcul de trajet : ancien comportement (vol d'oiseau).
+                BuildingObject[] buildings = FindObjectsByType<BuildingObject>();
+
+                foreach (BuildingObject building in buildings)
+                {
+                    float distance = Vector2.Distance(
+                        transform.position,
+                        building.transform.position
+                    );
+
+                    if (distance < closestDistance)
+                    {
+                        closestDistance = distance;
+                        closestTarget = building.gameObject;
+                    }
                 }
             }
         }
