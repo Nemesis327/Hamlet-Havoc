@@ -319,11 +319,15 @@ public class MatchController : MonoBehaviour
         if (winner == GameRules.Draw)
             return title + "égalité (" + details + "), manche rejouée.";
 
-        // Les deux ont tout détruit : c'est la vitesse qui a départagé.
-        if (score.DestroyedEverything(1) && score.DestroyedEverything(2))
-            return title + "victoire du joueur " + winner + " — 3 badges chacun, tout détruit plus vite ("
-                   + Seconds(score.GetFullDestructionTime(winner)) + " contre "
-                   + Seconds(score.GetFullDestructionTime(GameRules.Opponent(winner))) + ").";
+        if (score.DecidedBySpeed)
+        {
+            string times = "(" + Seconds(score.GetDestructionTime(winner)) + " contre "
+                           + Seconds(score.GetDestructionTime(GameRules.Opponent(winner))) + ")";
+            string reason = score.DestroyedEverything(winner)
+                ? "3 badges chacun, tout détruit plus vite " + times
+                : "mêmes badges et même pourcentage (" + details + "), plus rapide " + times;
+            return title + "victoire du joueur " + winner + " — " + reason + ".";
+        }
 
         return title + "victoire du joueur " + winner + " — " + details + ".";
     }

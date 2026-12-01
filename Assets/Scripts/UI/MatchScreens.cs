@@ -56,7 +56,7 @@ public class MatchScreens : MonoBehaviour
         "<b>Badges</b> (0 à 3 par attaque) : 1 pour au moins 50 % des bâtiments détruits, 1 pour la Maison, " +
         "1 pour tout détruire. Remparts et bombes ne comptent pas.\n" +
         "<b>Gagner la manche</b> : le plus de badges ; à égalité, le meilleur pourcentage détruit ; " +
-        "si les deux ont tout détruit, le plus rapide. " +
+        "puis le plus rapide à atteindre ce pourcentage. " +
         "Égalité parfaite : la manche est rejouée (villages restaurés, argent gardé, même ration, ni dotation ni bonus).\n\n" +
         "<b>Secret</b> : un écran de transition cache le jeu entre les joueurs ; les bombes adverses restent invisibles " +
         "jusqu'à ce qu'une troupe les déclenche. Les remparts ne bloquent pas les troupes.\n\n" +
