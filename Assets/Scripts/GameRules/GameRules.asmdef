@@ -1,3 +1,6 @@
 {
-	"name": "GameRules"
+	"name": "GameRules",
+	"references": [
+		"Buildings"
+	]
 }

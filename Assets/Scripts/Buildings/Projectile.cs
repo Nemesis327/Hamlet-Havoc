@@ -84,11 +84,12 @@ public class Projectile : MonoBehaviour
 
     private void Update()
     {
-        /*if (!CombatState.IsActive)
+        // Fin de l'attaque : les tirs en vol ne doivent pas abîmer le village restauré.
+        if (!CombatState.IsActive)
         {
             Destroy(gameObject);
             return;
-        }*/
+        }
 
         lifetime += Time.deltaTime;
         if (lifetime > MaxLifetime)
@@ -161,6 +162,9 @@ public class Projectile : MonoBehaviour
 
         Destroy(gameObject);
     }
+
+    /// <summary>Dégâts infligés à ce combattant. À redéfinir s'ils dépendent de la cible.</summary>
+    protected virtual int GetDamageAgainst(Combattant hit) => damage;
 
     /// <summary>Appelé pour chaque combattant touché (après les dégâts). Sert aux effets spéciaux.</summary>
     protected virtual void OnHit(Combattant hit) { }

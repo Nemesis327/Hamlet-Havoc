@@ -1,9 +1,12 @@
 {
-    "name": "BuildingDestroyer",
+    "name": "Match",
     "rootNamespace": "",
     "references": [
-        "GUID:7ed9f45b3b3373c4cb6217908e174115",
-        "GUID:03867fb2ceb310f4e9593bd4c3cb5c64"
+        "Buildings",
+        "Unit",
+        "PlayerResources",
+        "Map",
+        "GameRules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

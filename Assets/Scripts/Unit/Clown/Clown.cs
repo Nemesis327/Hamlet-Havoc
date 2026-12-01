@@ -68,9 +68,7 @@ public class Clown : UnitObject
                 continue;
 
             if (enemy.DistanceFrom(AimPoint) <= tauntRadius)
-            {
                 enemy.SetTauntedTarget(this);
-            }
         }
 
         Debug.Log(
@@ -96,15 +94,13 @@ public class Clown : UnitObject
                 continue;
 
             if (enemy.GetTauntedTarget() == this)
-            {
                 enemy.ClearTauntedTarget();
-            }
         }
     }
 
     protected override void Die()
     {
-        // On retire immédiatement les taunts qui pointent vers le clown.
+        // Retire les taunts qui pointent vers le Clown.
         foreach (Combattant combattant in Combattant.All)
         {
             if (combattant == null)
@@ -118,6 +114,22 @@ public class Clown : UnitObject
                 enemy.ClearTauntedTarget();
             }
         }
+
+        // Explosion à la mort.
+        List<Combattant> hits = new List<Combattant>();
+
+        Combattant.FindEnemiesInRadius(
+            TeamId,
+            AimPoint,
+            bombePrefab != null ? bombePrefab.ExplosionRadius : 2f,
+            hits,
+            c => c.IsTargetable
+        );
+
+        foreach (Combattant hit in hits)
+            hit.TakeDamage(GetDamageAgainst(hit));
+
+        Debug.Log(GetName() + " explose en mourant !");
 
         base.Die();
     }

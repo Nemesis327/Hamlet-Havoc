@@ -16,6 +16,12 @@ public static class PlacementCoordinator
     public static BuildingObject SelectedBuilding { get; private set; }
     public static UnitObject SelectedUnit { get; private set; }
 
+    /// <summary>
+    /// Vrai quand le jeu ne doit pas réagir aux clics sur le terrain ni aux raccourcis
+    /// (menu, écran de transition, pause, fin de partie).
+    /// </summary>
+    public static bool InputLocked { get; set; }
+
     /// <summary>Déclenché à chaque changement de sélection.</summary>
     public static event Action SelectionChanged;
 
@@ -63,5 +69,6 @@ public static class PlacementCoordinator
         SelectedBuilding = null;
         SelectedUnit = null;
         SelectionChanged = null;
+        InputLocked = false;
     }
 }

@@ -4,12 +4,14 @@
 /// </summary>
 using UnityEngine;
 
+/// <summary>Shuriken du ninja : projectile qui tourne sur lui-même.</summary>
 public class Shuriken : Projectile
 {
     private const float SpinSpeed = 720f;
 
     private float angle;
 
+    // Après le déplacement de Projectile, qui oriente le sprite vers la cible.
     private void LateUpdate()
     {
         angle += SpinSpeed * Time.deltaTime;

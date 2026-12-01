@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public class TestUnit : UnitObject
 {
     public override void Behaviour()
@@ -7,8 +5,8 @@ public class TestUnit : UnitObject
         //VIDE
     }
 
-    protected override void Attack(Combattant attackTarget)  
-    {        
+    protected override void Attack(Combattant attackTarget)
+    {
         //VIDE
     }
 }

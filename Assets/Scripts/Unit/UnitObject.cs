@@ -14,6 +14,8 @@ public abstract class UnitObject : Combattant
     [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
     [SerializeField] private TargetType targetType;
+    [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
+    [SerializeField, Min(1)] private int housingSpace = 1;
 
     [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
     [SerializeField, Min(1)] private int housingSpace = 1;
