@@ -617,9 +617,8 @@ public abstract class UnitObject : Combattant
 
     protected virtual void Update()
     {
-        // Pas de CombatState ici :
-        // ton projet ne possède pas encore ce système.
-        if (!isDead)
+        // Hors de la phase d'attaque, l'unité attend sans bouger.
+        if (!isDead && CombatState.IsActive)
             Behaviour();
     }
 
