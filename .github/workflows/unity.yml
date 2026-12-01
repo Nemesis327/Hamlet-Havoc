@@ -68,8 +68,9 @@ jobs:
 
       - name: Fichiers Git LFS
         run: |
+          # quotepath=false : sinon git ls-files échappe les accents, pas git lfs ls-files
           # Les fichiers couverts par .gitattributes (images, audio, .dll...) doivent être stockés via LFS
-          expected=$(git ls-files ':(attr:filter=lfs)' | sort)
+          expected=$(git -c core.quotepath=false ls-files ':(attr:filter=lfs)' | sort)
           actual=$(git lfs ls-files -n | sort)
           not_lfs=$(comm -23 <(echo "$expected") <(echo "$actual") | sed '/^$/d')
           if [ -n "$not_lfs" ]; then
@@ -92,7 +93,7 @@ jobs:
               echo "::error file=$f::$((size / 1048576)) Mo hors LFS : ajoutez son extension dans .gitattributes"
               big=1
             fi
-          done < <(git ls-files)
+          done < <(git -c core.quotepath=false ls-files)
           exit "$big"
 
   license:
