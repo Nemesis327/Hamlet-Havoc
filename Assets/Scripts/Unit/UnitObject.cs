@@ -17,9 +17,6 @@ public abstract class UnitObject : Combattant
     [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
     [SerializeField, Min(1)] private int housingSpace = 1;
 
-    [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
-    [SerializeField, Min(1)] private int housingSpace = 1;
-
     [Header("Stats")]
     [SerializeField] private int unitHpMax;
     [SerializeField] private int unitAtkOnEnemy;

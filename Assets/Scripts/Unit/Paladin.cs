@@ -1,4 +1,6 @@
-﻿public class Paladin : UnitObject
+﻿using UnityEngine;
+
+public class Paladin : UnitObject
 {
     [Header("Posture défensive")]
     [SerializeField, Min(0f)] private float defensiveDelay = 1f;
