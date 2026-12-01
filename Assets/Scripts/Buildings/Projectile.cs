@@ -168,5 +168,4 @@ public class Projectile : MonoBehaviour
 
     /// <summary>Appelé pour chaque combattant touché (après les dégâts). Sert aux effets spéciaux.</summary>
     protected virtual void OnHit(Combattant hit) { }
-    protected virtual int GetDamageAgainst(Combattant hit) => damage;
 }
