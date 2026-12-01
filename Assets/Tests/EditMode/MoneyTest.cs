@@ -41,40 +41,64 @@ public class MoneyTest
         Assert.AreEqual(money.getBuildingMoney(), 0);
     }
 
-    //Unit Money
     [Test]
-    public void TestUnitMoney()
+    public void SpendingMoreThanBalanceKeepsBalance()
     {
-        money.setUnitMoney(100);
-        Assert.AreEqual(money.getUnitMoney(), 100);
+        money.setBuildingMoney(100);
+        money.SetFood(100);
+        money.LoseBuildingMoney(150);
+        money.LoseFood(150);
+        Assert.AreEqual(100, money.getBuildingMoney());
+        Assert.AreEqual(100, money.GetFood());
+    }
 
-        money.setUnitMoney(-100);
-        Assert.AreEqual(money.getUnitMoney(), 100);
+    [Test]
+    public void SpendingZeroOrLessKeepsBalance()
+    {
+        money.setBuildingMoney(100);
+        money.SetFood(100);
+        money.LoseBuildingMoney(0);
+        money.LoseFood(0);
+        money.LoseBuildingMoney(-50);
+        money.LoseFood(-50);
+        Assert.AreEqual(100, money.getBuildingMoney());
+        Assert.AreEqual(100, money.GetFood());
+    }
 
-        money.setUnitMoney(0);
-        Assert.AreEqual(money.getUnitMoney(), 0);
+    // Nourriture
+    [Test]
+    public void TestFood()
+    {
+        money.SetFood(100);
+        Assert.AreEqual(money.GetFood(), 100);
+
+        money.SetFood(-100);
+        Assert.AreEqual(money.GetFood(), 100);
+
+        money.SetFood(0);
+        Assert.AreEqual(money.GetFood(), 0);
     }
     [Test]
-    public void TestGainUnitMoney()
+    public void TestGainFood()
     {
-        money.setUnitMoney(100);
-        money.GainUnitMoney(100);
-        Assert.AreEqual(money.getUnitMoney(), 200);
+        money.SetFood(100);
+        money.GainFood(100);
+        Assert.AreEqual(money.GetFood(), 200);
 
-        money.GainUnitMoney(-100);
-        Assert.AreEqual(money.getUnitMoney(), 200);
+        money.GainFood(-100);
+        Assert.AreEqual(money.GetFood(), 200);
     }
     [Test]
-    public void TestLoseUnitMoney()
+    public void TestLoseFood()
     {
-        money.setUnitMoney(100);
-        money.LoseUnitMoney(100);
-        Assert.AreEqual(money.getUnitMoney(), 0);
+        money.SetFood(100);
+        money.LoseFood(100);
+        Assert.AreEqual(money.GetFood(), 0);
 
-        money.LoseUnitMoney(1);
-        Assert.AreEqual(money.getUnitMoney(), 0);
+        money.LoseFood(1);
+        Assert.AreEqual(money.GetFood(), 0);
 
-        money.LoseUnitMoney(-50);
-        Assert.AreEqual(money.getUnitMoney(), 0);
+        money.LoseFood(-50);
+        Assert.AreEqual(money.GetFood(), 0);
     }
 }

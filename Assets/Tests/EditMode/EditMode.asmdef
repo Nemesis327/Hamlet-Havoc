@@ -9,6 +9,7 @@
         "Map",
         "Unit",
         "GameRules",
+        "Match",
         "Pathfinding"
     ],
     "includePlatforms": [

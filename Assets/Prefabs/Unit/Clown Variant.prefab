@@ -182,15 +182,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 433c97cb0bb45a04aab6143405b7a8fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unit::Clown
+  teamId: 1
+  armor: 2
+  showHealthBar: 1
   unitName: Clown
+  description: 
   unitSprite: {fileID: 8846528971978518673, guid: bf7a31dc4bef18a479a9e0e481b8f862, type: 3}
   price: 100
   targetType: 2
-  unitHpMax: 100
-  unitAtkOnEnemy: 15
-  unitAtkOnBuilding: 15
+  housingSpace: 1
+  unitHpMax: 230
+  unitAtkOnEnemy: 30
+  unitAtkOnBuilding: 40
   unitAtkSpeed: 1
-  unitMoveSpeed: 1.5
-  unitRange: 2
-  unitIdPlayer: 0
+  unitMoveSpeed: 2.2
+  unitRange: 2.5
+  corpseDuration: 4
   bombePrefab: {fileID: -1128069900168934200, guid: 902130e51c3e13c4f84a7eaa5bba92b1, type: 3}
+  explosionRadius: 2
+  bombSpeed: 10
