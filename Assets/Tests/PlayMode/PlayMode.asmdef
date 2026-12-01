@@ -5,7 +5,11 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unit",
-        "Buildings"
+        "Buildings",
+        "GameRules",
+        "PlayerResources",
+        "Map",
+        "Match"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
