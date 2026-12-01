@@ -10,6 +10,8 @@ public class ArrowEffectHandler : MonoBehaviour
     {
         unit = GetComponent<UnitObject>();
         building = GetComponent<BuildingObject>();
+        // Un bâtiment restauré ne garde pas ses effets (brûlure en cours).
+        if (building != null) building.Restored += _ => StopAllCoroutines();
     }
 
     public void ApplyEffect(ArrowEffectType effectType)

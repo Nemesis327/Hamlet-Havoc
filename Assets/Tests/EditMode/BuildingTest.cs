@@ -101,7 +101,7 @@ public class BuildingTest
         building.TakeDamage(0);
         Assert.AreEqual(building.GetHp(), 30);
 
-        // Impossible de tester la destruction du b‚timent,
+        // Impossible de tester la destruction du b√¢timent,
         // Test de la destruction en Play Mode
     }
 }
