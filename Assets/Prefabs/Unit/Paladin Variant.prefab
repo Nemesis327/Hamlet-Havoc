@@ -216,14 +216,13 @@ MonoBehaviour:
   unitName: Paladin
   description: "Guerrier en armure lourde qui fonce sur les d\xE9fenses."
   unitSprite: {fileID: 1688173162796275254, guid: c74aa01b5813b1e47a82c30cf9abe378, type: 3}
-  price: 80
+  price: 100
   targetType: 3
   housingSpace: 2
-  unitHpMax: 220
-  unitAtkOnEnemy: 25
-  unitAtkOnBuilding: 10
+  unitHpMax: 380
+  unitAtkOnEnemy: 35
+  unitAtkOnBuilding: 35
   unitAtkSpeed: 1
-  unitMoveSpeed: 1
+  unitMoveSpeed: 2.2
   unitRange: 1
-  unitIdPlayer: 4
   corpseDuration: 4
