@@ -12,15 +12,25 @@ public class Bombe : Projectile
 
     public float ExplosionRadius => explosionRadius;
 
-    public void SetDamageOnBuilding(int value) => damageOnBuilding = value;
+    public void SetDamageOnBuilding(int value)
+    {
+        damageOnBuilding = value;
+    }
 
-    protected override int GetDamageAgainst(Combattant hit) =>
-        hit.IsBuilding ? damageOnBuilding : base.GetDamageAgainst(hit);
+    protected override int GetDamageAgainst(Combattant hit)
+    {
+        return hit.IsBuilding
+            ? damageOnBuilding
+            : base.GetDamageAgainst(hit);
+    }
 
-    // Après le déplacement de Projectile, qui oriente le sprite vers la cible.
+    // Projectile oriente déjà le projectile vers sa cible.
+    // La bombe ajoute simplement sa rotation propre.
     private void LateUpdate()
     {
         angle += SpinSpeed * Time.deltaTime;
-        transform.rotation = Quaternion.Euler(0f, 0f, angle);
+
+        transform.rotation =
+            Quaternion.Euler(0f, 0f, angle);
     }
 }
