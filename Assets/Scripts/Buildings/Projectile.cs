@@ -131,18 +131,31 @@ public class Projectile : MonoBehaviour
     {
         if (splashRadius > 0f)
         {
-            Combattant.FindEnemiesInRadius(teamId, lastTargetPosition, splashRadius, splashHits, c => c.IsTargetable);
+            Combattant.FindEnemiesInRadius(
+                teamId,
+                lastTargetPosition,
+                splashRadius,
+                splashHits,
+                c => c.IsTargetable
+            );
+
             foreach (Combattant hit in splashHits)
             {
-                hit.TakeDamage(GetDamageAgainst(hit));
+                hit.TakeProjectileDamage(GetDamageAgainst(hit));
                 OnHit(hit);
             }
-            ImpactEffect.Play(lastTargetPosition, splashRadius, new Color(1f, 0.8f, 0.3f, 0.6f));
+
+            ImpactEffect.Play(
+                lastTargetPosition,
+                splashRadius,
+                new Color(1f, 0.8f, 0.3f, 0.6f)
+            );
         }
         else if (target != null && target.IsAlive)
         {
             Combattant hit = target;
-            hit.TakeDamage(GetDamageAgainst(hit));
+
+            hit.TakeProjectileDamage(GetDamageAgainst(hit));
             OnHit(hit);
         }
 

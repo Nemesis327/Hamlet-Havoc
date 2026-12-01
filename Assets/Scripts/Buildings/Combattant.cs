@@ -136,6 +136,11 @@ public abstract class Combattant : MonoBehaviour
         }
     }
 
+    public virtual void TakeProjectileDamage(int damage)
+    {
+        TakeDamage(damage);
+    }
+
     /// <summary>Rend des PV sans dépasser le maximum.</summary>
     public void Heal(int amount)
     {
