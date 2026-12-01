@@ -24,6 +24,16 @@ public class Ninja : UnitObject
             return;
         }
 
+        UnitObject tauntedTarget = GetTauntedTarget();
+
+        if (tauntedTarget != null &&
+            !tauntedTarget.IsDead() &&
+            tauntedTarget.TeamId != TeamId &&
+            target != tauntedTarget.gameObject)
+        {
+            target = tauntedTarget.gameObject;
+        }
+
         UnitObject targetUnit = target.GetComponent<UnitObject>();
 
         if (targetUnit != null && targetUnit.IsDead())

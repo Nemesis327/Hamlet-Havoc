@@ -1,9 +1,18 @@
+using System.Collections;
 using UnityEngine;
 
 public class Clown : UnitObject
 {
+    [Header("Attaque de base")]
     [SerializeField] private Bombe bombePrefab;
     [SerializeField] private float explosionRadius = 2f;
+
+    [Header("Provocation")]
+    [SerializeField] private float tauntRadius = 4f;
+    [SerializeField] private float tauntDuration = 5f;
+    [SerializeField] private float tauntCooldown = 10f;
+
+    private float tauntTimer;
 
     private GameObject target;
     private float attackTimer;
@@ -14,6 +23,14 @@ public class Clown : UnitObject
             return;
 
         Behaviour();
+
+        tauntTimer -= Time.deltaTime;
+
+        if (tauntTimer <= 0f)
+        {
+            TauntEnemies();
+            tauntTimer = tauntCooldown;
+        }
     }
 
     public override void Behaviour()
@@ -22,6 +39,16 @@ public class Clown : UnitObject
         {
             FindTarget();
             return;
+        }
+
+        UnitObject tauntedTarget = GetTauntedTarget();
+
+        if (tauntedTarget != null &&
+            !tauntedTarget.IsDead() &&
+            tauntedTarget.TeamId != TeamId &&
+            target != tauntedTarget.gameObject)
+        {
+            target = tauntedTarget.gameObject;
         }
 
         UnitObject targetUnit = target.GetComponent<UnitObject>();
@@ -131,5 +158,65 @@ public class Clown : UnitObject
         Debug.Log(
             GetName() + " explose et inflige des dégâts autour de lui !"
         );
+    }
+
+    private void TauntEnemies()
+    {
+        foreach (Combattant combattant in Combattant.All)
+        {
+            if (combattant == null)
+                continue;
+
+            if (combattant == this)
+                continue;
+
+            if (!combattant.IsAlive)
+                continue;
+
+            if (combattant.TeamId == TeamId)
+                continue;
+
+            UnitObject enemy = combattant as UnitObject;
+
+            if (enemy == null)
+                continue;
+
+            float distance = Vector2.Distance(
+                transform.position,
+                enemy.transform.position
+            );
+
+            if (distance <= tauntRadius)
+            {
+                enemy.SetTauntedTarget(this);
+            }
+        }
+
+        Debug.Log(
+            GetName() + " provoque les ennemis proches !"
+        );
+
+        StartCoroutine(RemoveTauntAfterDuration());
+    }
+
+    private IEnumerator RemoveTauntAfterDuration()
+    {
+        yield return new WaitForSeconds(tauntDuration);
+
+        foreach (Combattant combattant in Combattant.All)
+        {
+            if (combattant == null)
+                continue;
+
+            UnitObject enemy = combattant as UnitObject;
+
+            if (enemy == null)
+                continue;
+
+            if (enemy.GetTauntedTarget() == this)
+            {
+                enemy.ClearTauntedTarget();
+            }
+        }
     }
 }
