@@ -127,6 +127,22 @@ public class UnitTargetingTest
     }
 
     [UnityTest]
+    public IEnumerator DefenseShotHurtsOnlyOneUnit()
+    {
+        CombatState.IsActive = true;
+        DefenseBuilding defense = Create<DefenseBuilding>(1, 0f);
+        defense.SetAttackDamage(15);
+        // Deux ennemis collés : un tir de zone toucherait les deux.
+        TestUnit first = Create<TestUnit>(2, 3f);
+        TestUnit second = Create<TestUnit>(2, 3.1f);
+
+        // Assez long pour l'arrivée du premier tir, trop court pour le second.
+        yield return new WaitForSeconds(0.8f);
+
+        Assert.AreEqual(185, first.GetHp() + second.GetHp(), "Une seule unité touchée.");
+    }
+
+    [UnityTest]
     public IEnumerator BombUsesDamageSuitedToEachTarget()
     {
         BaseBuilding house = Create<BaseBuilding>(1, 3f);

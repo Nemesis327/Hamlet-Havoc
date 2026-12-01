@@ -5,12 +5,12 @@
 /// - un badge s'il détruit tous les bâtiments (100 %).
 /// Remparts et bombes ne comptent pas (<see cref="BuildingObject.CountsForScore"/>) ; la Maison compte.
 /// Vainqueur : le plus de badges ; à égalité, le plus grand pourcentage de bâtiments détruits ;
-/// si les deux ont tout détruit (3 badges), le plus rapide. Sinon la manche est nulle (rejouée).
+/// puis le plus rapide à atteindre ce pourcentage. Sinon la manche est nulle (rejouée).
 /// </summary>
 public class RoundScore
 {
     public const int MaxBadges = 3;
-    /// <summary>Valeur de <see cref="GetFullDestructionTime"/> tant que tout n'est pas détruit.</summary>
+    /// <summary>Valeur de <see cref="GetDestructionTime"/> tant qu'aucun bâtiment n'est détruit.</summary>
     public const float NotDestroyed = -1f;
 
     /// <summary>Résultat de l'attaque d'un joueur.</summary>
@@ -54,11 +54,14 @@ public class RoundScore
     /// <summary>Vrai si ce joueur a détruit tous les bâtiments adverses.</summary>
     public bool DestroyedEverything(int player) => Get(player).Everything;
 
-    /// <summary>Secondes qu'il a fallu à ce joueur pour tout détruire (<see cref="NotDestroyed"/> sinon).</summary>
-    public float GetFullDestructionTime(int player)
+    /// <summary>
+    /// Secondes qu'il a fallu à ce joueur pour atteindre son résultat : instant de sa dernière destruction
+    /// comptée (<see cref="NotDestroyed"/> s'il n'a rien détruit).
+    /// </summary>
+    public float GetDestructionTime(int player)
     {
         Attack attack = Get(player);
-        return attack.Everything ? attack.LastDestructionTime : NotDestroyed;
+        return attack.Destroyed > 0 ? attack.LastDestructionTime : NotDestroyed;
     }
 
     /// <summary>Indique combien de bâtiments comptent dans le village qu'attaque ce joueur.</summary>
@@ -99,18 +102,29 @@ public class RoundScore
             int badges2 = attackP2.Badges;
             if (badges1 != badges2) return badges1 > badges2 ? 1 : 2;
 
-            // Même nombre de badges : le pourcentage, comparé en fractions exactes.
-            long share1 = (long)attackP1.CountedDestroyed * Positive(attackP2.Total);
-            long share2 = (long)attackP2.CountedDestroyed * Positive(attackP1.Total);
-            if (share1 != share2) return share1 > share2 ? 1 : 2;
+            // Même nombre de badges : le pourcentage.
+            int shares = CompareShares();
+            if (shares != 0) return shares > 0 ? 1 : 2;
 
-            // Les deux ont tout détruit : le plus rapide.
-            if (attackP1.Everything && attackP2.Everything
+            // Même pourcentage : le plus rapide (sans objet si personne n'a rien détruit).
+            if (attackP1.CountedDestroyed > 0 && attackP2.CountedDestroyed > 0
                 && attackP1.LastDestructionTime != attackP2.LastDestructionTime)
                 return attackP1.LastDestructionTime < attackP2.LastDestructionTime ? 1 : 2;
 
             return GameRules.Draw;
         }
+    }
+
+    /// <summary>Vrai si, à badges et pourcentage égaux, c'est la vitesse qui a désigné le vainqueur.</summary>
+    public bool DecidedBySpeed => attackP1.Badges == attackP2.Badges && CompareShares() == 0
+                                  && Winner != GameRules.Draw;
+
+    /// <summary>Compare les parts détruites en fractions exactes : positif si le joueur 1 a la plus grande.</summary>
+    private int CompareShares()
+    {
+        long share1 = (long)attackP1.CountedDestroyed * Positive(attackP2.Total);
+        long share2 = (long)attackP2.CountedDestroyed * Positive(attackP1.Total);
+        return share1.CompareTo(share2);
     }
 
     private static int Positive(int total) => total > 0 ? total : 1;

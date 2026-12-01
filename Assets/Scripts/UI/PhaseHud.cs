@@ -223,7 +223,7 @@ public class PhaseHud : MonoBehaviour
     {
         if (phase != GameRules.AttackPhase || gameTimers == null)
             return "Manche gagnée avec le plus de badges : " + BadgeRules
-                   + " Égalité : meilleur %, puis le plus rapide à tout détruire.";
+                   + " Égalité : meilleur %, puis le plus rapide.";
 
         RoundScore score = gameTimers.Score;
         int attacker = gameRules.ActivePlayer;
@@ -235,8 +235,8 @@ public class PhaseHud : MonoBehaviour
         {
             int other = GameRules.Opponent(attacker);
             text += "   —   à battre : " + score.GetBadges(other) + "/" + RoundScore.MaxBadges + ", " + score.GetPercent(other) + " %";
-            if (score.DestroyedEverything(other))
-                text += " en " + score.GetFullDestructionTime(other).ToString("0.0") + " s";
+            if (score.GetDestructionTime(other) >= 0f)
+                text += " en " + score.GetDestructionTime(other).ToString("0.0") + " s";
         }
         return text + "\n" + BadgeRules;
     }

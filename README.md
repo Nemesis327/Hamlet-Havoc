@@ -46,7 +46,7 @@ Après les deux attaques (90 s chacune), le joueur qui a gagné le plus de **bad
 - 1 badge pour avoir détruit la Maison (bâtiment central) ;
 - 1 badge pour avoir tout détruit.
 
-Les remparts et les bombes ne comptent pas. À nombre de badges égal, le meilleur pourcentage de bâtiments détruits l'emporte. Si les deux joueurs ont 3 badges, c'est le plus rapide à tout détruire. En cas d'égalité parfaite, la manche est rejouée : villages restaurés, argent restant gardé, même ration de nourriture, ni dotation ni bonus.
+Les remparts et les bombes ne comptent pas. À nombre de badges égal, le meilleur pourcentage de bâtiments détruits l'emporte. À pourcentage égal, c'est le plus rapide à l'atteindre. En cas d'égalité parfaite, la manche est rejouée : villages restaurés, argent restant gardé, même ration de nourriture, ni dotation ni bonus.
 
 Plus de ressources sont attribuées à chaque manche pour faire des villages plus grands et/ou plus sophistiqués.
 Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la partie.

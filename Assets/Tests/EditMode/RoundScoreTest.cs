@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// Badges d'une manche 1v1 (50 %, Maison, 100 % ; remparts et bombes exclus) et départage :
-/// badges, puis pourcentage détruit, puis vitesse si les deux ont tout détruit.
+/// badges, puis pourcentage détruit, puis vitesse.
 /// </summary>
 public class RoundScoreTest
 {
@@ -87,8 +87,8 @@ public class RoundScoreTest
         Assert.AreEqual(3, score.GetBadges(2));
         Assert.IsTrue(score.DestroyedEverything(2));
         Assert.AreEqual(100, score.GetPercent(2));
-        Assert.AreEqual(42f, score.GetFullDestructionTime(2), 0.001f);
-        Assert.AreEqual(RoundScore.NotDestroyed, score.GetFullDestructionTime(1));
+        Assert.AreEqual(42f, score.GetDestructionTime(2), 0.001f);
+        Assert.AreEqual(RoundScore.NotDestroyed, score.GetDestructionTime(1));
     }
 
     [Test]
@@ -132,20 +132,33 @@ public class RoundScoreTest
     }
 
     [Test]
-    public void SpeedOnlyDecidesWhenBothDestroyedEverything()
+    public void SpeedDecidesWhenBadgesAndPercentageAreEqual()
     {
         Attack(1, 3, 2, true, 30f);
         Attack(2, 5, 4, true, 12f);
         Assert.AreEqual(2, score.Winner, "Tout détruit des deux côtés : le plus rapide.");
+        Assert.IsTrue(score.DecidedBySpeed);
 
         score.Reset();
         Attack(1, 4, 1, true, 5f);
         Attack(2, 4, 1, true, 50f);
-        Assert.AreEqual(GameRules.Draw, score.Winner, "Sans les 3 badges, la vitesse ne compte pas.");
+        Assert.AreEqual(1, score.Winner, "Sans les 3 badges aussi, le plus rapide gagne.");
+        Assert.IsTrue(score.DecidedBySpeed);
+
+        score.Reset();
+        Attack(1, 10, 3, false, 40f);
+        Attack(2, 10, 3, false, 25f);
+        Assert.AreEqual(2, score.Winner, "Même sans badge, la vitesse départage.");
+
+        score.Reset();
+        Attack(1, 10, 7, false, 80f);
+        Attack(2, 10, 6, false, 10f);
+        Assert.AreEqual(1, score.Winner, "Le pourcentage passe avant la vitesse.");
+        Assert.IsFalse(score.DecidedBySpeed);
     }
 
     [Test]
-    public void SameTimeForAFullDestructionIsADraw()
+    public void EverythingEqualIsADraw()
     {
         Attack(1, 2, 1, true, 20f);
         Attack(2, 2, 1, true, 20f);

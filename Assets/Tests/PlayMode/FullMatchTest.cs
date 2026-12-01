@@ -239,8 +239,8 @@ public class FullMatchTest
         yield return PlayRound(20f, 2, 15f, 2, food);
         Assert.AreEqual(2, rules.GetWins(1));
 
-        // Manche 3 (J1 commence) : 1 bâtiment sur 3 chacun → 0 badge, même % → manche rejouée.
-        yield return PlayRound(-1f, 1, -1f, 1, food);
+        // Manche 3 (J1 commence) : personne ne détruit rien → tout est égal, manche rejouée.
+        yield return PlayRound(-1f, 0, -1f, 0, food);
         Assert.AreEqual(2, rules.GetWins(1));
         Assert.AreEqual(0, rules.GetWins(2));
         Assert.IsTrue(rules.IsReplay);

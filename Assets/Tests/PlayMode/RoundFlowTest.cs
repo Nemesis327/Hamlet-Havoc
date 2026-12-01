@@ -102,7 +102,7 @@ public class RoundFlowTest
 
         Assert.AreEqual(1, rules.GetWins(2), "3 badges chacun, le joueur 2 a été plus rapide.");
         Assert.AreEqual(3, timers.LastRoundScore.GetBadges(1));
-        Assert.AreEqual(12f, timers.LastRoundScore.GetFullDestructionTime(2), 0.01f);
+        Assert.AreEqual(12f, timers.LastRoundScore.GetDestructionTime(2), 0.01f);
         Assert.AreEqual(GameRules.ConstructionPhase, rules.getPhase());
         yield return null;
     }
