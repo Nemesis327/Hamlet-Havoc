@@ -25,27 +25,6 @@ public class MedecinDePeste : UnitObject
 
     public override string GetStatsDescription()
     {
-        return base.GetStatsDescription() + "\nBonus aux alliés (" + buffDuration.ToString("0") + " s) : dégâts x"
-               + (atkMultiplierTemp / atkSpeedMultiplierTemp).ToString("0.#") + ", PV x" + hpMultiplierTemp.ToString("0.##");
-    }
-        if (atk <= 0f ||
-            atkDelay <= 0f ||
-            moveSpeed <= 0f ||
-            hp <= 0f ||
-            duration <= 0f)
-        {
-            return;
-        }
-
-        atkMultiplierTemp = atk;
-        atkSpeedMultiplierTemp = atkDelay;
-        moveSpeedMultiplierTemp = moveSpeed;
-        hpMultiplierTemp = hp;
-        buffDuration = duration;
-    }
-
-    public override string GetStatsDescription()
-    {
         return base.GetStatsDescription()
                + "\nBonus aux alliés ("
                + buffDuration.ToString("0")
