@@ -35,7 +35,7 @@ public class Archer : UnitObject
 
     protected override void Attack(Combattant attackTarget)
     {
-        if (arrowPrefab == null || attackTarget == null || !attackTarget.IsAlive)
+        if (attackTarget == null || !attackTarget.IsAlive)
             return;
 
         Projectile projectile = Projectile.Spawn(
