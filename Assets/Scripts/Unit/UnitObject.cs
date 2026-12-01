@@ -28,6 +28,7 @@ public abstract class UnitObject : Combattant
     private bool isBuffed = false;
     private bool isDead = false;
     private Coroutine deathCoroutine;
+    private UnitObject tauntedTarget;
     public override int MaxHealth => unitHpMax;
 
 
@@ -90,6 +91,10 @@ public abstract class UnitObject : Combattant
     public int GetUnitIdPlayer()
     {
         return unitIdPlayer;
+    }
+    public UnitObject GetTauntedTarget()
+    {
+        return tauntedTarget;
     }
     public bool IsBuffed()
     {
@@ -178,6 +183,10 @@ public abstract class UnitObject : Combattant
     {
         isBuffed = value;
     }
+    public void SetTauntedTarget(UnitObject target)
+    {
+        tauntedTarget = target;
+    }
 
     // DEPLACEMENT
     protected void MoveToTarget(Transform target)
@@ -200,6 +209,7 @@ public abstract class UnitObject : Combattant
             (Vector3)(direction * GetMoveSpeed() * Time.deltaTime);
     }
 
+    //BUFF/DEBUFF
     public void AddMoveSpeedMultiplier(float multiplier)
     {
         moveSpeedMultiplier *= multiplier;
@@ -218,9 +228,20 @@ public abstract class UnitObject : Combattant
         atkSpeedMultiplier /= multiplier;
     }
 
+    //PROVOCATION
+    public void ClearTauntedTarget()
+    {
+        tauntedTarget = null;
+    }
+
     // COMBAT
     protected GameObject FindClosestEnemyTarget()
     {
+        if (tauntedTarget != null && !tauntedTarget.IsDead() && tauntedTarget.TeamId != TeamId)
+        {
+            return tauntedTarget.gameObject;
+        }
+
         GameObject closestTarget = null;
         float closestDistance = Mathf.Infinity;
 
