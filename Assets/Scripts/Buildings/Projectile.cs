@@ -84,6 +84,12 @@ public class Projectile : MonoBehaviour
 
     private void Update()
     {
+        /*if (!CombatState.IsActive)
+        {
+            Destroy(gameObject);
+            return;
+        }*/
+
         lifetime += Time.deltaTime;
         if (lifetime > MaxLifetime)
         {
@@ -128,7 +134,7 @@ public class Projectile : MonoBehaviour
             Combattant.FindEnemiesInRadius(teamId, lastTargetPosition, splashRadius, splashHits, c => c.IsTargetable);
             foreach (Combattant hit in splashHits)
             {
-                hit.TakeDamage(damage);
+                hit.TakeDamage(GetDamageAgainst(hit));
                 OnHit(hit);
             }
             ImpactEffect.Play(lastTargetPosition, splashRadius, new Color(1f, 0.8f, 0.3f, 0.6f));
@@ -136,7 +142,7 @@ public class Projectile : MonoBehaviour
         else if (target != null && target.IsAlive)
         {
             Combattant hit = target;
-            hit.TakeDamage(damage);
+            hit.TakeDamage(GetDamageAgainst(hit));
             OnHit(hit);
         }
 
@@ -145,4 +151,5 @@ public class Projectile : MonoBehaviour
 
     /// <summary>Appelé pour chaque combattant touché (après les dégâts). Sert aux effets spéciaux.</summary>
     protected virtual void OnHit(Combattant hit) { }
+    protected virtual int GetDamageAgainst(Combattant hit) => damage;
 }

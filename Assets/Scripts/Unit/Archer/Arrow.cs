@@ -1,92 +1,30 @@
-using System.Threading;
-using UnityEditor;
-using UnityEngine;
-
-public class Arrow : MonoBehaviour
+public class Arrow : Projectile
 {
-    private int damage;
     private ArrowEffectType effectType;
-    private Transform target;
 
-    public void Setup(int damage, ArrowEffectType effectType, Transform target)
+    public void SetEffect(ArrowEffectType effect)
     {
-        this.damage = damage;
-        this.effectType = effectType;
-        this.target = target;
-
-        //Rotation de la flèche
-        Spinning();
+        effectType = effect;
     }
 
-    private void Spinning()
+    protected override void OnHit(Combattant hit)
     {
-        Vector2 dir = target.position - transform.position;
-
-        Quaternion rot = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1);
-        rot.x = 0;
-        rot.y = 0;
-
-        transform.rotation = rot;
-    }
-
-    private void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.transform != target)
+        if (effectType == ArrowEffectType.None)
             return;
 
-        UnitObject unit = other.GetComponent<UnitObject>();
-
-        if (unit != null)
-        {
-            unit.TakeDamage(damage);
-            ApplyEffect(other.gameObject);
-
-            Destroy(gameObject);
+        if (hit == null || !hit.IsAlive)
             return;
-        }
 
-        BuildingObject building = other.GetComponent<BuildingObject>();
+        // Les bâtiments ne peuvent recevoir que Burn.
+        if (hit.IsBuilding && effectType != ArrowEffectType.Burn)
+            return;
 
-        if (building != null)
-        {
-            building.TakeDamage(damage);
-            ApplyEffect(other.gameObject);
-
-            Destroy(gameObject);
-        }
-    }
-
-    private void ApplyEffect(GameObject target)
-    {
         ArrowEffectHandler handler =
-            target.GetComponent<ArrowEffectHandler>();
+            hit.GetComponent<ArrowEffectHandler>();
 
         if (handler == null)
-        {
-            handler = target.AddComponent<ArrowEffectHandler>();
-        }
-
-        if (target.GetComponent<BuildingObject>() != null &&
-            effectType != ArrowEffectType.Burn)
-        {
-            return;
-        }
+            handler = hit.gameObject.AddComponent<ArrowEffectHandler>();
 
         handler.ApplyEffect(effectType);
-    }
-
-    private void Update()
-    {
-        if (target == null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        transform.position = Vector2.MoveTowards(
-            transform.position,
-            target.position,
-            10f * Time.deltaTime
-        );
     }
 }

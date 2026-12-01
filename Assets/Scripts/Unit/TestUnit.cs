@@ -6,4 +6,9 @@ public class TestUnit : UnitObject
     {
         //VIDE
     }
+
+    protected override void Attack(Combattant attackTarget)  
+    {        
+        //VIDE
+    }
 }

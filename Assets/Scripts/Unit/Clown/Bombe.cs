@@ -1,86 +1,39 @@
 using UnityEngine;
 
-public class Bombe : MonoBehaviour
+/// <summary>
+/// Bombe du clown : projectile tournant qui explose en zone.
+/// </summary>
+public class Bombe : Projectile
 {
-    private int damage;
-    private Transform target;
-    private int playerId;
+    private const float SpinSpeed = 720f;
 
-    [SerializeField] private float explosionRadius = 2f;
+    [SerializeField, Min(0f)]
+    private float explosionRadius = 2f;
 
-    public void Setup(int damage, Transform target, int playerId)
+    private int damageOnBuilding;
+    private float angle;
+
+    public float ExplosionRadius => explosionRadius;
+
+    public void SetDamageOnBuilding(int value)
     {
-        this.damage = damage;
-        this.target = target;
-        this.playerId = playerId;
+        damageOnBuilding = value;
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    protected override int GetDamageAgainst(Combattant hit)
     {
-        if (other.transform != target)
-            return;
-
-        Explode();
+        return hit.IsBuilding
+            ? damageOnBuilding
+            : base.GetDamageAgainst(hit);
     }
 
-    private void Explode()
+    // Projectile oriente déjà le projectile vers sa cible.
+    // La bombe ajoute simplement sa rotation propre.
+    private void LateUpdate()
     {
-        UnitObject[] units = FindObjectsByType<UnitObject>();
+        angle += SpinSpeed * Time.deltaTime;
 
-        foreach (UnitObject unit in units)
-        {
-            if (unit.GetUnitIdPlayer() == playerId)
-                continue;
-
-            float distance = Vector2.Distance(
-                transform.position,
-                unit.transform.position
-            );
-
-            if (distance <= explosionRadius)
-            {
-                unit.TakeDamage(damage);
-            }
-        }
-
-        BuildingObject[] buildings =
-            FindObjectsByType<BuildingObject>();
-
-        foreach (BuildingObject building in buildings)
-        {
-            float distance = Vector2.Distance(
-                transform.position,
-                building.transform.position
-            );
-
-            if (distance <= explosionRadius)
-            {
-                building.TakeDamage(damage);
-            }
-        }
-
-        Destroy(gameObject);
-    }
-
-    private void Update()
-    {
-        if (target == null)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        Vector2 direction = (
-            target.position - transform.position
-        ).normalized;
-
-        transform.position +=
-            (Vector3)(direction * 10f * Time.deltaTime);
-
-        transform.Rotate(
-            0f,
-            0f,
-            720f * Time.deltaTime
-        );
+        transform.rotation =
+            Quaternion.Euler(0f, 0f, angle);
     }
 }

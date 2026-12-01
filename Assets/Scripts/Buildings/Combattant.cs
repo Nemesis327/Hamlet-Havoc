@@ -145,6 +145,16 @@ public abstract class Combattant : MonoBehaviour
         if (healthBar != null) healthBar.Refresh(currentHp, MaxHealth);
     }
 
+    /// <summary>Rend tous les PV, même à un combattant tombé à 0 (restauration d'un bâtiment).</summary>
+    protected void RestoreFullHealth()
+    {
+        hpInitialized = true;
+        currentHp = MaxHealth;
+
+        if (healthBar != null)
+            healthBar.Refresh(currentHp, MaxHealth);
+    }
+
     protected virtual void Die()
     {
         if (Application.isPlaying) Destroy(gameObject);
