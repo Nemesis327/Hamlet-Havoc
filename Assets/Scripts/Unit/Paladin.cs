@@ -17,8 +17,6 @@ public class Paladin : UnitObject
     private bool isDefensiveStance;
     private float timeSinceLastAttack;
 
-    public override int Armor => base.Armor + GetOffensiveArmorBonus();
-
     protected override void Update()
     {
         if (IsDead())
@@ -73,6 +71,10 @@ public class Paladin : UnitObject
                 damage * (1f - defensiveDamageReduction)
             );
         }
+
+        // Bonus d'armure provenant des Paladins proches.
+        damage -= GetOffensiveArmorBonus();
+        damage = Mathf.Max(1, damage);
 
         base.TakeDamage(damage);
     }
