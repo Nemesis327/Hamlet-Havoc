@@ -25,6 +25,8 @@ public class TrapBuilding : BuildingObject
     private Color[] baseColors = new Color[0];
     private float fuseTimer = -1f;
 
+    private float disabledTimer;
+
     public override bool CountsForScore => false;
 
     /// <summary>
@@ -50,6 +52,13 @@ public class TrapBuilding : BuildingObject
     public bool IsSpent { get; private set; }
     /// <summary>Vrai si le piège est visible à l'écran.</summary>
     public bool IsVisible => renderers.Length > 0 && renderers[0].enabled;
+    public bool IsDisabled => disabledTimer > 0f;
+
+    public void DisableTrap(float duration)
+    {
+        disabledTimer = Mathf.Max(disabledTimer, duration);
+        fuseTimer = -1f;
+    }
 
     protected override void Awake()
     {
@@ -61,7 +70,17 @@ public class TrapBuilding : BuildingObject
 
     private void Update()
     {
-        if (CombatState.IsActive && !IsSpent && IsAlive) Behaviour();
+        if (disabledTimer > 0f)
+        {
+            disabledTimer -= Time.deltaTime;
+
+            if (disabledTimer < 0f)
+                disabledTimer = 0f;
+        }
+
+        if (CombatState.IsActive && !IsSpent && !IsDisabled && IsAlive)
+            Behaviour();
+
         RefreshVisibility();
     }
 
@@ -94,6 +113,8 @@ public class TrapBuilding : BuildingObject
     {
         IsSpent = false;
         fuseTimer = -1f;
+        disabledTimer = 0f;
+
         base.Restore();
         RefreshVisibility();
     }
@@ -101,14 +122,30 @@ public class TrapBuilding : BuildingObject
     /// <summary>Caché pendant l'attaque tant qu'il n'est pas déclenché ; clignote une fois déclenché.</summary>
     private void RefreshVisibility()
     {
-        bool visible = !IsSpent && (IsTriggered || (!CombatState.IsActive && (HiddenTeam == 0 || TeamId != HiddenTeam)));
-        // Clignotement de plus en plus rapide jusqu'à l'explosion.
-        float blink = IsTriggered ? Mathf.PingPong(Time.time * 8f, 1f) : 0f;
+        bool visible =
+            !IsSpent &&
+            (
+                IsDisabled ||
+                IsTriggered ||
+                (!CombatState.IsActive &&
+                 (HiddenTeam == 0 || TeamId != HiddenTeam))
+            );
+
+        float blink = IsTriggered
+            ? Mathf.PingPong(Time.time * 8f, 1f)
+            : 0f;
+
         for (int i = 0; i < renderers.Length; i++)
         {
-            if (renderers[i] == null) continue;
+            if (renderers[i] == null)
+                continue;
+
             renderers[i].enabled = visible;
-            renderers[i].color = Color.Lerp(baseColors[i], warningColor, blink);
+            renderers[i].color = Color.Lerp(
+                baseColors[i],
+                warningColor,
+                blink
+            );
         }
     }
 

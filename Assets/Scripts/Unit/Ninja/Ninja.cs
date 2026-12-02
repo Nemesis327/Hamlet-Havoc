@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Ninja : UnitObject
@@ -8,6 +9,12 @@ public class Ninja : UnitObject
 
     [Header("Camouflage")]
     [SerializeField, Min(0f)] private float camouflageDelay = 2f;
+
+    [Header("Désamorçage")]
+    [SerializeField, Min(0.1f)] private float trapDetectionRadius = 2f;
+    [SerializeField, Min(0.1f)] private float trapDisableDuration = 15f;
+
+    private readonly HashSet<TrapBuilding> detectedTraps = new HashSet<TrapBuilding>();
 
     private const float MeleeRange = 1f;
 
@@ -31,6 +38,8 @@ public class Ninja : UnitObject
             return;
 
         base.Update();
+
+        DetectTraps();
 
         timeSinceLastAttack += Time.deltaTime;
 
@@ -57,7 +66,9 @@ public class Ninja : UnitObject
         if (unit != null)
             return unit;
 
-        return FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+        return FindClosestEnemy(c =>
+            c.IsBuilding &&
+            !(c is TrapBuilding));
     }
 
     protected override void Attack(Combattant attackTarget)
@@ -151,7 +162,7 @@ public class Ninja : UnitObject
         Debug.Log(GetName() + " sort du camouflage.");
     }
 
-    /*private void DetectTraps()
+    private void DetectTraps()
     {
         foreach (Combattant combattant in Combattant.All)
         {
@@ -164,12 +175,23 @@ public class Ninja : UnitObject
             if (trap.TeamId == TeamId)
                 continue;
 
-            if (trap.DistanceFrom(AimPoint) > trapDetectionRadius)
+            float distance = trap.DistanceFrom(AimPoint);
+
+            if (distance > trapDetectionRadius)
+            {
+                // Le Ninja est sorti de la zone :
+                // le prochain passage pourra à nouveau détecter le piège.
+                detectedTraps.Remove(trap);
+                continue;
+            }
+
+            if (detectedTraps.Contains(trap))
                 continue;
 
-            trap.DisableTrap();
+            detectedTraps.Add(trap);
+            trap.DisableTrap(trapDisableDuration);
         }
-    }*/
+    }
 
     public override void TakeDamage(int damage)
     {
