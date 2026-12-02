@@ -136,6 +136,11 @@ public abstract class Combattant : MonoBehaviour
         }
     }
 
+    public virtual void TakeProjectileDamage(int damage)
+    {
+        TakeDamage(damage);
+    }
+
     /// <summary>Rend des PV sans dépasser le maximum.</summary>
     public void Heal(int amount)
     {
@@ -150,7 +155,9 @@ public abstract class Combattant : MonoBehaviour
     {
         hpInitialized = true;
         currentHp = MaxHealth;
-        if (healthBar != null) healthBar.Refresh(currentHp, MaxHealth);
+
+        if (healthBar != null)
+            healthBar.Refresh(currentHp, MaxHealth);
     }
 
     protected virtual void Die()
