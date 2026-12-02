@@ -5,6 +5,8 @@
 --  Ces triggers sont un filet de sécurité côté base : même si un client
 --  ou le serveur envoie des données incohérentes, la base les refuse.
 --  Les messages d'erreur sont en français pour faciliter le débogage.
+--  PostgreSQL exécute les triggers d'une table par ordre alphabétique :
+--  a_phase_verifier passe donc avant les vérifications de budget.
 -- =====================================================================
 
 BEGIN;
@@ -36,7 +38,54 @@ END;
 $$;
 
 -- ---------------------------------------------------------------------
---  Placement d'un bâtiment (phase 1)
+--  Phase : on ne modifie un village ou une armée qu'en préparation,
+--  on ne déploie qu'en attaque. Verrouille aussi la ligne de la manche
+--  pour que deux ajouts simultanés ne contournent pas le budget.
+-- ---------------------------------------------------------------------
+CREATE FUNCTION trg_verifier_phase()
+RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_manche_id  BIGINT;
+    v_phase      VARCHAR;
+    v_attendue   VARCHAR := TG_ARGV[0];
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        v_manche_id := OLD.manche_id;
+    ELSE
+        v_manche_id := NEW.manche_id;
+    END IF;
+
+    SELECT phase INTO v_phase FROM manche WHERE id = v_manche_id FOR UPDATE;
+
+    IF v_phase IS DISTINCT FROM v_attendue THEN
+        RAISE EXCEPTION 'Action impossible sur "%" : la manche % est en phase "%" (phase attendue : "%")',
+            TG_TABLE_NAME, v_manche_id, v_phase, v_attendue;
+    END IF;
+
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER a_phase_verifier
+    BEFORE INSERT OR UPDATE OR DELETE ON batiment_place
+    FOR EACH ROW EXECUTE FUNCTION trg_verifier_phase('preparation');
+
+-- Le sujet place le choix des unités en phase de préparation.
+-- Si l'équipe décide de le faire en phase d'attaque : remplacer 'preparation' par 'attaque'.
+CREATE TRIGGER a_phase_verifier
+    BEFORE INSERT OR UPDATE OR DELETE ON composition_armee
+    FOR EACH ROW EXECUTE FUNCTION trg_verifier_phase('preparation');
+
+CREATE TRIGGER a_phase_verifier
+    BEFORE INSERT OR UPDATE OR DELETE ON deploiement
+    FOR EACH ROW EXECUTE FUNCTION trg_verifier_phase('attaque');
+
+-- ---------------------------------------------------------------------
+--  Placement d'un bâtiment (phase de préparation)
 --   - le joueur participe à la partie
 --   - le bâtiment tient entièrement dans la grille
 --   - il ne chevauche aucun autre bâtiment du même village
@@ -115,7 +164,7 @@ CREATE TRIGGER batiment_place_verifier
     FOR EACH ROW EXECUTE FUNCTION trg_batiment_place_verifier();
 
 -- ---------------------------------------------------------------------
---  Composition de l'armée (phase 2)
+--  Composition de l'armée
 --   - le joueur participe à la partie
 --   - le coût total de l'armée ne dépasse pas ressources_unites
 -- ---------------------------------------------------------------------
@@ -155,7 +204,42 @@ CREATE TRIGGER composition_armee_verifier
     FOR EACH ROW EXECUTE FUNCTION trg_composition_armee_verifier();
 
 -- ---------------------------------------------------------------------
---  Déploiement d'une unité (phase 2)
+--  Recrutement : une unité qui demande un bâtiment (archer -> stand de
+--  tir...) n'est recrutable que si ce bâtiment est dans son village.
+-- ---------------------------------------------------------------------
+CREATE FUNCTION trg_composition_armee_batiment_requis()
+RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_unite     type_unite;
+    v_batiment  type_batiment;
+BEGIN
+    SELECT * INTO v_unite FROM type_unite WHERE id = NEW.type_unite_id;
+
+    IF v_unite.batiment_requis_id IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM batiment_place
+        WHERE manche_id = NEW.manche_id
+          AND joueur_id = NEW.joueur_id
+          AND type_batiment_id = v_unite.batiment_requis_id
+    ) THEN
+        SELECT * INTO v_batiment FROM type_batiment WHERE id = v_unite.batiment_requis_id;
+        RAISE EXCEPTION 'L''unité "%" nécessite le bâtiment "%" dans le village', v_unite.nom, v_batiment.nom;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER composition_armee_batiment_requis
+    BEFORE INSERT OR UPDATE ON composition_armee
+    FOR EACH ROW EXECUTE FUNCTION trg_composition_armee_batiment_requis();
+
+-- ---------------------------------------------------------------------
+--  Déploiement d'une unité (phase d'attaque)
 --   - le joueur participe à la partie
 --   - la position est dans la grille
 --   - le joueur possède encore une unité de ce type dans son armée
@@ -245,6 +329,57 @@ CREATE TRIGGER manche_verifier
     BEFORE INSERT OR UPDATE ON manche
     FOR EACH ROW EXECUTE FUNCTION trg_manche_verifier();
 
+-- ---------------------------------------------------------------------
+--  Changement de phase d'une manche
+--   - uniquement dans l'ordre preparation -> attaque -> terminee
+--   - pour passer en attaque, chaque village doit avoir son bâtiment principal
+--   - en passant à terminee, date_fin est remplie automatiquement
+-- ---------------------------------------------------------------------
+CREATE FUNCTION trg_manche_phase_verifier()
+RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_partie  partie;
+    v_joueur  BIGINT;
+BEGIN
+    IF NEW.phase = OLD.phase THEN
+        RETURN NEW;
+    END IF;
+
+    IF NOT ((OLD.phase = 'preparation' AND NEW.phase = 'attaque')
+         OR (OLD.phase = 'attaque'     AND NEW.phase = 'terminee')) THEN
+        RAISE EXCEPTION 'Passage de phase impossible : "%" -> "%"', OLD.phase, NEW.phase;
+    END IF;
+
+    IF NEW.phase = 'attaque' THEN
+        SELECT * INTO v_partie FROM partie WHERE id = NEW.partie_id;
+
+        FOREACH v_joueur IN ARRAY ARRAY[v_partie.joueur1_id, v_partie.joueur2_id] LOOP
+            IF NOT EXISTS (
+                SELECT 1
+                FROM batiment_place b
+                JOIN type_batiment t ON t.id = b.type_batiment_id
+                WHERE b.manche_id = NEW.id
+                  AND b.joueur_id = v_joueur
+                  AND t.est_principal
+            ) THEN
+                RAISE EXCEPTION 'Le joueur % n''a pas placé son bâtiment principal : passage en attaque impossible', v_joueur;
+            END IF;
+        END LOOP;
+    END IF;
+
+    IF NEW.phase = 'terminee' AND NEW.date_fin IS NULL THEN
+        NEW.date_fin := now();
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER manche_phase_verifier
+    BEFORE UPDATE OF phase ON manche
+    FOR EACH ROW EXECUTE FUNCTION trg_manche_phase_verifier();
+
 -- =====================================================================
 --  Vues
 -- =====================================================================
@@ -262,24 +397,83 @@ FROM joueur j
 LEFT JOIN partie p ON j.id IN (p.joueur1_id, p.joueur2_id)
 GROUP BY j.id;
 
--- Village d'un joueur sur une manche, avec les caractéristiques des bâtiments
--- (utile au pathfinding et à l'affichage côté Unity)
+-- Village d'un joueur sur une manche (affichage et calcul de trajet)
 CREATE VIEW v_village AS
 SELECT
     b.manche_id,
     b.joueur_id,
-    b.id          AS batiment_id,
+    b.id            AS batiment_id,
     t.code,
     t.nom,
+    t.categorie,
     b.x,
     b.y,
     t.largeur,
     t.hauteur,
     t.pv,
-    t.degats,
+    t.degats_unite,
+    t.delai_attaque,
     t.portee,
-    t.est_principal
+    t.est_principal,
+    t.bloque_passage,
+    t.compte_destruction
 FROM batiment_place b
 JOIN type_batiment t ON t.id = b.type_batiment_id;
+
+-- Catalogue complet au format JSON, lu par Unity (Assets/Data/catalogue.json).
+-- Les clés reprennent exactement les noms des champs C# de UnitData / BuildingData.
+-- Les valeurs NULL sont remplacées ("" ou 0) car JsonUtility ne gère pas null.
+CREATE VIEW v_catalogue_json AS
+SELECT jsonb_pretty(jsonb_build_object(
+    'unites', (
+        SELECT coalesce(jsonb_agg(jsonb_build_object(
+            'code',                 u.code,
+            'nom',                  u.nom,
+            'description',          u.description,
+            'cout',                 u.cout,
+            'pv',                   u.pv,
+            'degatsUnite',          u.degats_unite,
+            'degatsBatiment',       u.degats_batiment,
+            'soin',                 u.soin,
+            'delaiAttaque',         u.delai_attaque,
+            'vitesse',              u.vitesse,
+            'portee',               u.portee,
+            'typeCible',            u.type_cible,
+            'cibleBatimentPrefere', coalesce(bc.code, ''),
+            'batimentRequis',       coalesce(br.code, ''),
+            'traverseRemparts',     u.traverse_remparts
+        ) ORDER BY u.id), '[]'::jsonb)
+        FROM type_unite u
+        LEFT JOIN type_batiment bc ON bc.id = u.cible_preferee_id
+        LEFT JOIN type_batiment br ON br.id = u.batiment_requis_id
+    ),
+    'batiments', (
+        SELECT coalesce(jsonb_agg(jsonb_build_object(
+            'code',              b.code,
+            'nom',               b.nom,
+            'description',       b.description,
+            'categorie',         b.categorie,
+            'cout',              b.cout,
+            'pv',                b.pv,
+            'largeur',           b.largeur,
+            'hauteur',           b.hauteur,
+            'degatsUnite',       b.degats_unite,
+            'delaiAttaque',      b.delai_attaque,
+            'portee',            b.portee,
+            'estPrincipal',      b.est_principal,
+            'maxParVillage',     coalesce(b.max_par_village, 0),   -- 0 = illimité
+            'bloquePassage',     b.bloque_passage,
+            'compteDestruction', b.compte_destruction,
+            'gainRessources',    b.gain_ressources,
+            'butinSiDetruit',    b.butin_si_detruit,
+            'uniteDefense',      coalesce(ud.code, ''),
+            'nbDefenseurs',      b.nb_defenseurs
+        ) ORDER BY b.id), '[]'::jsonb)
+        FROM type_batiment b
+        LEFT JOIN type_unite ud ON ud.id = b.unite_defense_id
+    )
+)) AS catalogue;
+
+COMMENT ON VIEW v_catalogue_json IS 'Export du catalogue vers Unity (Assets/Data/catalogue.json)';
 
 COMMIT;
