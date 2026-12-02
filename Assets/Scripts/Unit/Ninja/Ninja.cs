@@ -2,14 +2,46 @@ using UnityEngine;
 
 public class Ninja : UnitObject
 {
+    [Header("Projectile")]
     [SerializeField] private Shuriken shurikenPrefab;
     [SerializeField, Min(0.1f)] private float shurikenSpeed = 10f;
 
-    private float meleeRange = 1f;
+    [Header("Camouflage")]
+    [SerializeField, Min(0f)] private float camouflageDelay = 2f;
+
+    private const float MeleeRange = 1f;
+
+    private float timeSinceLastAttack;
+    private bool isCamouflaged;
+
+    private SpriteRenderer[] spriteRenderers;
+
+    public override bool IsTargetable => !isCamouflaged;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        spriteRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+    }
+
+    protected override void Update()
+    {
+        if (IsDead())
+            return;
+
+        base.Update();
+
+        timeSinceLastAttack += Time.deltaTime;
+
+        if (!isCamouflaged && timeSinceLastAttack >= camouflageDelay)
+        {
+            EnterCamouflage();
+        }
+    }
 
     protected override Combattant FindTarget()
     {
-        // Le taunt est prioritaire.
         UnitObject taunted = GetTauntedTarget();
 
         if (taunted != null &&
@@ -20,70 +52,57 @@ public class Ninja : UnitObject
             return taunted;
         }
 
-        // Le Ninja privilégie d'abord les unités ennemies.
-        Combattant unit =
-            FindClosestEnemy(c => !c.IsBuilding);
+        Combattant unit = FindClosestEnemy(c => !c.IsBuilding);
 
         if (unit != null)
             return unit;
 
-        // Puis les bâtiments.
         return FindClosestEnemy(c => c.IsBuilding);
     }
 
-    protected override void Attack(
-        Combattant attackTarget)
+    protected override void Attack(Combattant attackTarget)
     {
-        if (attackTarget == null ||
-            !attackTarget.IsAlive)
-        {
+        if (attackTarget == null || !attackTarget.IsAlive)
             return;
-        }
 
-        // Attaque au corps à corps contre une unité.
+        ExitCamouflage();
+
+        timeSinceLastAttack = 0f;
+
         if (attackTarget is UnitObject unit &&
-            unit.DistanceFrom(AimPoint) <= meleeRange)
+            unit.DistanceFrom(AimPoint) <= MeleeRange)
         {
             AttackWithDagger(unit);
         }
         else
         {
-            // Sinon : shuriken.
             AttackWithShuriken(attackTarget);
         }
     }
 
-    private void AttackWithDagger(
-        UnitObject target)
+    private void AttackWithDagger(UnitObject target)
     {
         if (target == null || !target.IsAlive)
             return;
 
-        target.TakeDamage(
-            GetAtkOnEnemy()
-        );
+        target.TakeDamage(GetAtkOnEnemy());
 
         Debug.Log(
             GetName() +
             " attaque " +
             target.GetName() +
-            " avec sa dague."
+            " avec son poignard."
         );
     }
 
-    private void AttackWithShuriken(
-        Combattant attackTarget)
+    private void AttackWithShuriken(Combattant attackTarget)
     {
-        if (attackTarget == null ||
-            !attackTarget.IsAlive)
-        {
+        if (attackTarget == null || !attackTarget.IsAlive)
             return;
-        }
 
-        int damage =
-            attackTarget.IsBuilding
-                ? GetAtkOnBuilding()
-                : GetAtkOnEnemy() / 2;
+        int damage = attackTarget.IsBuilding
+            ? GetAtkOnBuilding()
+            : GetAtkOnEnemy() / 2;
 
         Projectile.Spawn(
             shurikenPrefab,
@@ -101,5 +120,43 @@ public class Ninja : UnitObject
             attackTarget.name +
             "."
         );
+    }
+
+    private void EnterCamouflage()
+    {
+        isCamouflaged = true;
+
+        foreach (SpriteRenderer spriteRenderer in spriteRenderers)
+        {
+            if (spriteRenderer != null)
+                spriteRenderer.enabled = false;
+        }
+
+        Debug.Log(GetName() + " devient invisible.");
+    }
+
+    private void ExitCamouflage()
+    {
+        if (!isCamouflaged)
+            return;
+
+        isCamouflaged = false;
+
+        foreach (SpriteRenderer spriteRenderer in spriteRenderers)
+        {
+            if (spriteRenderer != null)
+                spriteRenderer.enabled = true;
+        }
+
+        Debug.Log(GetName() + " sort du camouflage.");
+    }
+
+    public override void TakeDamage(int damage)
+    {
+        ExitCamouflage();
+
+        timeSinceLastAttack = 0f;
+
+        base.TakeDamage(damage);
     }
 }
