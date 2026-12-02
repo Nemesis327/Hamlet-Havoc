@@ -25,7 +25,6 @@ public class TrapBuilding : BuildingObject
     private Color[] baseColors = new Color[0];
     private float fuseTimer = -1f;
 
-    public override bool IsTargetable => false;
     public override bool CountsForScore => false;
 
     /// <summary>

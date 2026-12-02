@@ -57,7 +57,7 @@ public class Ninja : UnitObject
         if (unit != null)
             return unit;
 
-        return FindClosestEnemy(c => c.IsBuilding);
+        return FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
     }
 
     protected override void Attack(Combattant attackTarget)
@@ -150,6 +150,26 @@ public class Ninja : UnitObject
 
         Debug.Log(GetName() + " sort du camouflage.");
     }
+
+    /*private void DetectTraps()
+    {
+        foreach (Combattant combattant in Combattant.All)
+        {
+            if (!(combattant is TrapBuilding trap))
+                continue;
+
+            if (!trap.IsAlive)
+                continue;
+
+            if (trap.TeamId == TeamId)
+                continue;
+
+            if (trap.DistanceFrom(AimPoint) > trapDetectionRadius)
+                continue;
+
+            trap.DisableTrap();
+        }
+    }*/
 
     public override void TakeDamage(int damage)
     {
