@@ -2,14 +2,17 @@ using UnityEngine;
 
 public class MedecinDePeste : UnitObject
 {
-    [Header("Bonus")]
+    [Header("Buff")]
     [SerializeField] private float atkMultiplierTemp = 1.5f;
-    [SerializeField] private float atkSpeedMultiplierTemp = 0.5f;
-    [SerializeField] private float moveSpeedMultiplierTemp = 1.5f;
+    [SerializeField] private float atkSpeedMultiplierTemp = 0.8f;
+    [SerializeField] private float moveSpeedMultiplierTemp = 1.2f;
     [SerializeField] private float hpMultiplierTemp = 1.5f;
     [SerializeField] private float buffDuration = 30f;
 
-    /// <summary>Règle le bonus donné (le délai d'attaque est multiplié : 0,8 = attaque plus souvent).</summary>
+    /// <summary>
+    /// Modifie le bonus donné par le médecin.
+    /// atkDelay : 0.8 = attaque 20% plus rapidement.
+    /// </summary>
     public void SetBuff(float atk, float atkDelay, float moveSpeed, float hp, float duration)
     {
         if (atk <= 0f || atkDelay <= 0f || moveSpeed <= 0f || hp <= 0f || duration <= 0f) return;
@@ -22,21 +25,51 @@ public class MedecinDePeste : UnitObject
 
     public override string GetStatsDescription()
     {
-        return base.GetStatsDescription() + "\nBonus aux alliés (" + buffDuration.ToString("0") + " s) : dégâts x"
-               + (atkMultiplierTemp / atkSpeedMultiplierTemp).ToString("0.#") + ", PV x" + hpMultiplierTemp.ToString("0.##");
+        return base.GetStatsDescription()
+               + "\nBonus aux alliés ("
+               + buffDuration.ToString("0")
+               + " s) : dégâts x"
+               + (atkMultiplierTemp / atkSpeedMultiplierTemp).ToString("0.#")
+               + ", PV x"
+               + hpMultiplierTemp.ToString("0.##");
     }
 
-    /// <summary>Allié le plus proche qui n'a pas encore de bonus.</summary>
-    protected override Combattant FindTarget() => FindClosestAlly(ally => !ally.IsBuffed());
+    /// <summary>
+    /// Le médecin cherche l'allié le plus proche qui n'a pas encore de buff.
+    /// </summary>
+    protected override Combattant FindTarget()
+    {
+        return FindClosestAlly(
+            ally => !ally.IsBuffed()
+        );
+    }
 
-    protected override bool IsValidTarget(Combattant candidate) =>
-        base.IsValidTarget(candidate) && candidate is UnitObject ally && !ally.IsBuffed();
+    /// <summary>
+    /// Une cible valide pour le médecin doit être un allié non buffé.
+    /// </summary>
+    protected override bool IsValidTarget(Combattant candidate)
+    {
+        return candidate is UnitObject ally &&
+               ally != this &&
+               ally.IsAlive &&
+               !ally.IsBuffed() &&
+               ally.TeamId == TeamId;
+    }
 
     protected override void Attack(Combattant attackTarget)
     {
-        GiveBonus((UnitObject)attackTarget);
+        if (!(attackTarget is UnitObject ally))
+            return;
 
-        // Le médecin cherche une nouvelle cible
+        if (ally.IsDead() || ally.IsBuffed())
+        {
+            ClearTarget();
+            return;
+        }
+
+        GiveBonus(ally);
+
+        // Le médecin cherchera un nouvel allié.
         ClearTarget();
     }
 
@@ -51,7 +84,9 @@ public class MedecinDePeste : UnitObject
         );
 
         Debug.Log(
-            GetName() + " donne tous ses bonus à " + ally.GetName()
+            GetName() +
+            " donne tous ses bonus à " +
+            ally.GetName()
         );
     }
 }

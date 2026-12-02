@@ -4,17 +4,43 @@ public class Ninja : UnitObject
 {
     [SerializeField] private Shuriken shurikenPrefab;
     [SerializeField, Min(0.1f)] private float shurikenSpeed = 10f;
+
     private float meleeRange = 1f;
 
-    /// <summary>Les unités ennemies sont prioritaires sur les bâtiments.</summary>
     protected override Combattant FindTarget()
     {
-        Combattant unit = FindClosestEnemy(c => !c.IsBuilding);
-        return unit != null ? unit : FindClosestEnemy(c => c.IsBuilding);
+        // Le taunt est prioritaire.
+        UnitObject taunted = GetTauntedTarget();
+
+        if (taunted != null &&
+            !taunted.IsDead() &&
+            taunted.TeamId != TeamId &&
+            taunted.IsTargetable)
+        {
+            return taunted;
+        }
+
+        // Le Ninja privilégie d'abord les unités ennemies.
+        Combattant unit =
+            FindClosestEnemy(c => !c.IsBuilding);
+
+        if (unit != null)
+            return unit;
+
+        // Puis les bâtiments.
+        return FindClosestEnemy(c => c.IsBuilding);
     }
 
-    protected override void Attack(Combattant attackTarget)
+    protected override void Attack(
+        Combattant attackTarget)
     {
+        if (attackTarget == null ||
+            !attackTarget.IsAlive)
+        {
+            return;
+        }
+
+        // Attaque au corps à corps contre une unité.
         if (attackTarget is UnitObject unit &&
             unit.DistanceFrom(AimPoint) <= meleeRange)
         {
@@ -22,28 +48,42 @@ public class Ninja : UnitObject
         }
         else
         {
+            // Sinon : shuriken.
             AttackWithShuriken(attackTarget);
         }
     }
 
-    private void AttackWithDagger(UnitObject unit)
+    private void AttackWithDagger(
+        UnitObject target)
     {
-        unit.TakeDamage(GetAtkOnEnemy());
+        if (target == null || !target.IsAlive)
+            return;
+
+        target.TakeDamage(
+            GetAtkOnEnemy()
+        );
 
         Debug.Log(
-            GetName() + " attaque " +
-            unit.GetName() +
-            " avec sa dague pour " +
-            GetAtkOnEnemy() +
-            " dégâts."
+            GetName() +
+            " attaque " +
+            target.GetName() +
+            " avec sa dague."
         );
     }
 
-    private void AttackWithShuriken(Combattant attackTarget)
+    private void AttackWithShuriken(
+        Combattant attackTarget)
     {
-        int damage = attackTarget.IsBuilding
-            ? GetAtkOnBuilding()
-            : GetAtkOnEnemy() / 2;
+        if (attackTarget == null ||
+            !attackTarget.IsAlive)
+        {
+            return;
+        }
+
+        int damage =
+            attackTarget.IsBuilding
+                ? GetAtkOnBuilding()
+                : GetAtkOnEnemy() / 2;
 
         Projectile.Spawn(
             shurikenPrefab,
@@ -56,11 +96,10 @@ public class Ninja : UnitObject
         );
 
         Debug.Log(
-            GetName() + " lance un shuriken sur " +
+            GetName() +
+            " lance un shuriken sur " +
             attackTarget.name +
-            " pour " +
-            damage +
-            " dégâts."
+            "."
         );
     }
 }

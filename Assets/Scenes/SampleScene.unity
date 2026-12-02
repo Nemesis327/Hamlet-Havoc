@@ -17166,8 +17166,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   grid: {fileID: 466212499}
-  placementSystem: {fileID: 2054429818}
-  unitPlacementSystem: {fileID: 2054429819}
+  placementSystem: {fileID: 0}
+  unitPlacementSystem: {fileID: 0}
   available: {r: 1, g: 1, b: 1, a: 0.5019608}
   unavailable: {r: 0.7607843, g: 0.11764706, b: 0.02745098, a: 0.5019608}
   neutral: {r: 1, g: 1, b: 1, a: 0.15}
@@ -17461,8 +17461,8 @@ MonoBehaviour:
   width: 40
   height: 40
   origin: {x: 0, y: 0}
-  grid: {fileID: 466212499}
-  terrainTilemap: {fileID: 1165121571}
+  grid: {fileID: 0}
+  terrainTilemap: {fileID: 0}
   restrictedGrassTint: {r: 0.28, g: 0.48, b: 0.24, a: 1}
 --- !u!4 &2054429817
 Transform:
