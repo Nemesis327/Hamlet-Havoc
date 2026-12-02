@@ -22,7 +22,7 @@ psql -v ON_ERROR_STOP=1 \
 	GRANT USAGE ON SCHEMA public TO :"user_jeu";
 
 	-- Catalogue et vues : lecture seule
-	GRANT SELECT ON type_batiment, type_unite, v_classement, v_village TO :"user_jeu";
+	GRANT SELECT ON type_batiment, type_unite, v_classement, v_village, v_catalogue_json TO :"user_jeu";
 
 	-- Données de jeu : lecture, ajout, modification (pas de suppression)
 	GRANT SELECT, INSERT, UPDATE ON
