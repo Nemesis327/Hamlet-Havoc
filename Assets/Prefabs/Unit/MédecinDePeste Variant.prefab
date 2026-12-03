@@ -177,21 +177,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52a0bfcc8dcea7d45ad5dbf185ce484e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unit::MedecinDePeste
-  teamId: 1
+  combattantName: "M\xE9decin de peste"
+  description: "Un m\xE9decin testant ses substances sur ces alli\xE9s, les rendant temporairement plus fort."
+  combattantSprite: {fileID: -6189710116168414636, guid: 55cf1b93169da9641b3dcfb8f09b2879, type: 3}
+  teamId: 0
   armor: 0
-  showHealthBar: 1
-  unitName: "M\xE9decin de peste"
-  description: 
-  unitSprite: {fileID: -6189710116168414636, guid: 55cf1b93169da9641b3dcfb8f09b2879, type: 3}
-  price: 100
+  showHealthBar: 0
+  price: 175
   targetType: 0
   housingSpace: 1
-  unitHpMax: 180
+  unitHpMax: 175
   unitAtkOnEnemy: 0
   unitAtkOnBuilding: 0
   unitAtkSpeed: 1
-  unitMoveSpeed: 2.5
-  unitRange: 1.5
+  unitMoveSpeed: 2
+  unitRange: 1
+  unitIdPlayer: 0
   corpseDuration: 4
   atkMultiplierTemp: 1.1
   atkSpeedMultiplierTemp: 0.85
