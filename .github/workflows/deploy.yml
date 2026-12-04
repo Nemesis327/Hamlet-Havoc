@@ -45,8 +45,9 @@ jobs:
       - name: Déployer
         run: docker compose up -d --force-recreate --remove-orphans --wait --wait-timeout 120
 
+      # /api/health répond 503 si PostgreSQL ou Redis est injoignable (/health ne teste que nginx)
       - name: Vérifier le service (TLS + CA interne)
-        run: curl -fsS --cacert /etc/sae-but3/tls/ca.crt https://10.1.136.46/health
+        run: curl -fsS --cacert /etc/sae-but3/tls/ca.crt https://10.1.136.46/api/health
 
       - name: Nettoyer les anciennes images
         if: always()

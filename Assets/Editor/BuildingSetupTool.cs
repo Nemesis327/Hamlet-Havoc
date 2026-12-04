@@ -24,8 +24,8 @@ public static class BuildingSetupTool
     private const string OldElixirPath = BuildingFolder + "Elexir.prefab";
     private const string BanquePath = BuildingFolder + "Banque.prefab";
     private const string CanonPath = BuildingFolder + "Canon.prefab";
-    private const string RempartPath = "Assets/Prefabs/Rempart.prefab";
-    private const string BombePath = "Assets/Prefabs/Bombe.prefab";
+    private const string RempartPath = "Assets/Prefabs/Building/Rempart.prefab";
+    private const string BombePath = "Assets/Prefabs/Building/Bombe.prefab";
 
     private static readonly string[] SpriteNames = { "Maison", "Banque", "Ferme", "Canon", "Rempart", "Bombe" };
 

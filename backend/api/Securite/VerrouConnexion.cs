@@ -24,7 +24,7 @@ public sealed class VerrouConnexion(IConnectionMultiplexer redis)
     public async Task<TimeSpan?> Tenter(string identifiant, long? joueurId)
     {
         var r = (RedisResult[])(await redis.GetDatabase().ScriptEvaluateAsync(LuaTenter,
-            [Cle(identifiant, joueurId)], [(long)Duree.TotalSeconds]))!;
+            [Cle(identifiant, joueurId)], [(long)Duree.TotalSeconds, MaxEchecs]))!;
         return (long)r[0] > MaxEchecs ? TimeSpan.FromSeconds((long)r[1]) : null;
     }
 
