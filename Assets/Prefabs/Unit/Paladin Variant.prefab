@@ -219,10 +219,18 @@ MonoBehaviour:
   price: 100
   targetType: 3
   housingSpace: 2
+  requiredArenas: 0
   unitHpMax: 380
   unitAtkOnEnemy: 35
   unitAtkOnBuilding: 35
   unitAtkSpeed: 1
   unitMoveSpeed: 2.2
   unitRange: 1
+  unitIdPlayer: 0
   corpseDuration: 4
+  defensiveDelay: 1
+  defensiveDamageReduction: 0.7
+  offensiveRadius: 3
+  offensiveAttackBonus: 5
+  offensiveArmorBonus: 2
+  projectileDamageReduction: 0.3

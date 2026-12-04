@@ -60,6 +60,8 @@ public class MatchScreens : MonoBehaviour
         "Égalité parfaite : la manche est rejouée (villages restaurés, argent gardé, même ration, ni dotation ni bonus).\n\n" +
         "<b>Secret</b> : un écran de transition cache le jeu entre les joueurs ; les bombes adverses restent invisibles " +
         "jusqu'à ce qu'une troupe les déclenche. Les remparts ne bloquent pas les troupes.\n\n" +
+        "<b>Arènes</b> (300, 2 maximum) : seuls l'Archer et le Paladin sont disponibles d'office. " +
+        "La 1re arène débloque le Clown et le Médecin de peste, la 2e le Ninja et le Prêtre.\n\n" +
         "<b>Économie</b> : +400 d'argent par manche, +120 par Banque ; ration de 400 à 550 de nourriture, +70 par Ferme ; " +
         "le perdant de la manche précédente reçoit +150 d'argent et +50 de nourriture. " +
         "Un producteur détruit ne verse que la moitié la fois suivante.";

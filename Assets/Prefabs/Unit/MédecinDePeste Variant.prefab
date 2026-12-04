@@ -186,12 +186,14 @@ MonoBehaviour:
   price: 100
   targetType: 0
   housingSpace: 1
+  requiredArenas: 1
   unitHpMax: 180
   unitAtkOnEnemy: 0
   unitAtkOnBuilding: 0
   unitAtkSpeed: 1
   unitMoveSpeed: 2.5
   unitRange: 1.5
+  unitIdPlayer: 0
   corpseDuration: 4
   atkMultiplierTemp: 1.1
   atkSpeedMultiplierTemp: 0.85

@@ -243,7 +243,9 @@ public class RecruitmentScreen : MonoBehaviour
     private void Recruit(UnitObject unit)
     {
         if (!IsOpen || army == null || PlacementCoordinator.InputLocked) return;
-        if (!army.TryRecruit(unit, money))
+        if (!army.IsUnlocked(unit))
+            Feedback.Refuse("Troupe verrouillée : il vous faut " + unit.ArenaRequirement + ".");
+        else if (!army.TryRecruit(unit, money))
             Feedback.Refuse("Pas assez de nourriture : " + unit.GetPrice() + " requis.");
     }
 
@@ -268,9 +270,11 @@ public class RecruitmentScreen : MonoBehaviour
         foreach (Card card in cards)
         {
             int count = army != null ? army.CountOf(card.Unit) : 0;
-            bool affordable = food >= card.Unit.GetPrice();
+            bool unlocked = army == null || army.IsUnlocked(card.Unit);
+            bool affordable = unlocked && food >= card.Unit.GetPrice();
             card.Count.text = count > 0 ? "x" + count : "";
             card.Group.alpha = affordable || count > 0 ? 1f : 0.5f;
+            card.Price.text = unlocked ? card.Unit.GetPrice() + " nourriture" : "Requis : " + card.Unit.ArenaRequirement;
             card.Price.color = affordable ? foodColor : new Color(1f, 0.35f, 0.35f);
             card.Plus.interactable = affordable;
             card.Minus.interactable = count > 0;
@@ -290,7 +294,8 @@ public class RecruitmentScreen : MonoBehaviour
 
         detailsTitle.text = DisplayName(unit);
         string description = unit.GetDescription();
-        detailsBody.text = (string.IsNullOrWhiteSpace(description) ? "" : "<i>" + description + "</i>\n\n")
+        string requirement = unit.RequiredArenas > 0 ? "<color=#FFD24D>Nécessite " + unit.ArenaRequirement + "</color>\n" : "";
+        detailsBody.text = requirement + (string.IsNullOrWhiteSpace(description) ? "" : "<i>" + description + "</i>\n\n")
                            + unit.GetStatsDescription();
     }
 
