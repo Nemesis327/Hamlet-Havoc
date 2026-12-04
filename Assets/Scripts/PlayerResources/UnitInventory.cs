@@ -83,10 +83,17 @@ public class UnitInventory : MonoBehaviour
         return count;
     }
 
-    /// <summary>Achète une troupe avec la nourriture. Faux si la nourriture ne suffit pas.</summary>
+    /// <summary>
+    /// Vrai si les arènes du joueur permettent de recruter cette unité
+    /// (sans <see cref="PlayerEconomy"/> sur l'armée, rien n'est verrouillé).
+    /// </summary>
+    public bool IsUnlocked(UnitObject unit) =>
+        unit != null && (!TryGetComponent(out PlayerEconomy economy) || economy.IsUnlocked(unit));
+
+    /// <summary>Achète une troupe avec la nourriture. Faux si elle est verrouillée ou si la nourriture ne suffit pas.</summary>
     public bool TryRecruit(UnitObject unit, Money money)
     {
-        if (unit == null || money == null || money.GetFood() < unit.GetPrice()) return false;
+        if (unit == null || money == null || !IsUnlocked(unit) || money.GetFood() < unit.GetPrice()) return false;
         money.LoseFood(unit.GetPrice());
         AddUnitInInventory(unit);
         return true;

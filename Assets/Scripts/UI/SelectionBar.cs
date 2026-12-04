@@ -73,6 +73,22 @@ public class SelectionBar : MonoBehaviour
     private TextMeshProUGUI infoBody;
     private TextMeshProUGUI goldLabel;
     private TextMeshProUGUI foodLabel;
+    private UnitPreviewStrip infoPreview;
+
+    private const float InfoWidth = 320f;
+    private const float InfoHeight = 260f;
+
+    /// <summary>Arènes du joueur actif.</summary>
+    public int OwnedArenas => army != null && army.TryGetComponent(out PlayerEconomy economy) ? economy.ArenaCount : 0;
+
+    /// <summary>Unités dont le nombre d'arènes requis est entre <paramref name="from"/> et <paramref name="to"/> compris.</summary>
+    public List<UnitObject> UnitsUnlockedByArenas(int from, int to)
+    {
+        List<UnitObject> units = new List<UnitObject>();
+        foreach (UnitObject unit in unitPrefabs)
+            if (unit != null && unit.RequiredArenas >= from && unit.RequiredArenas <= to) units.Add(unit);
+        return units;
+    }
 
     private void Start()
     {
@@ -88,6 +104,7 @@ public class SelectionBar : MonoBehaviour
         gameRules = rulesObject != null ? rulesObject.GetComponent<GameRules>() : FindAnyObjectByType<GameRules>();
 
         Build();
+        ArenaHoverPreview.Create(this, placementSystem);
         shownTurn = CurrentTurn();
         RefreshTabs();
         PlacementCoordinator.SelectionChanged += RefreshSelection;
@@ -327,7 +344,7 @@ public class SelectionBar : MonoBehaviour
         infoPanel = background.rectTransform;
         infoPanel.anchorMin = infoPanel.anchorMax = new Vector2(0f, 1f);
         infoPanel.pivot = new Vector2(0.5f, 0f);
-        infoPanel.sizeDelta = new Vector2(320f, 260f);
+        infoPanel.sizeDelta = new Vector2(InfoWidth, InfoHeight);
         background.gameObject.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.15f);
 
         infoTitle = UIFactory.CreateText("Title", infoPanel, "", 22f, Color.white, TextAlignmentOptions.TopLeft, FontStyles.Bold);
@@ -337,6 +354,14 @@ public class SelectionBar : MonoBehaviour
         infoBody.textWrappingMode = TextWrappingModes.Normal;
         infoBody.overflowMode = TextOverflowModes.Overflow;
         UIFactory.Stretch(infoBody.rectTransform, 14f, 14f, 42f, 10f);
+
+        infoPreview = UnitPreviewStrip.Create(infoPanel);
+        RectTransform previewRect = (RectTransform)infoPreview.transform;
+        previewRect.anchorMin = new Vector2(0f, 0f);
+        previewRect.anchorMax = new Vector2(1f, 0f);
+        previewRect.pivot = new Vector2(0.5f, 0f);
+        previewRect.sizeDelta = new Vector2(-28f, UnitPreviewStrip.Height);
+        previewRect.anchoredPosition = new Vector2(0f, 8f);
 
         infoPanel.gameObject.SetActive(false);
     }
@@ -358,6 +383,8 @@ public class SelectionBar : MonoBehaviour
     /// <summary>Troupes de ce type encore à placer (armée achetée en préparation).</summary>
     private int TroopsLeft(UnitObject unit) => army != null ? army.CountOf(unit) : 0;
 
+    private bool IsUnlocked(UnitObject unit) => army == null || army.IsUnlocked(unit);
+
     private void OnButtonClicked(SelectionButton button)
     {
         if (PlacementCoordinator.InputLocked) return;
@@ -366,6 +393,11 @@ public class SelectionBar : MonoBehaviour
             Feedback.Refuse(button.Item is UnitObject
                 ? "Les troupes s'achètent en préparation et se posent pendant votre attaque."
                 : "Les bâtiments se construisent pendant votre phase de construction.");
+            return;
+        }
+        if (button.Item is UnitObject locked && !IsUnlocked(locked))
+        {
+            Feedback.Refuse("Troupe verrouillée : il vous faut " + locked.ArenaRequirement + ".");
             return;
         }
         if (button.Item is UnitObject troop && TroopsLeft(troop) <= 0)
@@ -433,9 +465,11 @@ public class SelectionBar : MonoBehaviour
             if (button.Item is UnitObject unit)
             {
                 // Pendant l'attaque, la carte montre le nombre de troupes à placer au lieu du prix.
+                // Une troupe verrouillée montre le nombre d'arènes nécessaires.
                 int left = TroopsLeft(unit);
-                button.SetPriceText(attacking ? "x" + left : unit.GetPrice().ToString());
-                button.SetAffordable(IsAvailableNow(button) && left > 0);
+                bool unlocked = IsUnlocked(unit);
+                button.SetPriceText(!unlocked ? unit.ArenaRequirement : attacking ? "x" + left : unit.GetPrice().ToString());
+                button.SetAffordable(unlocked && IsAvailableNow(button) && left > 0);
             }
             else
                 button.SetAffordable(IsAvailableNow(button) && gold >= button.Price);
@@ -457,11 +491,13 @@ public class SelectionBar : MonoBehaviour
             UnitObject unit = (UnitObject)button.Item;
             title = Display(unit.GetName(), unit.name);
             body = "<color=#8CE659>Unité  •  " + unit.GetPrice() + " nourriture</color>\n";
+            if (unit.RequiredArenas > 0) body += "Nécessite " + unit.ArenaRequirement + "\n";
             body += Describe(unit.GetDescription()) + unit.GetStatsDescription();
         }
 
         infoTitle.text = title;
         infoBody.text = body;
+        ShowArenaPreview(button.Item as ArenaBuilding);
         infoPanel.gameObject.SetActive(true);
 
         // Panneau centré au-dessus de la carte survolée, sans sortir de l'écran.
@@ -472,6 +508,20 @@ public class SelectionBar : MonoBehaviour
         float halfWidth = infoPanel.sizeDelta.x / 2f;
         x = Mathf.Clamp(x, halfWidth + 8f, root.rect.width - halfWidth - 8f);
         infoPanel.anchoredPosition = new Vector2(x, 34f);
+    }
+
+    /// <summary>Sous les caractéristiques de l'arène : les troupes que la prochaine arène débloquera.</summary>
+    private void ShowArenaPreview(ArenaBuilding arena)
+    {
+        bool visible = arena != null;
+        infoPreview.gameObject.SetActive(visible);
+        infoPanel.sizeDelta = new Vector2(InfoWidth, visible ? InfoHeight + UnitPreviewStrip.Height : InfoHeight);
+        UIFactory.Stretch(infoBody.rectTransform, 14f, 14f, 42f, visible ? UnitPreviewStrip.Height + 12f : 10f);
+        if (!visible) return;
+
+        int next = OwnedArenas + 1;
+        List<UnitObject> units = UnitsUnlockedByArenas(next, next);
+        infoPreview.Show(units.Count > 0 ? "NOUVEAU :" : "Toutes les troupes sont débloquées.", units);
     }
 
     private void HideInfo()

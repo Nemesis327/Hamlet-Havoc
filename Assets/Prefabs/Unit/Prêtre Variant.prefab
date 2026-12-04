@@ -119,12 +119,14 @@ MonoBehaviour:
   price: 150
   targetType: 0
   housingSpace: 1
+  requiredArenas: 2
   unitHpMax: 200
   unitAtkOnEnemy: 0
   unitAtkOnBuilding: 0
   unitAtkSpeed: 1
   unitMoveSpeed: 2.3
   unitRange: 2.5
+  unitIdPlayer: 0
   corpseDuration: 4
   healAmount: 30
   miracleCooldown: 30

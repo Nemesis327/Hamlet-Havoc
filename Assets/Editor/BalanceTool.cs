@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// Équilibrage des unités et des défenses : toutes les valeurs sont dans les tableaux ci-dessous.
 /// Modifiez-les puis relancez le menu pour les appliquer aux prefabs.
-/// (La Maison, la Ferme et la Banque sont dans <see cref="BuildingSetupTool"/>, l'économie dans <see cref="EconomySettings"/>.)
+/// (La Maison, la Ferme, la Banque et l'Arène sont dans <see cref="BuildingSetupTool"/>, l'économie dans <see cref="EconomySettings"/>.)
 /// </summary>
 public static class BalanceTool
 {
@@ -19,27 +19,28 @@ public static class BalanceTool
         public Type Type;
         public int Hp, Armor, AtkOnUnits, AtkOnBuildings, Price;
         public float Speed, Range;
+        public int Arenas;
     }
 
-    private static UnitStats Stats<T>(int hp, int armor, int atkOnUnits, int atkOnBuildings, float speed, float range, int price)
+    private static UnitStats Stats<T>(int hp, int armor, int atkOnUnits, int atkOnBuildings, float speed, float range, int price, int arenas)
         where T : UnitObject
     {
         return new UnitStats
         {
             Type = typeof(T), Hp = hp, Armor = armor, AtkOnUnits = atkOnUnits, AtkOnBuildings = atkOnBuildings,
-            Speed = speed, Range = range, Price = price
+            Speed = speed, Range = range, Price = price, Arenas = arenas
         };
     }
 
-    //                                  PV  armure  vs unités  vs bâtiments  vitesse  portée  nourriture
+    //                                  PV  armure  vs unités  vs bâtiments  vitesse  portée  nourriture  arènes requises
     private static readonly UnitStats[] Units =
     {
-        Stats<Archer>(        110, 0, 24, 20, 2.5f, 5f,   50),
-        Stats<Paladin>(       380, 4, 35, 35, 2.2f, 1f,   100),
-        Stats<Ninja>(         180, 0, 60, 40, 5f,   3f,   80),
-        Stats<Clown>(         230, 2, 30, 40, 2.2f, 2.5f, 100),
-        Stats<MedecinDePeste>(180, 0, 0,  0,  2.5f, 1.5f, 100),
-        Stats<Pretre>(        200, 0, 0,  0,  2.3f, 2.5f, 150),
+        Stats<Archer>(        110, 0, 24, 20, 2.5f, 5f,   50,  0),
+        Stats<Paladin>(       380, 4, 35, 35, 2.2f, 1f,   100, 0),
+        Stats<Clown>(         230, 2, 30, 40, 2.2f, 2.5f, 100, 1),
+        Stats<MedecinDePeste>(180, 0, 0,  0,  2.5f, 1.5f, 100, 1),
+        Stats<Ninja>(         180, 0, 60, 40, 5f,   3f,   80,  2),
+        Stats<Pretre>(        200, 0, 0,  0,  2.3f, 2.5f, 150, 2),
     };
 
     private const int PriestHeal = 30;
@@ -140,6 +141,7 @@ public static class BalanceTool
         unit.SetSpeed(stats.Speed);
         unit.SetRange(stats.Range);
         unit.SetPrice(stats.Price);
+        unit.SetRequiredArenas(stats.Arenas);
         if (unit is Pretre priest) priest.SetHealAmounts(PriestHeal, PriestMiracleHeal);
         if (unit is MedecinDePeste doctor)
             doctor.SetBuff(BuffAttack, BuffAttackDelay, BuffMoveSpeed, BuffHealth, BuffDuration);

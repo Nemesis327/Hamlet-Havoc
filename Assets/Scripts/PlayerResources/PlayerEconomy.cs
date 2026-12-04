@@ -58,6 +58,12 @@ public class PlayerEconomy : MonoBehaviour
     /// <summary>Village dont les bâtiments produisent pour ce joueur (comptés même s'il est caché).</summary>
     public void SetVillageRoot(Transform root) => villageRoot = root;
 
+    /// <summary>Arènes du joueur : elles débloquent des troupes au recrutement.</summary>
+    public int ArenaCount => ArenaBuilding.CountFor(villageRoot, team);
+
+    /// <summary>Vrai si les arènes du joueur permettent de recruter cette unité.</summary>
+    public bool IsUnlocked(UnitObject unit) => unit != null && unit.IsUnlockedWith(ArenaCount);
+
     /// <summary>Branche l'économie sur les règles de la partie et donne les ressources de départ.</summary>
     public void Bind(GameRules rules)
     {

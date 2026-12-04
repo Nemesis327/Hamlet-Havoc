@@ -191,13 +191,17 @@ MonoBehaviour:
   price: 100
   targetType: 2
   housingSpace: 1
+  requiredArenas: 1
   unitHpMax: 230
   unitAtkOnEnemy: 30
   unitAtkOnBuilding: 40
   unitAtkSpeed: 1
   unitMoveSpeed: 2.2
   unitRange: 2.5
+  unitIdPlayer: 0
   corpseDuration: 4
   bombePrefab: {fileID: -1128069900168934200, guid: 902130e51c3e13c4f84a7eaa5bba92b1, type: 3}
-  explosionRadius: 2
   bombSpeed: 10
+  tauntRadius: 4
+  tauntDuration: 5
+  tauntCooldown: 10

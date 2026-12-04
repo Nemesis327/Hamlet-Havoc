@@ -199,12 +199,14 @@ MonoBehaviour:
   price: 80
   targetType: 2
   housingSpace: 1
+  requiredArenas: 2
   unitHpMax: 180
   unitAtkOnEnemy: 60
   unitAtkOnBuilding: 40
   unitAtkSpeed: 1
   unitMoveSpeed: 5
   unitRange: 3
+  unitIdPlayer: 0
   corpseDuration: 4
   shurikenPrefab: {fileID: 7195219768240954874, guid: 15786cb4c8f424042aeb4dae7474401b, type: 3}
   shurikenSpeed: 10
