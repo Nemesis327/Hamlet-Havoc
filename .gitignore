@@ -116,3 +116,5 @@ InitTestScene*.unity*
 # Config locale de Claude Code et des serveurs MCP (peut contenir des jetons)
 /.claude/
 /.mcp.json
+
+CLAUDE.md
