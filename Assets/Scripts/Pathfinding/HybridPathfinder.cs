@@ -49,6 +49,8 @@ public class HybridPathfinder : MonoBehaviour, IPathfinder
     private readonly List<Vector2Int> sourceCells = new List<Vector2Int>();
     private readonly List<int> sourceIds = new List<int>();
     private readonly List<UnitObject> toRemove = new List<UnitObject>();
+    // Cases occupées par un piège : praticables (une bombe ne doit pas bloquer ni trahir sa position).
+    private readonly HashSet<Vector2Int> trapCells = new HashSet<Vector2Int>();
 
     private AStar aStar;
     private int gridVersion;
@@ -127,7 +129,25 @@ public class HybridPathfinder : MonoBehaviour, IPathfinder
     {
         int cx = x + gridManager.Origin.x;
         int cy = y + gridManager.Origin.y;
-        return gridManager.IsCellOnTerrain(cx, cy) && !gridManager.HasBuildingOnCell(cx, cy);
+        if (!gridManager.IsCellOnTerrain(cx, cy)) return false;
+        return !gridManager.HasBuildingOnCell(cx, cy) || trapCells.Contains(new Vector2Int(x, y));
+    }
+
+    /// <summary>Recense les cases des pièges : les unités marchent dessus (et les déclenchent).</summary>
+    private void RefreshTrapCells()
+    {
+        trapCells.Clear();
+        IReadOnlyList<Combattant> all = Combattant.All;
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (!(all[i] is TrapBuilding trap)) continue;
+            if (!gridManager.TryGetBuildingCell(trap, out Vector3Int cell)) continue;
+
+            Vector2Int size = trap.GetSize();
+            for (int x = 0; x < Mathf.Max(1, size.x); x++)
+            for (int y = 0; y < Mathf.Max(1, size.y); y++)
+                trapCells.Add(ToIndex(new Vector3Int(cell.x + x, cell.y + y, 0)));
+        }
     }
 
     private bool TryGetUnitIndex(UnitObject unit, out Vector2Int index)
@@ -174,6 +194,8 @@ public class HybridPathfinder : MonoBehaviour, IPathfinder
     private bool IsValidTarget(BuildingObject building, UnitObject unit, bool defensesOnly)
     {
         if (building == null || !building.IsAlive || !building.IsTargetable) return false;
+        // Un piège n'est jamais une destination (invisible pendant l'attaque).
+        if (building is TrapBuilding) return false;
         if (defensesOnly && !building.IsDefensive) return false;
         if (filterBuildingsByTeam && !unit.IsEnemyOf(building)) return false;
         return true;
@@ -181,6 +203,7 @@ public class HybridPathfinder : MonoBehaviour, IPathfinder
 
     private void RebuildField(FieldEntry entry, UnitObject unit, bool defensesOnly)
     {
+        RefreshTrapCells();
         entry.Buildings.Clear();
         sourceCells.Clear();
         sourceIds.Clear();
@@ -286,6 +309,7 @@ public class HybridPathfinder : MonoBehaviour, IPathfinder
             if (aStar == null || aStar.Width != gridManager.width || aStar.Height != gridManager.height)
                 aStar = new AStar(gridManager.width, gridManager.height);
 
+            RefreshTrapCells();
             path.Found = aStar.FindPath(IsWalkableIndex, start, goalMin, goalMax, path.Cells);
             path.Target = target;
             path.GoalMin = goalMin;
