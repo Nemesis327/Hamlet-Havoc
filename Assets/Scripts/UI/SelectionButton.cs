@@ -123,6 +123,14 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         border.effectColor = selected ? SelectedBorder : new Color(0f, 0f, 0f, 0.5f);
     }
 
+    /// <summary>Une carte cachée (changement d'onglet) ne reçoit pas la sortie de la souris.</summary>
+    private void OnDisable()
+    {
+        if (!hovered) return;
+        hovered = false;
+        Refresh();
+    }
+
     public void OnPointerEnter(PointerEventData eventData)
     {
         hovered = true;
