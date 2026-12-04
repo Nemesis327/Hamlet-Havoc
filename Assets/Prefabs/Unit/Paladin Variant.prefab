@@ -219,7 +219,8 @@ MonoBehaviour:
   price: 200
   targetType: 2
   housingSpace: 2
-  unitHpMax: 400
+  requiredArenas: 0
+  unitHpMax: 380
   unitAtkOnEnemy: 35
   unitAtkOnBuilding: 35
   unitAtkSpeed: 1
