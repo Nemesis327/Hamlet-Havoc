@@ -10,6 +10,7 @@ using UnityEngine.UI;
 /// Pendant l'attaque, seul l'onglet Unités est proposé.
 /// Survoler une carte affiche ses caractéristiques, cliquer la sélectionne (re-cliquer désélectionne),
 /// les touches 1 à 9 servent de raccourcis pour les cartes de l'onglet affiché.
+/// À droite, les ressources du joueur actif avec leurs illustrations.
 /// Pour ajouter un bâtiment ou une unité : glisser son prefab dans la liste correspondante
 /// (l'onglet est déduit de son type, voir <see cref="SelectionCategories"/>).
 /// </summary>
@@ -40,17 +41,17 @@ public class SelectionBar : MonoBehaviour
     [SerializeField] private Color foodColor = new Color(0.55f, 0.9f, 0.35f);
 
     private const float ResourcesWidth = 290f;
-    private const float TabWidth = 150f;
+    private const float TabWidth = 180f;
     private const float TabHeight = 34f;
 
-    private static readonly Color TabColor = new Color(0.18f, 0.2f, 0.26f, 1f);
-    private static readonly Color TabTextColor = new Color(0.1f, 0.1f, 0.12f, 1f);
+    private static readonly Color TabTextColor = new Color(0.12f, 0.09f, 0.07f, 1f);
 
     /// <summary>Onglet et ses cartes.</summary>
     private class Tab
     {
         public Image Background;
         public TextMeshProUGUI Label;
+        public Image Icon;
         public RectTransform Cards;
         public Color Accent;
         public readonly List<SelectionButton> Buttons = new List<SelectionButton>();
@@ -58,7 +59,6 @@ public class SelectionBar : MonoBehaviour
 
     private readonly Dictionary<SelectionCategory, Tab> tabs = new Dictionary<SelectionCategory, Tab>();
     private readonly List<SelectionButton> buttons = new List<SelectionButton>();
-    private TextMeshProUGUI hintLabel;
     private (bool playing, int phase, int player, int round) shownTurn;
 
     /// <summary>Onglet affiché.</summary>
@@ -73,10 +73,12 @@ public class SelectionBar : MonoBehaviour
     private TextMeshProUGUI infoBody;
     private TextMeshProUGUI goldLabel;
     private TextMeshProUGUI foodLabel;
+    private TextMeshProUGUI foodCaption;
+    private Image foodPicture;
     private UnitPreviewStrip infoPreview;
 
     private const float InfoWidth = 320f;
-    private const float InfoHeight = 260f;
+    private const float InfoHeight = 272f;
 
     /// <summary>Arènes du joueur actif.</summary>
     public int OwnedArenas => army != null && army.TryGetComponent(out PlayerEconomy economy) ? economy.ArenaCount : 0;
@@ -151,11 +153,12 @@ public class SelectionBar : MonoBehaviour
 
         Image panel = UIFactory.CreateImage("Panel", root, panelColor);
         UIFactory.Stretch(panel.rectTransform);
+        CreateRail(panel.rectTransform);
 
         RectTransform content = UIFactory.CreateRect("Content", root);
-        UIFactory.Stretch(content, 20f, 20f, 8f, 8f);
+        UIFactory.Stretch(content, 20f, 20f, 14f, 4f);
         VerticalLayoutGroup column = content.gameObject.AddComponent<VerticalLayoutGroup>();
-        column.spacing = 6f;
+        column.spacing = 4f;
         column.childAlignment = TextAnchor.UpperLeft;
         column.childControlWidth = true;
         column.childControlHeight = true;
@@ -168,16 +171,42 @@ public class SelectionBar : MonoBehaviour
         foreach (SelectionCategory category in System.Enum.GetValues(typeof(SelectionCategory)))
             CreateTab(category, header, body);
 
-        hintLabel = UIFactory.CreateText("Hint", header, "", 15f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Left);
-        UIFactory.SetSize(hintLabel, 260f, TabHeight);
-        hintLabel.margin = new Vector4(10f, 0f, 0f, 0f);
-
         RectTransform spacer = UIFactory.CreateRect("Spacer", body);
         spacer.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
         CreateResources(body);
-        CreateHelp(root);
         CreateInfoPanel(root);
+    }
+
+    /// <summary>Poutre de bois qui borde le haut de la barre.</summary>
+    private static void CreateRail(RectTransform panel)
+    {
+        Color[] colors = { new Color32(16, 14, 18, 255), new Color32(172, 118, 68, 255), PixelUI.WoodBorder, new Color32(16, 14, 18, 255) };
+        float[] heights = { 2f, 3f, 5f, 2f };
+        float top = 0f;
+        for (int i = 0; i < colors.Length; i++)
+        {
+            Image line = UIFactory.CreateImage("Rail", panel, colors[i]);
+            line.raycastTarget = false;
+            RectTransform rect = line.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(0f, heights[i]);
+            rect.anchoredPosition = new Vector2(0f, -top);
+            top += heights[i];
+        }
+    }
+
+    private static string[] TabIcon(SelectionCategory category)
+    {
+        switch (category)
+        {
+            case SelectionCategory.Defense: return PixelUI.ShieldIcon;
+            case SelectionCategory.Trap: return PixelUI.BombIcon;
+            case SelectionCategory.Utility: return PixelUI.HouseIcon;
+            default: return PixelUI.SwordIcon;
+        }
     }
 
     private static Transform CreateRow(string name, Transform parent, float spacing, float height)
@@ -204,7 +233,8 @@ public class SelectionBar : MonoBehaviour
         if (items.Count == 0) return;
 
         Tab tab = new Tab { Accent = units ? foodColor : goldColor };
-        tab.Background = UIFactory.CreateImage(category + " Tab", header, TabColor);
+        tab.Background = PixelUI.CreateSmallFrame(category + " Tab", header, PixelUI.SlateFill, PixelUI.WoodBorder);
+        tab.Background.pixelsPerUnitMultiplier = 2.6f;
         UIFactory.SetSize(tab.Background, TabWidth, TabHeight);
         Button tabButton = tab.Background.gameObject.AddComponent<Button>();
         tabButton.transition = Selectable.Transition.None;
@@ -212,9 +242,14 @@ public class SelectionBar : MonoBehaviour
         {
             if (!PlacementCoordinator.InputLocked) ShowCategory(category);
         });
+        tab.Icon = PixelUI.CreatePicture("Icon", tab.Background.transform, PixelUI.Icon(TabIcon(category)), tab.Accent);
+        RectTransform iconRect = tab.Icon.rectTransform;
+        iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
+        iconRect.anchoredPosition = new Vector2(27f, 0f);
+        iconRect.sizeDelta = new Vector2(22f, 22f);
         tab.Label = UIFactory.CreateText("Label", tab.Background.transform, SelectionCategories.Label(category),
             19f, tab.Accent, TextAlignmentOptions.Center, FontStyles.Bold);
-        UIFactory.Stretch(tab.Label.rectTransform);
+        UIFactory.Stretch(tab.Label.rectTransform, 40f, 12f, 0f, 0f);
 
         tab.Cards = (RectTransform)CreateRow(category + " Cards", body, 10f, cardSize.y);
         int hotkey = 1;
@@ -253,10 +288,12 @@ public class SelectionBar : MonoBehaviour
         {
             bool active = pair.Key == category;
             pair.Value.Cards.gameObject.SetActive(active);
-            pair.Value.Background.color = active ? pair.Value.Accent : TabColor;
+            pair.Value.Background.sprite = active
+                ? PixelUI.Frame(pair.Value.Accent, PixelUI.GoldBorder, false)
+                : PixelUI.Frame(PixelUI.SlateFill, PixelUI.WoodBorder, false);
             pair.Value.Label.color = active ? TabTextColor : pair.Value.Accent;
+            pair.Value.Icon.color = pair.Value.Label.color;
         }
-        hintLabel.text = category == SelectionCategory.Unit ? "à placer pendant l'attaque" : "payés en argent";
         HideInfo();
 
         // Pas de sélection cachée dans un autre onglet.
@@ -295,73 +332,75 @@ public class SelectionBar : MonoBehaviour
         }
 
         if (first != null) ShowCategory(first.Value);
-        else if (hintLabel != null) hintLabel.text = string.Empty;
     }
 
     private void CreateResources(Transform parent)
     {
         RectTransform box = UIFactory.CreateRect("Resources", parent);
         VerticalLayoutGroup column = box.gameObject.AddComponent<VerticalLayoutGroup>();
-        column.spacing = 8f;
+        column.spacing = 6f;
         column.childAlignment = TextAnchor.MiddleRight;
         column.childControlWidth = true;
         column.childControlHeight = true;
         column.childForceExpandWidth = false;
+        column.childForceExpandHeight = false;
         UIFactory.SetSize(box, ResourcesWidth, -1f);
 
-        goldLabel = CreateResourceLabel("Gold", box, goldColor);
-        foodLabel = CreateResourceLabel("Food", box, foodColor);
+        goldLabel = CreateResource("Gold", box, "ARGENT", PixelUI.CoinsArt, goldColor, out _, out _);
+        foodLabel = CreateResource("Food", box, "NOURRITURE", PixelUI.BreadArt, foodColor, out foodCaption, out foodPicture);
     }
 
-    private static TextMeshProUGUI CreateResourceLabel(string name, Transform parent, Color color)
+    /// <summary>Encart d'une ressource : illustration, nom et quantité.</summary>
+    private static TextMeshProUGUI CreateResource(string name, Transform parent, string caption, string[] art, Color color,
+        out TextMeshProUGUI captionLabel, out Image picture)
     {
-        TextMeshProUGUI label = UIFactory.CreateText(name, parent, "", 30f, color, TextAlignmentOptions.Right, FontStyles.Bold);
-        // Le texte rétrécit plutôt que d'être coupé si le montant devient grand.
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 18f;
-        label.fontSizeMax = 30f;
-        UIFactory.SetSize(label, ResourcesWidth, 38f);
-        return label;
-    }
+        Image frame = PixelUI.CreateSmallFrame(name, parent, PixelUI.CardFill, PixelUI.WoodBorder);
+        UIFactory.SetSize(frame, ResourcesWidth, 63f);
 
-    private void CreateHelp(RectTransform root)
-    {
-        TextMeshProUGUI help = UIFactory.CreateText("Help", root,
-            "Clic gauche : poser   •   Clic droit : annuler   •   Sans sélection : clic = déplacer, clic droit = revendre (50 %, 100 % si posé dans la phase)   •   Zones claires : troupes interdites   •   Échap : annuler / pause",
-            16f, new Color(1f, 1f, 1f, 0.75f), TextAlignmentOptions.Center);
-        RectTransform rect = help.rectTransform;
-        rect.anchorMin = new Vector2(0f, 1f);
-        rect.anchorMax = new Vector2(1f, 1f);
-        rect.pivot = new Vector2(0.5f, 0f);
-        rect.sizeDelta = new Vector2(0f, 24f);
-        rect.anchoredPosition = new Vector2(0f, 4f);
+        picture = PixelUI.CreatePicture("Picture", frame.transform, PixelUI.Art(art), Color.white);
+        RectTransform pictureRect = picture.rectTransform;
+        pictureRect.anchorMin = pictureRect.anchorMax = new Vector2(0f, 0.5f);
+        pictureRect.anchoredPosition = new Vector2(42f, 0f);
+        pictureRect.sizeDelta = new Vector2(48f, 46f);
+
+        captionLabel = UIFactory.CreateText("Caption", frame.transform, caption, 15f, PixelUI.Muted,
+            TextAlignmentOptions.Left, FontStyles.Bold);
+        UIFactory.Stretch(captionLabel.rectTransform, 76f, 90f, 0f, 0f);
+
+        TextMeshProUGUI amount = PixelUI.CreateTitle("Amount", frame.transform, "", 34f, color, TextAlignmentOptions.Right);
+        amount.characterSpacing = 0f;
+        // Le nombre rétrécit plutôt que d'être coupé si le montant devient grand.
+        amount.enableAutoSizing = true;
+        amount.fontSizeMin = 18f;
+        amount.fontSizeMax = 34f;
+        UIFactory.Stretch(amount.rectTransform, 200f, 16f, 4f, 4f);
+        return amount;
     }
 
     private void CreateInfoPanel(RectTransform root)
     {
-        Image background = UIFactory.CreateImage("Info Panel", root, new Color(0.05f, 0.06f, 0.08f, 0.95f));
+        Image background = PixelUI.CreateSmallFrame("Info Panel", root, PixelUI.PanelFill, PixelUI.WoodBorder);
         background.raycastTarget = false;
         infoPanel = background.rectTransform;
         infoPanel.anchorMin = infoPanel.anchorMax = new Vector2(0f, 1f);
         infoPanel.pivot = new Vector2(0.5f, 0f);
         infoPanel.sizeDelta = new Vector2(InfoWidth, InfoHeight);
-        background.gameObject.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.15f);
 
         infoTitle = UIFactory.CreateText("Title", infoPanel, "", 22f, Color.white, TextAlignmentOptions.TopLeft, FontStyles.Bold);
-        UIFactory.Stretch(infoTitle.rectTransform, 14f, 14f, 10f, 0f);
+        UIFactory.Stretch(infoTitle.rectTransform, 18f, 18f, 14f, 0f);
 
         infoBody = UIFactory.CreateText("Body", infoPanel, "", 16f, new Color(0.88f, 0.9f, 0.95f), TextAlignmentOptions.TopLeft);
         infoBody.textWrappingMode = TextWrappingModes.Normal;
         infoBody.overflowMode = TextOverflowModes.Overflow;
-        UIFactory.Stretch(infoBody.rectTransform, 14f, 14f, 42f, 10f);
+        UIFactory.Stretch(infoBody.rectTransform, 18f, 18f, 46f, 14f);
 
         infoPreview = UnitPreviewStrip.Create(infoPanel);
         RectTransform previewRect = (RectTransform)infoPreview.transform;
         previewRect.anchorMin = new Vector2(0f, 0f);
         previewRect.anchorMax = new Vector2(1f, 0f);
         previewRect.pivot = new Vector2(0.5f, 0f);
-        previewRect.sizeDelta = new Vector2(-28f, UnitPreviewStrip.Height);
-        previewRect.anchoredPosition = new Vector2(0f, 8f);
+        previewRect.sizeDelta = new Vector2(-36f, UnitPreviewStrip.Height);
+        previewRect.anchoredPosition = new Vector2(0f, 12f);
 
         infoPanel.gameObject.SetActive(false);
     }
@@ -455,10 +494,11 @@ public class SelectionBar : MonoBehaviour
         int gold = money.getBuildingMoney();
         int food = money.GetFood();
         bool attacking = gameRules != null && gameRules.getPhase() == GameRules.AttackPhase;
-        goldLabel.text = "Argent  " + gold;
-        foodLabel.text = attacking && army != null
-            ? "Troupes  " + army.getNumberOfUnitsInInventory()
-            : "Nourriture  " + food;
+        bool troops = attacking && army != null;
+        goldLabel.text = gold.ToString();
+        foodLabel.text = (troops ? army.getNumberOfUnitsInInventory() : food).ToString();
+        foodCaption.text = troops ? "TROUPES" : "NOURRITURE";
+        foodPicture.sprite = PixelUI.Art(troops ? PixelUI.HelmetArt : PixelUI.BreadArt);
 
         foreach (SelectionButton button in buttons)
         {
@@ -469,6 +509,8 @@ public class SelectionBar : MonoBehaviour
                 int left = TroopsLeft(unit);
                 bool unlocked = IsUnlocked(unit);
                 button.SetPriceText(!unlocked ? unit.ArenaRequirement : attacking ? "x" + left : unit.GetPrice().ToString());
+                button.SetPricePicture(!unlocked ? PixelUI.Icon(PixelUI.LockIcon)
+                    : PixelUI.Art(attacking ? PixelUI.HelmetArt : PixelUI.BreadArt));
                 button.SetAffordable(unlocked && IsAvailableNow(button) && left > 0);
             }
             else
@@ -507,7 +549,7 @@ public class SelectionBar : MonoBehaviour
         float x = cardCenter.x - root.rect.xMin;
         float halfWidth = infoPanel.sizeDelta.x / 2f;
         x = Mathf.Clamp(x, halfWidth + 8f, root.rect.width - halfWidth - 8f);
-        infoPanel.anchoredPosition = new Vector2(x, 34f);
+        infoPanel.anchoredPosition = new Vector2(x, 8f);
     }
 
     /// <summary>Sous les caractéristiques de l'arène : les troupes que la prochaine arène débloquera.</summary>
@@ -516,7 +558,7 @@ public class SelectionBar : MonoBehaviour
         bool visible = arena != null;
         infoPreview.gameObject.SetActive(visible);
         infoPanel.sizeDelta = new Vector2(InfoWidth, visible ? InfoHeight + UnitPreviewStrip.Height : InfoHeight);
-        UIFactory.Stretch(infoBody.rectTransform, 14f, 14f, 42f, visible ? UnitPreviewStrip.Height + 12f : 10f);
+        UIFactory.Stretch(infoBody.rectTransform, 18f, 18f, 46f, visible ? UnitPreviewStrip.Height + 16f : 14f);
         if (!visible) return;
 
         int next = OwnedArenas + 1;
