@@ -113,6 +113,13 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
+# ===== Docker / Backend =====
+# Secrets locaux (ne jamais commiter)
+.env
+
+# Sauvegarde locale du village, écrite à l'exécution
+/village.json
+
 # Config locale de Claude Code et des serveurs MCP (peut contenir des jetons)
 /.claude/
 /.mcp.json

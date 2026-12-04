@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 6255057455088110160}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.07, y: -0.11, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3265060137090216594, guid: 375e449ee6f051043b803d802ee9b451, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 78bd02dbadd30b84a9331cd81caedbb8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -104,15 +104,28 @@ MonoBehaviour:
   m_GameObject: {fileID: 6255057455088110160}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 21877ed844d384945bbf278493fa94f5, type: 3}
+  m_Script: {fileID: 11500000, guid: d143961939519dc4cafb16cbb28d6935, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
-  buildingName: canon
-  buildingSprite: {fileID: 0}
-  price: 5
+  teamId: 1
+  armor: 2
+  showHealthBar: 1
+  buildingName: Canon
+  description: "D\xE9fense qui tire des boulets sur les unit\xE9s ennemies \xE0 port\xE9e."
+  buildingSprite: {fileID: 21300000, guid: 78bd02dbadd30b84a9331cd81caedbb8, type: 3}
+  price: 150
   size: {x: 1, y: 1}
-  exclusionRadius: 1
-  buildingHpMax: 50
+  exclusionRadius: 0
+  maxCount: 6
+  buildingHpMax: 400
+  scoreValue: 2
+  isCentral: 0
+  attackDamage: 28
+  attackRange: 6
+  attackCooldown: 1.5
+  splashRadius: 0.6
+  projectilePrefab: {fileID: 6033121156326411599, guid: e6e6f4d43cf740f4d97a4b09107c0af8, type: 3}
+  projectileSpeed: 8
 --- !u!61 &6078491130905586835
 BoxCollider2D:
   m_ObjectHideFlags: 0

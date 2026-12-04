@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 2352201178268997575}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.16, y: 0.17, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 1}
+  m_LocalPosition: {x: -0.173, y: -0.005, z: 0}
+  m_LocalScale: {x: 0.2, y: 0.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8147358761956733695}
@@ -81,12 +81,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 4824589074031498221, guid: d7fee1807fd3e3a4aacc7736a9d68505, type: 3}
+  m_Sprite: {fileID: 7227880509389351662, guid: 36ed8428912bf594fa65e2b77c1618f4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.42, y: 0.71}
+  m_Size: {x: 4.71, y: 5.3}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -102,7 +102,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Radius
-      value: 0.7144852
+      value: 0.554325
       objectReference: {fileID: 0}
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Offset.x
@@ -110,7 +110,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -1437345086947014572, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Offset.y
-      value: 0.19150454
+      value: -0.03271973
       objectReference: {fileID: 0}
     - target: {fileID: 441314725960329696, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_Name
@@ -122,11 +122,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.41
+      value: -4.314
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.45
+      value: -2.482
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -190,18 +190,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f6957dc2a89e2447bc01c584e09148e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unit::Ninja
-  unitName: Ninja
-  unitSprite: {fileID: 4824589074031498221, guid: d7fee1807fd3e3a4aacc7736a9d68505, type: 3}
-  price: 100
+  combattantName: Ninja
+  description: "Une unit\xE9 sp\xE9cialis\xE9 dans l'assassinat. Tr\xE8s efficace pour se d\xE9barrasser des unit\xE9s ennemis !"
+  combattantSprite: {fileID: 7227880509389351662, guid: 36ed8428912bf594fa65e2b77c1618f4, type: 3}
+  teamId: 0
+  armor: 0
+  showHealthBar: 1
+  price: 250
   targetType: 2
-  unitHpMax: 100
-  unitAtkOnEnemy: 50
-  unitAtkOnBuilding: 10
-  unitAtkSpeed: 1
+  housingSpace: 1
+  unitHpMax: 250
+  unitAtkOnEnemy: 150
+  unitAtkOnBuilding: 25
+  unitAtkSpeed: 0.75
   unitMoveSpeed: 5
   unitRange: 3
-  unitIdPlayer: 1
+  unitIdPlayer: 0
+  corpseDuration: 4
   shurikenPrefab: {fileID: 7195219768240954874, guid: 15786cb4c8f424042aeb4dae7474401b, type: 3}
+  shurikenSpeed: 10
+  camouflageDelay: 2
+  trapDetectionRadius: 2
+  trapDisableDuration: 15
 --- !u!4 &8147358761956733695 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}

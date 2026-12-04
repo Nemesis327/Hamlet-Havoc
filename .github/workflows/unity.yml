@@ -68,8 +68,9 @@ jobs:
 
       - name: Fichiers Git LFS
         run: |
+          # quotepath=false : sinon git ls-files échappe les accents, pas git lfs ls-files
           # Les fichiers couverts par .gitattributes (images, audio, .dll...) doivent être stockés via LFS
-          expected=$(git ls-files ':(attr:filter=lfs)' | sort)
+          expected=$(git -c core.quotepath=false ls-files ':(attr:filter=lfs)' | sort)
           actual=$(git lfs ls-files -n | sort)
           not_lfs=$(comm -23 <(echo "$expected") <(echo "$actual") | sed '/^$/d')
           if [ -n "$not_lfs" ]; then
@@ -92,7 +93,7 @@ jobs:
               echo "::error file=$f::$((size / 1048576)) Mo hors LFS : ajoutez son extension dans .gitattributes"
               big=1
             fi
-          done < <(git ls-files)
+          done < <(git -c core.quotepath=false ls-files)
           exit "$big"
 
   license:
@@ -188,6 +189,8 @@ jobs:
         id: tests
         uses: game-ci/unity-test-runner@v4
         env:
+          # Authentifie la résolution du CLI « latest » (sinon 403 par limite de requêtes)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -287,6 +290,8 @@ jobs:
       - name: Build du jeu
         uses: game-ci/unity-builder@v6
         env:
+          # Authentifie la résolution du CLI « latest » (sinon 403 par limite de requêtes)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}

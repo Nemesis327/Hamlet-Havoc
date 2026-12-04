@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 619d296dd408c5e49b920e8117513187
+guid: 1c6298a6a7ef652478e7ff9f1e7d3c24
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4149709115187086470
-    second: Shuriken-courbe_0
+      213: 4824939758857868358
+    second: shuriken_ia_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Shuriken-courbe_0
+      name: shuriken_ia_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 65
-        height: 65
+        width: 206
+        height: 201
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6844de3447ab69930800000000000000
-      internalID: 4149709115187086470
+      spriteID: 644d165a521a5f240800000000000000
+      internalID: 4824939758857868358
       vertices: []
       indices: 
       edges: []
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Shuriken-courbe_0: 4149709115187086470
+      shuriken_ia_0: 4824939758857868358
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
