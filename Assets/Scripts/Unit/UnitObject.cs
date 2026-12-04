@@ -291,6 +291,22 @@ public abstract class UnitObject : Combattant
         if (destination == null)
             return;
 
+        // --- Calcul de trajet : tant qu'on n'est pas arrivé, on suit le chemin case par case. ---
+        IPathfinder pathfinder = PathfinderLocator.Current;
+        if (pathfinder != null
+            && pathfinder.TryGetNextWaypoint(this, destination.transform, out Vector3 waypoint)
+            && (Vector2)waypoint != (Vector2)destination.transform.position)
+        {
+            waypoint.z = transform.position.z;
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                waypoint,
+                GetMoveSpeed() * Time.deltaTime
+            );
+            return;
+        }
+        // --- Fin du calcul de trajet : approche finale (code d'Ilyes, inchangé). ---
+
         Vector2 from = AimPoint;
 
         Bounds bounds = destination.VisualBounds;
@@ -400,28 +416,34 @@ public abstract class UnitObject : Combattant
                     !c.IsBuilding);
 
             case TargetType.Building:
-                return FindClosestEnemy(c =>
-                    c.IsBuilding &&
-                    !(c is TrapBuilding));
-
+            {
+                // Le plus proche EN MARCHE ; sinon à vol d'oiseau.
+                Combattant byPath = ClosestBuildingByPath(false);
+                return byPath != null ? byPath : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+            }
             case TargetType.Defense:
-                Combattant defense =
-                    FindClosestEnemy(
-                        c => c is BuildingObject building &&
-                                building.IsDefensive &&
-                                !(c is TrapBuilding)
-                    );
+            {
+                Combattant defense = ClosestBuildingByPath(true);
+                if (defense == null)
+                    defense = FindClosestEnemy(c => c is BuildingObject building && building.IsDefensive && !(c is TrapBuilding));
+                if (defense != null)
+                    return defense;
 
-                return defense != null
-                    ? defense
-                    : FindClosestEnemy(c =>
-                        c.IsBuilding &&
-                        !(c is TrapBuilding));
+                Combattant any = ClosestBuildingByPath(false);
+                return any != null ? any : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+            }
 
             default:
                 return FindClosestEnemy(c =>
                     !(c is TrapBuilding));
         }
+    }
+
+    /// <summary>Bâtiment ennemi le plus proche en distance de marche (null sans calcul de trajet).</summary>
+    private Combattant ClosestBuildingByPath(bool defensesOnly)
+    {
+        IPathfinder pathfinder = PathfinderLocator.Current;
+        return pathfinder != null ? pathfinder.FindClosestBuildingByPath(this, defensesOnly) : null;
     }
 
     /// <summary>
