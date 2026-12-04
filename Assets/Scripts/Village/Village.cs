@@ -1,130 +1,123 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+/// <summary>
+/// Sauvegarde et chargement du village du joueur actif en JSON (base de l'envoi √† l'adversaire).
+/// La conversion est faite par <see cref="VillageSerializer"/> ; ce composant fait le lien avec la sc√®ne.
+/// Les prefabs reconnus sont ceux de <see cref="prefabs"/>, plus ceux de la barre de s√©lection et la Maison.
+/// </summary>
 public class Village : MonoBehaviour
 {
-    [SerializeField] private GameObject[] prefabs;
-    [SerializeField] private GameObject[] buildings;
+    [SerializeField] private GameObject[] prefabs = new GameObject[0];
+    [SerializeField] private string fileName = "village.json";
+
     private PlacementSystem placementSystem;
-    [System.Serializable]
-    public class buildingInfo
-    {
-        public string prefabName;
-        public Vector2 position;
-    }
-    [System.Serializable]
-    public class buildingsInfo
-    {
-        public buildingInfo[] buildings;
-    }
 
-    public GameObject[] GetBuildings() { return buildings; }
-
-    private void Start()
+    /// <summary>B√¢timents du village du joueur actif.</summary>
+    public List<BuildingObject> GetBuildings()
     {
-        placementSystem = GameObject.FindGameObjectWithTag("GameManager")
-            .GetComponent<PlacementSystem>();
-    }
+        List<BuildingObject> result = new List<BuildingObject>();
+        if (!FindPlacement()) return result;
 
+        Transform root = placementSystem.ActiveVillageRoot;
+        if (root != null)
+        {
+            root.GetComponentsInChildren(true, result);
+            return result;
+        }
 
-    public void SaveVillage()
-    {
-        buildings =
-            GameObject.FindGameObjectsWithTag("Building");
+        for (int i = 0; i < Combattant.All.Count; i++)
+            if (Combattant.All[i] is BuildingObject building && building.TeamId == placementSystem.PlayerTeam)
+                result.Add(building);
+        return result;
     }
 
+    private bool FindPlacement()
+    {
+        if (placementSystem != null) return true;
+        GameObject manager = GameObject.FindGameObjectWithTag("GameManager");
+        if (manager != null) placementSystem = manager.GetComponent<PlacementSystem>();
+        if (placementSystem == null) placementSystem = FindAnyObjectByType<PlacementSystem>();
+        if (placementSystem == null) Debug.LogError("Village : PlacementSystem introuvable.", this);
+        return placementSystem != null;
+    }
+
+    /// <summary>Prefabs reconnus au chargement.</summary>
+    private List<BuildingObject> KnownPrefabs()
+    {
+        List<BuildingObject> known = new List<BuildingObject>();
+        foreach (GameObject prefab in prefabs)
+        {
+            BuildingObject building = prefab != null ? prefab.GetComponent<BuildingObject>() : null;
+            if (building != null) known.Add(building);
+        }
+
+        SelectionBar bar = FindAnyObjectByType<SelectionBar>();
+        if (bar != null) known.AddRange(bar.BuildingPrefabs);
+        if (placementSystem != null && placementSystem.CentralBuildingPrefab != null) known.Add(placementSystem.CentralBuildingPrefab);
+        return known;
+    }
+
+    /// <summary>Village du joueur actif en JSON.</summary>
+    public string SaveVillage()
+    {
+        if (!FindPlacement()) return string.Empty;
+        return VillageSerializer.ToJson(VillageSerializer.Capture(GetBuildings(), placementSystem.GetGridManager()));
+    }
+
+    /// <summary>√âcrit le village du joueur actif dans le fichier JSON.</summary>
     public void SendVillage()
     {
-        //Sauvegarde du village
-        SaveVillage();
-
-        //CrÈation du fichier JSON
-        buildingsInfo buildingsToJson = new buildingsInfo();
-
-        int i=0;
-        buildingsToJson.buildings = new buildingInfo[buildings.Length];
-        foreach (GameObject buildingObject in buildings)
-        {
-            BuildingObject buildingScript =
-                buildingObject.GetComponent<BuildingObject>();
-
-            buildingInfo buildingInfo = new buildingInfo();
-            //Ajout des infos
-            buildingInfo.prefabName = buildingObject.name;
-            buildingInfo.position = buildingObject.transform.position;
-
-            buildingsToJson.buildings[i] = buildingInfo;
-
-            i++;
-        }
-
-        string json = JsonUtility.ToJson(buildingsToJson);
-
-        File.WriteAllText("village.json", json);
-
-        Debug.Log(json);
-
-        //Envoyer (‡ voir avec rÈseau)
+        string json = SaveVillage();
+        if (string.IsNullOrEmpty(json)) return;
+        File.WriteAllText(fileName, json);
+        Debug.Log("Village enregistr√© dans " + fileName);
+        //Envoyer (√† voir avec r√©seau)
     }
 
+    /// <summary>Remplace le village du joueur actif par celui du fichier JSON.</summary>
     public void LoadVillage(string jsonFile)
     {
-        //Suppression du village courant
+        if (!FindPlacement()) return;
+        string path = string.IsNullOrEmpty(jsonFile) ? fileName : jsonFile;
+        if (!File.Exists(path))
+        {
+            Debug.LogError("Village : fichier introuvable : " + path, this);
+            return;
+        }
+
+        LoadVillageFromJson(File.ReadAllText(path));
+    }
+
+    /// <summary>Remplace le village du joueur actif par celui d√©crit en JSON. Renvoie le nombre de b√¢timents pos√©s.</summary>
+    public int LoadVillageFromJson(string json)
+    {
+        if (!FindPlacement()) return 0;
+        VillageData data = VillageSerializer.FromJson(json);
         ClearVillage();
 
-        //RecrÈation du village ‡ partir du JSON
-        string json = File.ReadAllText(jsonFile);
-        buildingsInfo buildingsInJson = JsonUtility.FromJson<buildingsInfo>(json);
-        foreach(buildingInfo buildingInfo in buildingsInJson.buildings)
-        {
-            //Placement des b‚timents
-            GameObject building;
-            //ATTENTION : - NE PAS OUBLIER DE RAJOUTER (Clone)
-            //            - NE PAS OUBLIER DE VERIFIER QU'ON PREND
-            //            LA BONNE PREFAB
-            switch (buildingInfo.prefabName)
-            {
-                case "Canon(Clone)":
-                    building = prefabs[0];
-                    break;
-                case "Elexir(Clone)":
-                    building = prefabs[1];
-                    break;
-                case "Maison(Clone)":
-                    building = prefabs[2];
-                    break;
-                default:
-                    Debug.LogError("building '" + buildingInfo.prefabName
-                        + "' not found");
-                    continue;
-            }
-            
-            
-            //Lock des cases correspondantes
-            GameObject placed = Instantiate(building,
-                buildingInfo.position, Quaternion.identity);
-            placementSystem.RegisterBuilding(
-                placed.GetComponent<BuildingObject>());
-        }
+        Grid grid = placementSystem.Grid;
+        return VillageSerializer.Load(data, KnownPrefabs(),
+            position => grid != null ? grid.WorldToCell(position) : Vector3Int.FloorToInt(position),
+            placementSystem.PlaceForFree);
     }
+
+    /// <summary>Supprime tous les b√¢timents du village du joueur actif.</summary>
     public void ClearVillage()
     {
-        //Prise en compte des b‚timents du village courant
-        SaveVillage();
-
-        //Suppression des b‚timents
-        foreach(GameObject building in buildings)
+        if (!FindPlacement()) return;
+        foreach (BuildingObject building in GetBuildings())
         {
-            placementSystem.DestroyBuilding(building);
-            Destroy(building);
+            placementSystem.DestroyBuilding(building.gameObject);
+            building.gameObject.SetActive(false); // sort tout de suite du registre des combattants
+            Destroy(building.gameObject);
         }
-
-        //Remise ‡ 0 de l'inventaire
-        buildings = new GameObject[0];
     }
+
     [ContextMenu("erase json")]
     public void EraseJson()
     {
-        File.Delete("village.json");
+        File.Delete(fileName);
     }
 }

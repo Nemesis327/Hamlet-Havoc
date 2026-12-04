@@ -8,7 +8,9 @@
         "Buildings",
         "Map",
         "Unit",
-        "GameRules"
+        "GameRules",
+        "Match",
+        "Pathfinding"
     ],
     "includePlatforms": [
         "Editor"

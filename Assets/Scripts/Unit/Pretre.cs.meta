@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: a69db52e44eae6641b6c49b446235e03
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - unitSprite: {fileID: -7060468027577854746, guid: b09cafef4ce45fd46a93de85d753bd23, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
