@@ -26,8 +26,8 @@ Transform:
   m_GameObject: {fileID: 6839599370378678802}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -1.207, y: -0.79, z: 0}
+  m_LocalScale: {x: 0.1, y: 0.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2853905757116524203}
@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 51623251fa09c4f44869088ae4533b1a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 27208c2addfc5e94e8fa6088221dd57c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -102,7 +102,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2300942018447974897, guid: b069e3141af76d2408edd87af9d289d5, type: 3}
       propertyPath: m_Name
-      value: testBat Variant
+      value: Tuyau Variant
       objectReference: {fileID: 0}
     - target: {fileID: 2728053589640194167, guid: b069e3141af76d2408edd87af9d289d5, type: 3}
       propertyPath: m_LocalScale.z
@@ -110,15 +110,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2728053589640194167, guid: b069e3141af76d2408edd87af9d289d5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2
+      value: -5.5
       objectReference: {fileID: 0}
     - target: {fileID: 2728053589640194167, guid: b069e3141af76d2408edd87af9d289d5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 20
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 2728053589640194167, guid: b069e3141af76d2408edd87af9d289d5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2728053589640194167, guid: b069e3141af76d2408edd87af9d289d5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -179,7 +179,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Buildings::Tuyau
   combattantName: Tuyau
   description: 
-  combattantSprite: {fileID: 21300000, guid: 51623251fa09c4f44869088ae4533b1a, type: 3}
+  combattantSprite: {fileID: 21300000, guid: 27208c2addfc5e94e8fa6088221dd57c, type: 3}
   teamId: 0
   armor: 0
   showHealthBar: 1
