@@ -197,13 +197,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e44f432a738cca4988782d23553706c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Archer
-  teamId: 2
+  combattantName: Archer
+  description: "Tireur \xE0 distance. Ses fl\xE8ches peuvent empoisonner, br\xFBler ou paralyser."
+  combattantSprite: {fileID: -4007314850231510067, guid: b6f5bd8bd628a5944b74322003cb2be9, type: 3}
+  teamId: 0
   armor: 0
   showHealthBar: 1
-  unitName: Archer
-  description: "Tireur \xE0 distance. Ses fl\xE8ches peuvent empoisonner, br\xFBler ou paralyser."
-  unitSprite: {fileID: -7132172409892320828, guid: 8c134053738b0f64c8aff348501fe0a1, type: 3}
-  price: 50
+  price: 100
   targetType: 2
   housingSpace: 1
   requiredArenas: 0

@@ -14,9 +14,6 @@ public abstract class BuildingObject : Combattant
     public static event Action<BuildingObject> BuildingKilled;
 
     [Header("Identity")]
-    [SerializeField] private string buildingName;
-    [SerializeField, TextArea(2, 4)] private string description;
-    [SerializeField] private Sprite buildingSprite;
     [SerializeField] private int price;
     [SerializeField] private Vector2Int size;
     [Tooltip("Cases libres imposées autour du bâtiment (0 = les bâtiments peuvent se coller).")]
@@ -43,11 +40,6 @@ public abstract class BuildingObject : Combattant
     public virtual bool CountsForScore => true;
 
     // GETTERS
-    public string GetName() { return buildingName; }
-    public string GetDescription() { return description; }
-    public Sprite GetSprite() { return buildingSprite; }
-    public int GetHpMax() { return buildingHpMax; }
-    public int GetHp() { return CurrentHealth; }
     public int GetPrice() { return price; }
     public Vector2Int GetSize() { return size; }
     public int GetExclusionRadius() { return exclusionRadius; }
@@ -56,9 +48,6 @@ public abstract class BuildingObject : Combattant
     public bool IsCentral() { return isCentral; }
 
     // SETTERS
-    public void SetName(string name) { buildingName = name; }
-    public void SetDescription(string text) { description = text; }
-    public void SetSprite(Sprite sprite) { buildingSprite = sprite; }
     public void SetHpMax(int hpMax) { buildingHpMax = (hpMax > 0) ? hpMax : buildingHpMax; }
     public void SetHp(int hp) { SetCurrentHealth(hp); }
     public void SetPrice(int value) { price = (value >= 0) ? value : price; }

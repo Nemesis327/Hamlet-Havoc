@@ -123,7 +123,7 @@ public class Clown : UnitObject
             AimPoint,
             bombePrefab != null ? bombePrefab.ExplosionRadius : 2f,
             hits,
-            c => c.IsTargetable
+            c => c.IsTargetable && !(c is TrapBuilding)
         );
 
         foreach (Combattant hit in hits)
