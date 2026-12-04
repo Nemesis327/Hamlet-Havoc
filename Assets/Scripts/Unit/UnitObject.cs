@@ -9,9 +9,6 @@ using UnityEngine;
 public abstract class UnitObject : Combattant
 {
     [Header("Identity")]
-    [SerializeField] private string unitName;
-    [SerializeField, TextArea(2, 4)] private string description;
-    [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
     [SerializeField] private TargetType targetType;
     [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
@@ -83,31 +80,6 @@ public abstract class UnitObject : Combattant
     }
 
     // GETTERS
-
-    public string GetName()
-    {
-        return unitName;
-    }
-
-    public string GetDescription()
-    {
-        return description;
-    }
-
-    public Sprite GetSprite()
-    {
-        return unitSprite;
-    }
-
-    public int GetHpMax()
-    {
-        return MaxHealth;
-    }
-
-    public int GetHp()
-    {
-        return CurrentHealth;
-    }
 
     public int GetAtkOnEnemy()
     {
@@ -196,16 +168,6 @@ public abstract class UnitObject : Combattant
     }
 
     // SETTERS
-
-    public void SetName(string name)
-    {
-        unitName = name;
-    }
-
-    public void SetSprite(Sprite sprite)
-    {
-        unitSprite = sprite;
-    }
 
     public void SetHpMax(int hpMax)
     {
@@ -434,24 +396,31 @@ public abstract class UnitObject : Combattant
         switch (targetType)
         {
             case TargetType.Unit:
-                return FindClosestEnemy(c => !c.IsBuilding);
+                return FindClosestEnemy(c =>
+                    !c.IsBuilding);
 
             case TargetType.Building:
-                return FindClosestEnemy(c => c.IsBuilding);
+                return FindClosestEnemy(c =>
+                    c.IsBuilding &&
+                    !(c is TrapBuilding));
 
             case TargetType.Defense:
                 Combattant defense =
                     FindClosestEnemy(
                         c => c is BuildingObject building &&
-                             building.IsDefensive
+                                building.IsDefensive &&
+                                !(c is TrapBuilding)
                     );
 
                 return defense != null
                     ? defense
-                    : FindClosestEnemy(c => c.IsBuilding);
+                    : FindClosestEnemy(c =>
+                        c.IsBuilding &&
+                        !(c is TrapBuilding));
 
             default:
-                return FindClosestEnemy(c => true);
+                return FindClosestEnemy(c =>
+                    !(c is TrapBuilding));
         }
     }
 

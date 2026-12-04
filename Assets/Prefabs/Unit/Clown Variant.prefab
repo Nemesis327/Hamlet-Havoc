@@ -182,22 +182,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 433c97cb0bb45a04aab6143405b7a8fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unit::Clown
-  teamId: 1
+  combattantName: Clown
+  description: "Attaquant \xE0 distance faisant des d\xE9gats de zones et pouvant attirer les ennemis. Lors de sa mort, il explose une derniere fois, blessant les ennemis alentours.\nParfait pour une diversion explosives !"
+  combattantSprite: {fileID: 8846528971978518673, guid: bf7a31dc4bef18a479a9e0e481b8f862, type: 3}
+  teamId: 0
   armor: 2
   showHealthBar: 1
-  unitName: Clown
-  description: 
-  unitSprite: {fileID: 8846528971978518673, guid: bf7a31dc4bef18a479a9e0e481b8f862, type: 3}
-  price: 100
+  price: 150
   targetType: 2
   housingSpace: 1
-  unitHpMax: 230
+  unitHpMax: 250
   unitAtkOnEnemy: 30
-  unitAtkOnBuilding: 40
+  unitAtkOnBuilding: 30
   unitAtkSpeed: 1
-  unitMoveSpeed: 2.2
+  unitMoveSpeed: 1.5
   unitRange: 2.5
+  unitIdPlayer: 0
   corpseDuration: 4
   bombePrefab: {fileID: -1128069900168934200, guid: 902130e51c3e13c4f84a7eaa5bba92b1, type: 3}
-  explosionRadius: 2
   bombSpeed: 10
+  tauntRadius: 4
+  tauntDuration: 5
+  tauntCooldown: 10
