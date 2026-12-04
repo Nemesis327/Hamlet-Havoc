@@ -224,7 +224,7 @@ MonoBehaviour:
   unitAtkOnBuilding: 35
   unitAtkSpeed: 1
   unitMoveSpeed: 1
-  unitRange: 1.5
+  unitRange: 1
   unitIdPlayer: 0
   corpseDuration: 4
   defensiveDelay: 1
