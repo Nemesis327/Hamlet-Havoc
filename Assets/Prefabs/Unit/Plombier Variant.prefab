@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.1, y: 0.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5920114072826624822}
@@ -81,8 +81,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 51623251fa09c4f44869088ae4533b1a, type: 3}
-  m_Color: {r: 0.6981132, g: 0.2799039, b: 0.2799039, a: 1}
+  m_Sprite: {fileID: 21300000, guid: df0318297722a204ca339517484ce4ac, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -106,11 +106,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.32691
+      value: -4.5
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 24.1809
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 3901858804093563329, guid: 2220b3b96054ce442b115abe497d71e1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -179,11 +179,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unit::Plombier
   combattantName: Plombier
   description: "Un plombier ayant tout juste obtenu son d\xEEplome. Ne cible que les b\xE2timents et peut cr\xE9er un tuyau afin de passer au del\xE0 des remparts ennemis. "
-  combattantSprite: {fileID: 0}
+  combattantSprite: {fileID: 21300000, guid: df0318297722a204ca339517484ce4ac, type: 3}
   teamId: 0
   armor: 0
   showHealthBar: 1
-  price: 0
+  price: 150
   targetType: 1
   housingSpace: 1
   unitHpMax: 150
@@ -203,3 +203,4 @@ MonoBehaviour:
   constructionTimeReductionPerBuilder: 2
   minimumConstructionTime: 2
   undergroundDelay: 2
+  builderJoinDistance: 2
