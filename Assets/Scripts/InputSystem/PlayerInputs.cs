@@ -123,6 +123,16 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""rightClick"",
+                    ""type"": ""Button"",
+                    ""id"": ""bcb497d4-5344-4da5-96f8-181109145004"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""testButton"",
                     ""type"": ""Button"",
                     ""id"": ""b25bd6a7-e387-4aba-b170-ca77302c5e3a"",
@@ -276,6 +286,17 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
                     ""action"": ""cameraZoom"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""6fdbff06-21df-42b5-b0b0-beed38fd81c3"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""rightClick"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -287,6 +308,7 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         m_Player_cameraMovement = m_Player.FindAction("cameraMovement", throwIfNotFound: true);
         m_Player_cameraZoom = m_Player.FindAction("cameraZoom", throwIfNotFound: true);
         m_Player_click = m_Player.FindAction("click", throwIfNotFound: true);
+        m_Player_rightClick = m_Player.FindAction("rightClick", throwIfNotFound: true);
         m_Player_testButton = m_Player.FindAction("testButton", throwIfNotFound: true);
     }
 
@@ -371,6 +393,7 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_cameraMovement;
     private readonly InputAction m_Player_cameraZoom;
     private readonly InputAction m_Player_click;
+    private readonly InputAction m_Player_rightClick;
     private readonly InputAction m_Player_testButton;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -395,6 +418,10 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/click".
         /// </summary>
         public InputAction @click => m_Wrapper.m_Player_click;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/rightClick".
+        /// </summary>
+        public InputAction @rightClick => m_Wrapper.m_Player_rightClick;
         /// <summary>
         /// Provides access to the underlying input action "Player/testButton".
         /// </summary>
@@ -434,6 +461,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             @click.started += instance.OnClick;
             @click.performed += instance.OnClick;
             @click.canceled += instance.OnClick;
+            @rightClick.started += instance.OnRightClick;
+            @rightClick.performed += instance.OnRightClick;
+            @rightClick.canceled += instance.OnRightClick;
             @testButton.started += instance.OnTestButton;
             @testButton.performed += instance.OnTestButton;
             @testButton.canceled += instance.OnTestButton;
@@ -457,6 +487,9 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
             @click.started -= instance.OnClick;
             @click.performed -= instance.OnClick;
             @click.canceled -= instance.OnClick;
+            @rightClick.started -= instance.OnRightClick;
+            @rightClick.performed -= instance.OnRightClick;
+            @rightClick.canceled -= instance.OnRightClick;
             @testButton.started -= instance.OnTestButton;
             @testButton.performed -= instance.OnTestButton;
             @testButton.canceled -= instance.OnTestButton;
@@ -521,6 +554,13 @@ public partial class @PlayerInputs: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnClick(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "rightClick" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnRightClick(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "testButton" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

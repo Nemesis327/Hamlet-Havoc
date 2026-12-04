@@ -116,3 +116,6 @@ InitTestScene*.unity*
 # ===== Docker / Backend =====
 # Secrets locaux (ne jamais commiter)
 .env
+
+# Sauvegarde locale du village, écrite à l'exécution
+/village.json
