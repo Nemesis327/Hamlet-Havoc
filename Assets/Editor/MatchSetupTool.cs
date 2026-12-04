@@ -10,13 +10,33 @@ using Object = UnityEngine.Object;
 /// - ajoute les écrans de match (<see cref="MatchScreens"/> : menu, transition, pause, fin) en dernier dans le Canvas ;
 /// - retire le panneau de débogage (boutons de triche) ;
 /// - retire les bâtiments posés à la main dans la scène (chaque joueur part d'un village vide avec sa Maison) ;
-/// - vérifie que la Maison est bien le bâtiment principal posé automatiquement.
+/// - vérifie que la Maison est bien le bâtiment principal posé automatiquement ;
+/// - habille le menu principal : logo et combat animé en fond (<see cref="MenuBattle"/>).
 /// Relançable sans risque. La scène reste à enregistrer (Ctrl+S).
 /// </summary>
 public static class MatchSetupTool
 {
     private const string MaisonPath = "Assets/Prefabs/Building/Maison.prefab";
     private static readonly string[] DebugObjectNames = { "Debug Panel" };
+    private const string LogoPath = "Assets/Sprites/UI/HamletHavocLogo.png";
+
+    /// <summary>Champs de <see cref="MenuBattle"/> et prefabs utilisés par le combat du menu.</summary>
+    private static readonly (string field, string path)[] MenuBattlePrefabs =
+    {
+        ("house", MaisonPath),
+        ("farm", "Assets/Prefabs/Building/Ferme.prefab"),
+        ("bank", "Assets/Prefabs/Building/Banque.prefab"),
+        ("arena", "Assets/Prefabs/Building/Arene.prefab"),
+        ("cannon", "Assets/Prefabs/Building/Canon.prefab"),
+        ("wall", "Assets/Prefabs/Rempart.prefab"),
+        ("bomb", "Assets/Prefabs/Bombe.prefab"),
+        ("archer", "Assets/Prefabs/Unit/Archer Variant.prefab"),
+        ("paladin", "Assets/Prefabs/Unit/Paladin Variant.prefab"),
+        ("clown", "Assets/Prefabs/Unit/Clown Variant.prefab"),
+        ("doctor", "Assets/Prefabs/Unit/MédecinDePeste Variant.prefab"),
+        ("ninja", "Assets/Prefabs/Unit/Ninja Variant.prefab"),
+        ("priest", "Assets/Prefabs/Unit/Prêtre Variant.prefab"),
+    };
 
     private const string ScenePath = "Assets/Scenes/SampleScene.unity";
     private const string BuildPath = "Builds/Windows/SAE-BUT3.exe";
@@ -97,6 +117,7 @@ public static class MatchSetupTool
         }
         // Par-dessus la barre, l'écran de recrutement et le bandeau.
         screens.transform.SetAsLastSibling();
+        SetUpMainMenu(rules.gameObject, screens, done);
 
         foreach (string name in DebugObjectNames)
         {
@@ -134,5 +155,55 @@ public static class MatchSetupTool
         EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
         Debug.Log("Partie 1v1 configurée : " + (done.Count > 0 ? string.Join(", ", done) : "rien à changer")
                   + ". Enregistrez la scène (Ctrl+S).");
+    }
+
+    /// <summary>Donne le logo aux écrans et les prefabs au combat animé du menu.</summary>
+    private static void SetUpMainMenu(GameObject managers, MatchScreens screens, List<string> done)
+    {
+        Sprite logo = ImportLogo();
+        if (logo == null) Debug.LogWarning("Logo introuvable : " + LogoPath);
+        else if (SetIfDifferent(screens, "logo", logo)) done.Add("logo du menu");
+
+        MenuBattle battle = managers.GetComponent<MenuBattle>();
+        if (battle == null)
+        {
+            battle = Undo.AddComponent<MenuBattle>(managers);
+            done.Add("combat animé du menu ajouté");
+        }
+        foreach ((string field, string path) in MenuBattlePrefabs)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Combattant combatant = prefab != null ? prefab.GetComponent<Combattant>() : null;
+            if (combatant == null) Debug.LogWarning("Combat du menu : prefab introuvable " + path);
+            else if (SetIfDifferent(battle, field, combatant)) done.Add("combat du menu : " + prefab.name);
+        }
+    }
+
+    private static Sprite ImportLogo()
+    {
+        TextureImporter importer = AssetImporter.GetAtPath(LogoPath) as TextureImporter;
+        if (importer == null) return null;
+        if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single
+            || importer.mipmapEnabled || importer.textureCompression != TextureImporterCompression.Uncompressed)
+        {
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+        }
+        return AssetDatabase.LoadAssetAtPath<Sprite>(LogoPath);
+    }
+
+    private static bool SetIfDifferent(Object target, string field, Object value)
+    {
+        SerializedObject serialized = new SerializedObject(target);
+        SerializedProperty property = serialized.FindProperty(field);
+        if (property.objectReferenceValue == value) return false;
+        property.objectReferenceValue = value;
+        serialized.ApplyModifiedProperties();
+        return true;
     }
 }
