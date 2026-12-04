@@ -277,6 +277,12 @@ public class FullMatchTest
         StringAssert.Contains("tout détruit plus vite", match.RoundHistory[1]);
         StringAssert.Contains("rejouée", match.RoundHistory[2]);
         StringAssert.Contains("victoire du joueur 1", match.RoundHistory[5]);
+
+        Assert.AreEqual(6, match.Rounds.Count, "Un détail par manche pour l'écran de fin.");
+        int[] winners = { 1, 1, GameRules.Draw, 2, 2, 1 };
+        for (int i = 0; i < winners.Length; i++) Assert.AreEqual(winners[i], match.Rounds[i].Winner, "Manche " + (i + 1));
+        Assert.IsTrue(match.Rounds[3].Replay);
+        Assert.AreEqual(1, match.Rounds[0].Score.GetBadges(1), "Le score de chaque manche est conservé.");
     }
 
     [UnityTest]
@@ -311,6 +317,7 @@ public class FullMatchTest
         Assert.AreEqual(0, rules.GetWins(1) + rules.GetWins(2));
         Assert.AreEqual(1000, match.GetPlayer(1).Money.getBuildingMoney(), "Argent remis à zéro.");
         Assert.AreEqual(0, match.RoundHistory.Count);
+        Assert.AreEqual(0, match.Rounds.Count);
         Assert.AreEqual(MatchController.State.Handover, match.CurrentState);
         yield return null;
     }
