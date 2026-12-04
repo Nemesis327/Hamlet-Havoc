@@ -3,12 +3,19 @@ using UnityEngine;
 
 public class UnitTest
 {
-    UnitObject unit = new Paladin();
+    private UnitObject unit;
+
+    // Un MonoBehaviour ne se crée pas avec new : il doit être porté par un GameObject.
+    [SetUp]
+    public void SetUp() => unit = new GameObject("Unit").AddComponent<Paladin>();
+
+    [TearDown]
+    public void TearDown() => Object.DestroyImmediate(unit.gameObject);
 
     [Test]
     public void TestName()
     {
-        Assert.IsNull(unit.GetName());
+        Assert.IsTrue(string.IsNullOrEmpty(unit.GetName()));
 
         unit.SetName("Test");
         Assert.AreEqual(unit.GetName(), "Test");
@@ -80,7 +87,7 @@ public class UnitTest
         unit.TakeDamage(0);
         Assert.AreEqual(unit.GetHp(), 30);
 
-        // Impossible de tester la mort de l'unit�,
+        // Impossible de tester la mort de l'unité,
         // Test de la mort en Play Mode
     }
     [Test]

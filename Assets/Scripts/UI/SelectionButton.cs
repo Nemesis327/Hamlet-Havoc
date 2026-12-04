@@ -105,6 +105,12 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         Refresh();
     }
 
+    /// <summary>Remplace le texte du prix (ex. nombre de troupes restantes pendant l'attaque).</summary>
+    public void SetPriceText(string text)
+    {
+        if (priceLabel.text != text) priceLabel.text = text;
+    }
+
     public void SetAffordable(bool affordable)
     {
         canvasGroup.alpha = affordable || selected ? 1f : 0.5f;

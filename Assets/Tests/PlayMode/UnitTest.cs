@@ -24,4 +24,19 @@ public class UnitTest
 
         yield return null;
     }
+
+    [UnityTest]
+    public IEnumerator UnitSpritesAreDrawnAboveGroundAndBuildings()
+    {
+        // Même structure que les prefabs : le sprite est sur un enfant, à l'ordre 0.
+        GameObject unit = new GameObject("Unit");
+        SpriteRenderer visual = new GameObject("Visual").AddComponent<SpriteRenderer>();
+        visual.transform.SetParent(unit.transform);
+        unit.AddComponent<Paladin>();
+
+        Assert.AreEqual(UnitObject.UnitSortingOrder, visual.sortingOrder);
+
+        Object.DestroyImmediate(unit);
+        yield return null;
+    }
 }
