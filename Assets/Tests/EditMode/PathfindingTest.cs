@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+/// <summary>Tests du flow field et de l'A* sur de petites cartes, sans scène Unity.</summary>
+public class PathfindingTest
+{
+    // Carte 10x10 avec un mur vertical en x = 5, de y = 0 à y = 8 (passage en haut, y = 9).
+    private static readonly Func<int, int, bool> WallWithGap = (x, y) => !(x == 5 && y <= 8);
+    // Carte coupée en deux par un mur complet en x = 5.
+    private static readonly Func<int, int, bool> FullWall = (x, y) => x != 5;
+
+    private static FlowField FieldTo(Func<int, int, bool> walkable, params Vector2Int[] targets)
+    {
+        var ids = new List<int>();
+        for (int i = 0; i < targets.Length; i++) ids.Add(i);
+        var field = new FlowField(10, 10);
+        field.Compute(walkable, targets, ids);
+        return field;
+    }
+
+    [Test]
+    public void FlowField_ContourneLeMur()
+    {
+        FlowField field = FieldTo(WallWithGap, new Vector2Int(8, 0));
+        Assert.AreNotEqual(FlowField.UNREACHABLE, field.GetDistance(4, 0));
+        Assert.Greater(field.GetDistance(4, 0), 4 * FlowField.STRAIGHT_COST);
+    }
+
+    [Test]
+    public void FlowField_SuivreLesFlechesMeneALaCible()
+    {
+        FlowField field = FieldTo(WallWithGap, new Vector2Int(8, 0));
+        Vector2Int cell = new Vector2Int(0, 0);
+        bool reached = false;
+        for (int step = 0; step < 100 && !reached; step++)
+        {
+            Assert.IsTrue(field.TryGetNextCell(cell.x, cell.y, out Vector2Int next, out reached));
+            if (reached) break;
+            Assert.IsTrue(WallWithGap(next.x, next.y), "Case bloquée sur le chemin : " + next);
+            cell = next;
+        }
+        Assert.IsTrue(reached);
+    }
+
+    [Test]
+    public void FlowField_ChoisitLePlusProcheEnMarche()
+    {
+        // (6,0) est plus proche à vol d'oiseau depuis (4,0), mais il faut faire le tour du mur.
+        FlowField field = FieldTo(WallWithGap, new Vector2Int(6, 0), new Vector2Int(0, 9));
+        Assert.AreEqual(1, field.GetOrigin(4, 0));
+    }
+
+    [Test]
+    public void FlowField_CibleInaccessible()
+    {
+        FlowField field = FieldTo(FullWall, new Vector2Int(8, 0));
+        Assert.AreEqual(FlowField.UNREACHABLE, field.GetDistance(0, 0));
+        Assert.IsFalse(field.TryGetNextCell(0, 0, out _, out _));
+    }
+
+    [Test]
+    public void FlowField_PasDeDiagonaleAuRasDUnCoin()
+    {
+        var field = new FlowField(3, 3);
+        field.Compute((x, y) => !(x == 1 && y == 0), new[] { new Vector2Int(2, 1) }, new[] { 0 });
+        field.TryGetNextCell(0, 0, out Vector2Int next, out _);
+        Assert.AreEqual(new Vector2Int(0, 1), next);
+    }
+
+    [Test]
+    public void AStar_TrouveLeMemeCoutQueLeFlowField()
+    {
+        var aStar = new AStar(10, 10);
+        var path = new List<Vector2Int>();
+        Assert.IsTrue(aStar.FindPath(WallWithGap, new Vector2Int(0, 0), new Vector2Int(8, 0), new Vector2Int(8, 0), path));
+        Assert.AreEqual(new Vector2Int(8, 0), path[path.Count - 1]);
+
+        int cost = 0;
+        Vector2Int previous = new Vector2Int(0, 0);
+        foreach (Vector2Int cell in path)
+        {
+            cost += (cell.x != previous.x && cell.y != previous.y) ? FlowField.DIAGONAL_COST : FlowField.STRAIGHT_COST;
+            previous = cell;
+        }
+        Assert.AreEqual(FieldTo(WallWithGap, new Vector2Int(8, 0)).GetDistance(0, 0), cost);
+    }
+
+    [Test]
+    public void AStar_ArriveSurLEmpriseDUnBatiment()
+    {
+        Func<int, int, bool> walkable = (x, y) => !(x >= 6 && x <= 7 && y >= 6 && y <= 7);
+        var aStar = new AStar(10, 10);
+        var path = new List<Vector2Int>();
+        Assert.IsTrue(aStar.FindPath(walkable, new Vector2Int(0, 0), new Vector2Int(6, 6), new Vector2Int(7, 7), path));
+        Assert.AreEqual(new Vector2Int(6, 6), path[path.Count - 1]);
+    }
+
+    [Test]
+    public void AStar_PasDeChemin()
+    {
+        var aStar = new AStar(10, 10);
+        var path = new List<Vector2Int>();
+        Assert.IsFalse(aStar.FindPath(FullWall, new Vector2Int(0, 0), new Vector2Int(8, 0), new Vector2Int(8, 0), path));
+    }
+}
