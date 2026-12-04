@@ -1,9 +1,11 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
 
 public class Inputs : MonoBehaviour
 {
-    // Gestionnaire d'entr�es, s'utilise avec les getters
+    // Gestionnaire d'entrées, s'utilise avec les getters
     // s'utilise comme ceci :
     //
     // private void Start() {
@@ -21,6 +23,7 @@ public class Inputs : MonoBehaviour
 
     private Vector2 mousePos;
     private InputAction click;
+    private InputAction rightClick;
     private InputAction testButton;
 
 
@@ -28,12 +31,21 @@ public class Inputs : MonoBehaviour
     public InputAction getCameraMovement() { return cameraMovement; }
     public InputAction getCameraZoom() { return cameraZoom; }
 
-    public Vector2 getMousePos() { return mousePos; }
+    /// <summary>
+    /// Position du curseur dans la scène, recalculée à chaque appel : un clic traité avant
+    /// l'Update de cette frame utilise ainsi la position actuelle et non celle de la frame précédente.
+    /// </summary>
+    public Vector2 getMousePos()
+    {
+        RefreshMousePos();
+        return mousePos;
+    }
     public InputAction getClick() { return click; }
+    public InputAction getRightClick() { return rightClick; }
     public InputAction getTestButton() { return testButton; }
 
 
-    // Initialisation des entr�es
+    // Initialisation des entrées
     private void Awake()
     {
         actions = new PlayerInputs();
@@ -42,32 +54,41 @@ public class Inputs : MonoBehaviour
         cameraZoom = actions.Player.cameraZoom;
 
         click = actions.Player.click;
+        rightClick = actions.Player.rightClick;
         testButton = actions.Player.testButton;
     }
-    // Activation des entr�es
+    // Activation des entrées
     private void OnEnable()
     {
         cameraMovement.Enable();
         cameraZoom.Enable();
 
         click.Enable();
+        rightClick.Enable();
         testButton.Enable();
     }
-    // D�sactivation des entr�es
+    // Désactivation des entrées
     private void OnDisable()
     {
         cameraMovement.Disable();
         cameraZoom.Disable();
 
         click.Disable();
+        rightClick.Disable();
         testButton.Disable();
     }
 
-
     private void Update()
     {
-        // Position du curseur dans la sc�ne Unity
-        mousePos = Camera.main
-            .ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        RefreshMousePos();
     }
+
+    // Position du curseur dans la scène Unity
+    private void RefreshMousePos()
+    {
+        Camera camera = Camera.main;
+        if (camera == null || Mouse.current == null) return;
+        mousePos = camera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+    }
+
 }

@@ -1,0 +1,54 @@
+# Déploiement de la pile de VM1 par le runner auto-hébergé (deploy/tools/install-runner.sh).
+# Le runner refuse tout autre workflow et toute autre branche que main.
+name: Deploy VM1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/VM1/**"
+      - "backend/api/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-vm1
+  cancel-in-progress: false # un déploiement en cours n'est jamais coupé
+
+env:
+  COMPOSE_FILE: deploy/VM1/compose.yml
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, vm1]
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: | # uniquement le serveur, pas les assets Unity
+            deploy
+            backend/api
+
+      # Les erreurs sont trouvées ici, avant de toucher aux conteneurs en service
+      - name: Valider la configuration
+        run: |
+          docker compose config -q
+          docker compose build
+          docker compose run --rm --no-deps -T proxy nginx -t
+
+      # --force-recreate : Compose ne voit pas un nginx.conf modifié (fichier monté)
+      - name: Déployer
+        run: docker compose up -d --force-recreate --remove-orphans --wait --wait-timeout 120
+
+      # /api/health répond 503 si PostgreSQL ou Redis est injoignable (/health ne teste que nginx)
+      - name: Vérifier le service (TLS + CA interne)
+        run: curl -fsS --cacert /etc/sae-but3/tls/ca.crt https://10.1.136.46/api/health
+
+      - name: Nettoyer les anciennes images
+        if: always()
+        run: docker image prune -f
