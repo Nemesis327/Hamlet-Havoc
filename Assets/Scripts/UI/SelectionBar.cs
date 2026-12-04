@@ -6,10 +6,12 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Barre de sélection en bas de l'écran, construite automatiquement à partir des listes de prefabs :
-/// une section Bâtiments (payés en argent) et une section Unités (payées en nourriture).
+/// des onglets en haut à gauche (Défenses, Pièges, Utilitaires, Unités) et les cartes de l'onglet choisi.
+/// Pendant l'attaque, seul l'onglet Unités est proposé.
 /// Survoler une carte affiche ses caractéristiques, cliquer la sélectionne (re-cliquer désélectionne),
-/// les touches 1 à 9 servent de raccourcis.
-/// Pour ajouter un bâtiment ou une unité : glisser son prefab dans la liste correspondante.
+/// les touches 1 à 9 servent de raccourcis pour les cartes de l'onglet affiché.
+/// Pour ajouter un bâtiment ou une unité : glisser son prefab dans la liste correspondante
+/// (l'onglet est déduit de son type, voir <see cref="SelectionCategories"/>).
 /// </summary>
 [RequireComponent(typeof(RectTransform))]
 public class SelectionBar : MonoBehaviour
@@ -38,8 +40,34 @@ public class SelectionBar : MonoBehaviour
     [SerializeField] private Color foodColor = new Color(0.55f, 0.9f, 0.35f);
 
     private const float ResourcesWidth = 290f;
+    private const float TabWidth = 150f;
+    private const float TabHeight = 34f;
 
+    private static readonly Color TabColor = new Color(0.18f, 0.2f, 0.26f, 1f);
+    private static readonly Color TabTextColor = new Color(0.1f, 0.1f, 0.12f, 1f);
+
+    /// <summary>Onglet et ses cartes.</summary>
+    private class Tab
+    {
+        public Image Background;
+        public TextMeshProUGUI Label;
+        public RectTransform Cards;
+        public Color Accent;
+        public readonly List<SelectionButton> Buttons = new List<SelectionButton>();
+    }
+
+    private readonly Dictionary<SelectionCategory, Tab> tabs = new Dictionary<SelectionCategory, Tab>();
     private readonly List<SelectionButton> buttons = new List<SelectionButton>();
+    private TextMeshProUGUI hintLabel;
+    private (bool playing, int phase, int player, int round) shownTurn;
+
+    /// <summary>Onglet affiché.</summary>
+    public SelectionCategory ActiveCategory { get; private set; }
+
+    /// <summary>Vrai si l'onglet existe et est proposé dans la phase en cours.</summary>
+    public bool IsTabVisible(SelectionCategory category) =>
+        tabs.TryGetValue(category, out Tab tab) && tab.Background.gameObject.activeSelf;
+
     private RectTransform infoPanel;
     private TextMeshProUGUI infoTitle;
     private TextMeshProUGUI infoBody;
@@ -60,6 +88,8 @@ public class SelectionBar : MonoBehaviour
         gameRules = rulesObject != null ? rulesObject.GetComponent<GameRules>() : FindAnyObjectByType<GameRules>();
 
         Build();
+        shownTurn = CurrentTurn();
+        RefreshTabs();
         PlacementCoordinator.SelectionChanged += RefreshSelection;
         RefreshSelection();
     }
@@ -72,6 +102,7 @@ public class SelectionBar : MonoBehaviour
     private void Update()
     {
         FollowActivePlayer();
+        FollowTurn();
         RefreshMoney();
         HandleHotkeys();
     }
@@ -92,6 +123,7 @@ public class SelectionBar : MonoBehaviour
     {
         foreach (Transform child in transform) Destroy(child.gameObject);
         buttons.Clear();
+        tabs.Clear();
 
         RectTransform root = (RectTransform)transform;
         root.anchorMin = new Vector2(0f, 0f);
@@ -104,81 +136,149 @@ public class SelectionBar : MonoBehaviour
         UIFactory.Stretch(panel.rectTransform);
 
         RectTransform content = UIFactory.CreateRect("Content", root);
-        UIFactory.Stretch(content, 20f, 20f, 12f, 12f);
-        HorizontalLayoutGroup row = content.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.spacing = 28f;
+        UIFactory.Stretch(content, 20f, 20f, 8f, 8f);
+        VerticalLayoutGroup column = content.gameObject.AddComponent<VerticalLayoutGroup>();
+        column.spacing = 6f;
+        column.childAlignment = TextAnchor.UpperLeft;
+        column.childControlWidth = true;
+        column.childControlHeight = true;
+        column.childForceExpandWidth = true;
+        column.childForceExpandHeight = false;
+
+        Transform header = CreateRow("Tabs", content, 6f, TabHeight);
+        Transform body = CreateRow("Body", content, 10f, cardSize.y);
+
+        foreach (SelectionCategory category in System.Enum.GetValues(typeof(SelectionCategory)))
+            CreateTab(category, header, body);
+
+        hintLabel = UIFactory.CreateText("Hint", header, "", 15f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.Left);
+        UIFactory.SetSize(hintLabel, 260f, TabHeight);
+        hintLabel.margin = new Vector4(10f, 0f, 0f, 0f);
+
+        RectTransform spacer = UIFactory.CreateRect("Spacer", body);
+        spacer.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+        CreateResources(body);
+        CreateHelp(root);
+        CreateInfoPanel(root);
+    }
+
+    private static Transform CreateRow(string name, Transform parent, float spacing, float height)
+    {
+        RectTransform rect = UIFactory.CreateRect(name, parent);
+        HorizontalLayoutGroup row = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = spacing;
         row.childAlignment = TextAnchor.MiddleLeft;
         row.childControlWidth = true;
         row.childControlHeight = true;
         row.childForceExpandWidth = false;
         row.childForceExpandHeight = false;
-
-        int hotkey = 1;
-        if (buildingPrefabs.Length > 0)
-        {
-            Transform cards = CreateSection(content, "BÂTIMENTS", "payés en argent", goldColor);
-            foreach (BuildingObject building in buildingPrefabs)
-            {
-                if (building == null) continue;
-                AddButton(cards, building, Display(building.GetName(), building.name), Icon(building.GetSprite(), building), building.GetPrice(), goldColor, ref hotkey);
-            }
-        }
-
-        if (unitPrefabs.Length > 0)
-        {
-            Image separator = UIFactory.CreateImage("Separator", content, new Color(1f, 1f, 1f, 0.12f));
-            UIFactory.SetSize(separator, 2f, barHeight - 40f);
-
-            Transform cards = CreateSection(content, "TROUPES", "à placer pendant l'attaque", foodColor);
-            foreach (UnitObject unit in unitPrefabs)
-            {
-                if (unit == null) continue;
-                AddButton(cards, unit, Display(unit.GetName(), unit.name), Icon(unit.GetSprite(), unit), unit.GetPrice(), foodColor, ref hotkey);
-            }
-        }
-
-        RectTransform spacer = UIFactory.CreateRect("Spacer", content);
-        spacer.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-
-        CreateResources(content);
-        CreateHelp(root);
-        CreateInfoPanel(root);
+        UIFactory.SetSize(rect, -1f, height);
+        return rect;
     }
 
-    private Transform CreateSection(Transform parent, string title, string subtitle, Color accent)
+    /// <summary>Crée l'onglet et ses cartes ; rien si aucun prefab n'appartient à cette catégorie.</summary>
+    private void CreateTab(SelectionCategory category, Transform header, Transform body)
     {
-        RectTransform section = UIFactory.CreateRect(title, parent);
-        VerticalLayoutGroup column = section.gameObject.AddComponent<VerticalLayoutGroup>();
-        column.spacing = 6f;
-        column.childAlignment = TextAnchor.UpperLeft;
-        column.childControlWidth = true;
-        column.childControlHeight = true;
-        column.childForceExpandWidth = false;
-        column.childForceExpandHeight = false;
+        bool units = category == SelectionCategory.Unit;
+        List<Component> items = new List<Component>();
+        foreach (Component item in units ? (Component[])unitPrefabs : buildingPrefabs)
+            if (item != null && SelectionCategories.Of(item) == category) items.Add(item);
+        if (items.Count == 0) return;
 
-        TextMeshProUGUI header = UIFactory.CreateText("Title", section,
-            "<b>" + title + "</b>  <size=70%><alpha=#99>" + subtitle, 20f, accent, TextAlignmentOptions.Left);
-        UIFactory.SetSize(header, -1f, 26f);
+        Tab tab = new Tab { Accent = units ? foodColor : goldColor };
+        tab.Background = UIFactory.CreateImage(category + " Tab", header, TabColor);
+        UIFactory.SetSize(tab.Background, TabWidth, TabHeight);
+        Button tabButton = tab.Background.gameObject.AddComponent<Button>();
+        tabButton.transition = Selectable.Transition.None;
+        tabButton.onClick.AddListener(() =>
+        {
+            if (!PlacementCoordinator.InputLocked) ShowCategory(category);
+        });
+        tab.Label = UIFactory.CreateText("Label", tab.Background.transform, SelectionCategories.Label(category),
+            19f, tab.Accent, TextAlignmentOptions.Center, FontStyles.Bold);
+        UIFactory.Stretch(tab.Label.rectTransform);
 
-        RectTransform cards = UIFactory.CreateRect("Cards", section);
-        HorizontalLayoutGroup cardsRow = cards.gameObject.AddComponent<HorizontalLayoutGroup>();
-        cardsRow.spacing = 10f;
-        cardsRow.childControlWidth = true;
-        cardsRow.childControlHeight = true;
-        cardsRow.childForceExpandWidth = false;
-        cardsRow.childForceExpandHeight = false;
-        return cards;
+        tab.Cards = (RectTransform)CreateRow(category + " Cards", body, 10f, cardSize.y);
+        int hotkey = 1;
+        foreach (Component item in items)
+        {
+            if (item is UnitObject unit)
+                AddButton(tab, unit, Display(unit.GetName(), unit.name), Icon(unit.GetSprite(), unit), unit.GetPrice(), ref hotkey);
+            else if (item is BuildingObject building)
+                AddButton(tab, building, Display(building.GetName(), building.name), Icon(building.GetSprite(), building), building.GetPrice(), ref hotkey);
+        }
+        tabs.Add(category, tab);
     }
 
-    private void AddButton(Transform parent, Component item, string displayName, Sprite icon, int price, Color currency, ref int hotkey)
+    private void AddButton(Tab tab, Component item, string displayName, Sprite icon, int price, ref int hotkey)
     {
         string hotkeyText = hotkey <= 9 ? hotkey.ToString() : string.Empty;
-        SelectionButton button = SelectionButton.Create(parent, item, displayName, icon, price, currency, hotkeyText, cardSize.x, cardSize.y);
+        SelectionButton button = SelectionButton.Create(tab.Cards, item, displayName, icon, price, tab.Accent, hotkeyText, cardSize.x, cardSize.y);
         button.Clicked += OnButtonClicked;
         button.HoverStarted += ShowInfo;
         button.HoverEnded += _ => HideInfo();
+        tab.Buttons.Add(button);
         buttons.Add(button);
         hotkey++;
+    }
+
+    // ------------------------------------------------------------------
+    // Onglets
+    // ------------------------------------------------------------------
+
+    /// <summary>Affiche les cartes d'un onglet proposé dans la phase en cours.</summary>
+    public void ShowCategory(SelectionCategory category)
+    {
+        if (!IsTabVisible(category)) return;
+        ActiveCategory = category;
+        foreach (KeyValuePair<SelectionCategory, Tab> pair in tabs)
+        {
+            bool active = pair.Key == category;
+            pair.Value.Cards.gameObject.SetActive(active);
+            pair.Value.Background.color = active ? pair.Value.Accent : TabColor;
+            pair.Value.Label.color = active ? TabTextColor : pair.Value.Accent;
+        }
+        hintLabel.text = category == SelectionCategory.Unit ? "à placer pendant l'attaque" : "payés en argent";
+        HideInfo();
+
+        // Pas de sélection cachée dans un autre onglet.
+        Component selected = PlacementCoordinator.SelectedBuilding != null
+            ? (Component)PlacementCoordinator.SelectedBuilding
+            : PlacementCoordinator.SelectedUnit;
+        if (selected != null && SelectionCategories.Of(selected) != category) PlacementCoordinator.Clear();
+    }
+
+    private (bool, int, int, int) CurrentTurn()
+    {
+        if (gameRules == null || !gameRules.isPlaying()) return (false, 0, 0, 0);
+        return (true, gameRules.getPhase(), gameRules.ActivePlayer, gameRules.getRound());
+    }
+
+    /// <summary>À chaque nouveau tour ou nouvelle phase, met à jour les onglets proposés.</summary>
+    private void FollowTurn()
+    {
+        (bool, int, int, int) turn = CurrentTurn();
+        if (turn == shownTurn) return;
+        shownTurn = turn;
+        RefreshTabs();
+    }
+
+    /// <summary>Montre les onglets de la phase et revient au premier (Défenses, ou Unités pendant l'attaque).</summary>
+    private void RefreshTabs()
+    {
+        SelectionCategory? first = null;
+        foreach (SelectionCategory category in System.Enum.GetValues(typeof(SelectionCategory)))
+        {
+            if (!tabs.TryGetValue(category, out Tab tab)) continue;
+            bool shown = !shownTurn.playing || SelectionCategories.IsShownInPhase(category, shownTurn.phase);
+            tab.Background.gameObject.SetActive(shown);
+            tab.Cards.gameObject.SetActive(false);
+            if (shown && first == null) first = category;
+        }
+
+        if (first != null) ShowCategory(first.Value);
+        else if (hintLabel != null) hintLabel.text = string.Empty;
     }
 
     private void CreateResources(Transform parent)
@@ -298,10 +398,12 @@ public class SelectionBar : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || PlacementCoordinator.InputLocked) return;
-        for (int i = 0; i < buttons.Count && i < 9; i++)
+        if (!IsTabVisible(ActiveCategory)) return;
+        List<SelectionButton> shown = tabs[ActiveCategory].Buttons;
+        for (int i = 0; i < shown.Count && i < 9; i++)
         {
             if (keyboard[Key.Digit1 + i].wasPressedThisFrame || keyboard[Key.Numpad1 + i].wasPressedThisFrame)
-                OnButtonClicked(buttons[i]);
+                OnButtonClicked(shown[i]);
         }
     }
 
