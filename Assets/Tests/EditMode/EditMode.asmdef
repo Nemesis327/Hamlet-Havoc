@@ -10,7 +10,7 @@
         "Unit",
         "GameRules",
         "Match",
-        "UI"
+        "UI",
         "Pathfinding"
     ],
     "includePlatforms": [
