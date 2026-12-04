@@ -210,21 +210,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab339a5205813b84eb1aa6c2cd9b3b5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Paladin
-  teamId: 2
+  combattantName: Paladin
+  description: "Guerrier \xE9tant plus fort en formation. Plus il y a de paladins, plus le bosst est puissant !"
+  combattantSprite: {fileID: -3292571896725349686, guid: 7f81a298b25c74b4e850ccb05413844d, type: 3}
+  teamId: 0
   armor: 4
-  showHealthBar: 1
-  unitName: Paladin
-  description: "Guerrier en armure lourde qui fonce sur les d\xE9fenses."
-  unitSprite: {fileID: 1688173162796275254, guid: c74aa01b5813b1e47a82c30cf9abe378, type: 3}
-  price: 100
-  targetType: 3
+  showHealthBar: 0
+  price: 200
+  targetType: 2
   housingSpace: 2
   requiredArenas: 0
   unitHpMax: 380
   unitAtkOnEnemy: 35
   unitAtkOnBuilding: 35
   unitAtkSpeed: 1
-  unitMoveSpeed: 2.2
+  unitMoveSpeed: 1
   unitRange: 1
   unitIdPlayer: 0
   corpseDuration: 4

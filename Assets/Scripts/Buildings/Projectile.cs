@@ -137,7 +137,7 @@ public class Projectile : MonoBehaviour
                 lastTargetPosition,
                 splashRadius,
                 splashHits,
-                c => c.IsTargetable
+                c => c.IsTargetable && !(c is TrapBuilding)
             );
 
             foreach (Combattant hit in splashHits)

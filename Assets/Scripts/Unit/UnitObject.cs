@@ -9,9 +9,6 @@ using UnityEngine;
 public abstract class UnitObject : Combattant
 {
     [Header("Identity")]
-    [SerializeField] private string unitName;
-    [SerializeField, TextArea(2, 4)] private string description;
-    [SerializeField] private Sprite unitSprite;
     [SerializeField] private int price;
     [SerializeField] private TargetType targetType;
     [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
@@ -93,31 +90,6 @@ public abstract class UnitObject : Combattant
     }
 
     // GETTERS
-
-    public string GetName()
-    {
-        return unitName;
-    }
-
-    public string GetDescription()
-    {
-        return description;
-    }
-
-    public Sprite GetSprite()
-    {
-        return unitSprite;
-    }
-
-    public int GetHpMax()
-    {
-        return MaxHealth;
-    }
-
-    public int GetHp()
-    {
-        return CurrentHealth;
-    }
 
     public int GetAtkOnEnemy()
     {
@@ -206,16 +178,6 @@ public abstract class UnitObject : Combattant
     }
 
     // SETTERS
-
-    public void SetName(string name)
-    {
-        unitName = name;
-    }
-
-    public void SetSprite(Sprite sprite)
-    {
-        unitSprite = sprite;
-    }
 
     public void SetHpMax(int hpMax)
     {
@@ -339,6 +301,22 @@ public abstract class UnitObject : Combattant
         if (destination == null)
             return;
 
+        // --- Calcul de trajet : tant qu'on n'est pas arrivé, on suit le chemin case par case. ---
+        IPathfinder pathfinder = PathfinderLocator.Current;
+        if (pathfinder != null
+            && pathfinder.TryGetNextWaypoint(this, destination.transform, out Vector3 waypoint)
+            && (Vector2)waypoint != (Vector2)destination.transform.position)
+        {
+            waypoint.z = transform.position.z;
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                waypoint,
+                GetMoveSpeed() * Time.deltaTime
+            );
+            return;
+        }
+        // --- Fin du calcul de trajet : approche finale (code d'Ilyes, inchangé). ---
+
         Vector2 from = AimPoint;
 
         Bounds bounds = destination.VisualBounds;
@@ -444,25 +422,38 @@ public abstract class UnitObject : Combattant
         switch (targetType)
         {
             case TargetType.Unit:
-                return FindClosestEnemy(c => !c.IsBuilding);
+                return FindClosestEnemy(c =>
+                    !c.IsBuilding);
 
             case TargetType.Building:
-                return FindClosestEnemy(c => c.IsBuilding);
-
+            {
+                // Le plus proche EN MARCHE ; sinon à vol d'oiseau.
+                Combattant byPath = ClosestBuildingByPath(false);
+                return byPath != null ? byPath : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+            }
             case TargetType.Defense:
-                Combattant defense =
-                    FindClosestEnemy(
-                        c => c is BuildingObject building &&
-                             building.IsDefensive
-                    );
+            {
+                Combattant defense = ClosestBuildingByPath(true);
+                if (defense == null)
+                    defense = FindClosestEnemy(c => c is BuildingObject building && building.IsDefensive && !(c is TrapBuilding));
+                if (defense != null)
+                    return defense;
 
-                return defense != null
-                    ? defense
-                    : FindClosestEnemy(c => c.IsBuilding);
+                Combattant any = ClosestBuildingByPath(false);
+                return any != null ? any : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+            }
 
             default:
-                return FindClosestEnemy(c => true);
+                return FindClosestEnemy(c =>
+                    !(c is TrapBuilding));
         }
+    }
+
+    /// <summary>Bâtiment ennemi le plus proche en distance de marche (null sans calcul de trajet).</summary>
+    private Combattant ClosestBuildingByPath(bool defensesOnly)
+    {
+        IPathfinder pathfinder = PathfinderLocator.Current;
+        return pathfinder != null ? pathfinder.FindClosestBuildingByPath(this, defensesOnly) : null;
     }
 
     /// <summary>

@@ -36,6 +36,9 @@ public class GridManager : MonoBehaviour
     /// <summary>Augmente à chaque changement d'occupation : permet de ne redessiner que si besoin.</summary>
     public int OccupancyVersion { get; private set; }
 
+    /// <summary>Déclenché quand un bâtiment est posé ou retiré (utilisé par le calcul de trajet).</summary>
+    public event System.Action GridChanged;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -66,6 +69,7 @@ public class GridManager : MonoBehaviour
 
         buildingOrigins.Clear();
         existingBuildingsRegistered = false;
+        GridChanged?.Invoke();
         OccupancyVersion++;
     }
 
@@ -182,6 +186,7 @@ public class GridManager : MonoBehaviour
         Vector2Int size = building.GetSize();
         AdjustFootprint(cell.x, cell.y, size, 1);
         AdjustExclusionZone(cell.x, cell.y, size, Mathf.Max(0, building.GetExclusionRadius()), 1);
+        GridChanged?.Invoke();
         OccupancyVersion++;
     }
 
@@ -196,6 +201,7 @@ public class GridManager : MonoBehaviour
         Vector2Int size = building.GetSize();
         AdjustFootprint(cell.x, cell.y, size, -1);
         AdjustExclusionZone(cell.x, cell.y, size, Mathf.Max(0, building.GetExclusionRadius()), -1);
+        GridChanged?.Invoke();
         OccupancyVersion++;
         return true;
     }
@@ -229,11 +235,13 @@ public class GridManager : MonoBehaviour
     public void SetCellOccupied(int x, int y)
     {
         if (TryGetNode(x, y, out Node node)) node.buildingOccupants++;
+        GridChanged?.Invoke();
     }
 
     public void SetCellFree(int x, int y)
     {
         if (TryGetNode(x, y, out Node node)) node.buildingOccupants = Mathf.Max(0, node.buildingOccupants - 1);
+        GridChanged?.Invoke();
     }
 
     private void AdjustFootprint(int startX, int startY, Vector2Int size, int amount)

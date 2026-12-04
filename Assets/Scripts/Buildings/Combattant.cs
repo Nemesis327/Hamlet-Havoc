@@ -9,6 +9,11 @@ using UnityEngine;
 /// </summary>
 public abstract class Combattant : MonoBehaviour
 {
+    [Header("Identity")]
+    [SerializeField] private string combattantName;
+    [SerializeField, TextArea(2, 4)] private string description;
+    [SerializeField] private Sprite combattantSprite;
+
     private static readonly List<Combattant> activeCombatants = new List<Combattant>();
 
     /// <summary>Tous les combattants actifs de la scène (ne pas modifier).</summary>
@@ -42,6 +47,45 @@ public abstract class Combattant : MonoBehaviour
     public int Armor => armor;
     public int CurrentHealth { get { EnsureHealth(); return currentHp; } }
     public bool IsAlive => CurrentHealth > 0;
+
+    public string GetName()
+    {
+        return combattantName;
+    }
+
+    public string GetDescription()
+    {
+        return description;
+    }
+
+    public Sprite GetSprite()
+    {
+        return combattantSprite;
+    }
+    public int GetHpMax()
+    {
+        return MaxHealth;
+    }
+
+    public int GetHp()
+    {
+        return CurrentHealth;
+    }
+
+    public void SetName(string name)
+    {
+        combattantName = name;
+    }
+
+    public void SetDescription(string text)
+    {
+        description = text;
+    }
+
+    public void SetSprite(Sprite sprite)
+    {
+        combattantSprite = sprite;
+    }
 
     /// <summary>Point visé par les projectiles et d'où ils partent : le centre visuel de l'entité.</summary>
     public Vector3 AimPoint
