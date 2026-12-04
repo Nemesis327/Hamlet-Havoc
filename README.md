@@ -15,7 +15,8 @@ Tarik Benrabah - Parcours C - Groupe BD
 Noa Arnould - Parcours B - Groupe réseau
 
 
-*Principe général :* 
+
+*Principe général :*
 
 Jeu vidéo multijoueur en ligne de création et attaque de village d’un autre joueur.
 
@@ -23,48 +24,60 @@ Jeu vidéo multijoueur en ligne de création et attaque de village d’un autre 
 
 *Comment le jeu se joue :*
 
-Les joueurs se connectent à leur compte et lancent une partie. Une fois leur adversaire trouvé par Matchmaking, ces deux joueurs se voient s’affronter dans une partie en 2 phases distinctes.
+Les joueurs se connectent à leur compte et lancent une partie. Une fois leur adversaire trouvé par Matchmaking, ces deux joueurs se voient s’affronter dans une partie en plusieurs manches.
 
-***Phase 1 :*** 
+**Version actuelle** : la partie se joue en 1 contre 1 **local, au tour par tour, sur la même machine**. Les comptes, le matchmaking et le jeu en ligne ne sont pas encore branchés au jeu. Un écran de transition cache le jeu entre les tours des deux joueurs.
 
-Phase de création d’un village avec ressources limitées, dans le but de défendre leur bâtiment central (ex : tour ou château)
+**Ordre d'une manche** : le joueur A construit puis recrute, ensuite le joueur B, puis A attaque, puis B attaque. Le joueur qui commence (A) change à chaque manche. Un joueur ne voit pas les choix secrets de l'autre : les bombes adverses sont cachées.
 
-***Phase 2 :***
+**1 manche = 3 phases (pour chaque joueur) :**
 
-Phase d'attaque : chaque joueur envoie des troupes qui se déplacent et attaquent les bâtiments sans ordre du joueur.
+1. **Construction** : placement des bâtiments sur la grille avec l'**argent** (gardé d'une manche à l'autre).
+2. **Préparation des troupes** : achat des troupes avec la **nourriture** sur un écran gris qui cache le village adverse (ration de la manche, perdue si elle n'est pas utilisée). Les troupes ne sont pas encore posées.
+3. **Attaque** (90 s) : le joueur pose ses troupes achetées où il veut, sauf à 3 cases ou moins d'un bâtiment (cases éclaircies), puis elles attaquent seules. L'attaque se termine plus tôt s'il ne reste ni troupe à poser ni troupe en vie.
 
 
 
 *Comment gagner :*
 
-Celui qui fait le score le plus élevé (en détruisant des bâtiments du village) ou détruit le bâtiment central en premier gagne la manche.
+Après les deux attaques (90 s chacune), le joueur qui a gagné le plus de **badges** remporte la manche. Chaque attaque rapporte de 0 à 3 badges :
+
+- 1 badge pour avoir détruit au moins 50 % des bâtiments ;
+- 1 badge pour avoir détruit la Maison (bâtiment central) ;
+- 1 badge pour avoir tout détruit.
+
+Les remparts et les bombes ne comptent pas. À nombre de badges égal, le meilleur pourcentage de bâtiments détruits l'emporte. À pourcentage égal, c'est le plus rapide à l'atteindre. En cas d'égalité parfaite, la manche est rejouée : villages restaurés, argent restant gardé, même ration de nourriture, ni dotation ni bonus.
+
 Plus de ressources sont attribuées à chaque manche pour faire des villages plus grands et/ou plus sophistiqués.
-Nous envisageons de faire à ce que chaque partie soit divisée en 2 ou 3 manches gagnantes.
+Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la partie.
 
 
 
-Plus le joueur détruit de bâtiments, plus son score augmente et si il détruit le bâtiment central il gagne instantanément. Cependant, chaque phase *‘attaque’* ne dure qu’une certaine durée limitée. Si aucun des bâtiments centraux ne sont détruits, le joueur avec le plus haut score l’emporte.
+*Lancer le jeu :*
 
-Les 2 attaques se déroulent simultanément.
+- Dans Unity **6000.6.0f1** : ouvrir `Assets/Scenes/SampleScene.unity`, puis Play.
+- Version Windows : menu `SAE > Construire le jeu (Windows)`, puis lancer `Builds/Windows/SAE-BUT3.exe`.
+
+Commandes : clic gauche pour poser, clic droit pour annuler ou revendre, touches 1 à 9 pour choisir dans la barre, Entrée pour confirmer un écran de transition, Échap pour annuler ou mettre en pause.
 
 
 
 **Comment nous envisageons le projet :**
 
-*Partie dev :* 
+*Partie dev :*
 
 • Utilisation du moteur de jeu Unity et programmation en C#
 
 • Le système de placement des bâtiments, les différentes unités et leurs effets, pareil pour les bâtiments
 UI/UX
 
-*Partie bd :* 
+*Partie bd :*
 
 • Stockage des informations de base (infos joueurs, stats…)
 
 • Calcul de parcours de graphes pour gérer le mouvement des unités (cibles prioritaires, cibles plus proches…)
 
-*Partie réseau :* 
+*Partie réseau :*
 
 • Jeu en ligne
 
@@ -75,3 +88,4 @@ UI/UX
 • Sécurisation du Matchmaking pour que personne ne puisse y interférer
 
 • Eventuellement : Création de divers types de matchmaking (partie rapide, privée, classée…)
+

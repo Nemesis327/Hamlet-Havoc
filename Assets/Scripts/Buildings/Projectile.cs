@@ -84,6 +84,13 @@ public class Projectile : MonoBehaviour
 
     private void Update()
     {
+        // Fin de l'attaque : les tirs en vol ne doivent pas abîmer le village restauré.
+        if (!CombatState.IsActive)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         lifetime += Time.deltaTime;
         if (lifetime > MaxLifetime)
         {
@@ -125,23 +132,39 @@ public class Projectile : MonoBehaviour
     {
         if (splashRadius > 0f)
         {
-            Combattant.FindEnemiesInRadius(teamId, lastTargetPosition, splashRadius, splashHits, c => c.IsTargetable);
+            Combattant.FindEnemiesInRadius(
+                teamId,
+                lastTargetPosition,
+                splashRadius,
+                splashHits,
+                c => c.IsTargetable && !(c is TrapBuilding)
+            );
+
             foreach (Combattant hit in splashHits)
             {
-                hit.TakeDamage(damage);
+                hit.TakeProjectileDamage(GetDamageAgainst(hit));
                 OnHit(hit);
             }
-            ImpactEffect.Play(lastTargetPosition, splashRadius, new Color(1f, 0.8f, 0.3f, 0.6f));
+
+            ImpactEffect.Play(
+                lastTargetPosition,
+                splashRadius,
+                new Color(1f, 0.8f, 0.3f, 0.6f)
+            );
         }
         else if (target != null && target.IsAlive)
         {
             Combattant hit = target;
-            hit.TakeDamage(damage);
+
+            hit.TakeProjectileDamage(GetDamageAgainst(hit));
             OnHit(hit);
         }
 
         Destroy(gameObject);
     }
+
+    /// <summary>Dégâts infligés à ce combattant. À redéfinir s'ils dépendent de la cible.</summary>
+    protected virtual int GetDamageAgainst(Combattant hit) => damage;
 
     /// <summary>Appelé pour chaque combattant touché (après les dégâts). Sert aux effets spéciaux.</summary>
     protected virtual void OnHit(Combattant hit) { }

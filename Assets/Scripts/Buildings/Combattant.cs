@@ -9,6 +9,11 @@ using UnityEngine;
 /// </summary>
 public abstract class Combattant : MonoBehaviour
 {
+    [Header("Identity")]
+    [SerializeField] private string combattantName;
+    [SerializeField, TextArea(2, 4)] private string description;
+    [SerializeField] private Sprite combattantSprite;
+
     private static readonly List<Combattant> activeCombatants = new List<Combattant>();
 
     /// <summary>Tous les combattants actifs de la scène (ne pas modifier).</summary>
@@ -42,6 +47,45 @@ public abstract class Combattant : MonoBehaviour
     public int Armor => armor;
     public int CurrentHealth { get { EnsureHealth(); return currentHp; } }
     public bool IsAlive => CurrentHealth > 0;
+
+    public string GetName()
+    {
+        return combattantName;
+    }
+
+    public string GetDescription()
+    {
+        return description;
+    }
+
+    public Sprite GetSprite()
+    {
+        return combattantSprite;
+    }
+    public int GetHpMax()
+    {
+        return MaxHealth;
+    }
+
+    public int GetHp()
+    {
+        return CurrentHealth;
+    }
+
+    public void SetName(string name)
+    {
+        combattantName = name;
+    }
+
+    public void SetDescription(string text)
+    {
+        description = text;
+    }
+
+    public void SetSprite(Sprite sprite)
+    {
+        combattantSprite = sprite;
+    }
 
     /// <summary>Point visé par les projectiles et d'où ils partent : le centre visuel de l'entité.</summary>
     public Vector3 AimPoint
@@ -136,6 +180,11 @@ public abstract class Combattant : MonoBehaviour
         }
     }
 
+    public virtual void TakeProjectileDamage(int damage)
+    {
+        TakeDamage(damage);
+    }
+
     /// <summary>Rend des PV sans dépasser le maximum.</summary>
     public void Heal(int amount)
     {
@@ -143,6 +192,16 @@ public abstract class Combattant : MonoBehaviour
         if (amount <= 0 || currentHp <= 0) return;
         currentHp = Mathf.Min(MaxHealth, currentHp + amount);
         if (healthBar != null) healthBar.Refresh(currentHp, MaxHealth);
+    }
+
+    /// <summary>Rend tous les PV, même à un combattant tombé à 0 (restauration d'un bâtiment).</summary>
+    protected void RestoreFullHealth()
+    {
+        hpInitialized = true;
+        currentHp = MaxHealth;
+
+        if (healthBar != null)
+            healthBar.Refresh(currentHp, MaxHealth);
     }
 
     protected virtual void Die()

@@ -1,210 +1,204 @@
+using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.GraphicsBuffer;
 
 public class Ninja : UnitObject
 {
+    [Header("Projectile")]
     [SerializeField] private Shuriken shurikenPrefab;
-    private float meleeRange = 1f;
-    private GameObject target;
-    private float attackTimer;
+    [SerializeField, Min(0.1f)] private float shurikenSpeed = 10f;
 
-    private void Update()
+    [Header("Camouflage")]
+    [SerializeField, Min(0f)] private float camouflageDelay = 2f;
+
+    [Header("Désamorçage")]
+    [SerializeField, Min(0.1f)] private float trapDetectionRadius = 2f;
+    [SerializeField, Min(0.1f)] private float trapDisableDuration = 15f;
+
+    private readonly HashSet<TrapBuilding> detectedTraps = new HashSet<TrapBuilding>();
+
+    private const float MeleeRange = 1f;
+
+    private float timeSinceLastAttack;
+    private bool isCamouflaged;
+
+    private SpriteRenderer[] spriteRenderers;
+
+    public override bool IsTargetable => !isCamouflaged;
+
+    protected override void Awake()
+    {
+        base.Awake();
+
+        spriteRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+    }
+
+    protected override void Update()
     {
         if (IsDead())
             return;
 
-        Behaviour();
-    }
+        base.Update();
 
-    public override void Behaviour()
-    {
-        if (target == null)
+        DetectTraps();
+
+        timeSinceLastAttack += Time.deltaTime;
+
+        if (!isCamouflaged && timeSinceLastAttack >= camouflageDelay)
         {
-            FindTarget();
-            return;
-        }
-
-        UnitObject targetUnit = target.GetComponent<UnitObject>();
-
-        if (targetUnit != null && targetUnit.IsDead())
-        {
-            target = null;
-            return;
-        }
-
-        float distance = Vector2.Distance(
-            transform.position,
-            target.transform.position
-        );
-
-        if (distance <= GetRange())
-        {
-            AttackTarget();
-        }
-        else
-        {
-            MoveToTarget(target.transform);
+            EnterCamouflage();
         }
     }
 
-    private void FindTarget()
+    protected override Combattant FindTarget()
     {
-        // Cherche d'abord une unité ennemie
-        UnitObject[] units = FindObjectsByType<UnitObject>();
+        UnitObject taunted = GetTauntedTarget();
 
-        float closestDistance = Mathf.Infinity;
-        GameObject closestUnit = null;
-
-        foreach (UnitObject unit in units)
+        if (taunted != null &&
+            !taunted.IsDead() &&
+            taunted.TeamId != TeamId &&
+            taunted.IsTargetable)
         {
-            if (unit == this)
-                continue;
-
-            if (unit.IsDead())
-                continue;
-
-            if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
-                continue;
-
-            float distance = Vector2.Distance(
-                transform.position,
-                unit.transform.position
-            );
-
-            if (distance < closestDistance)
-            {
-                closestDistance = distance;
-                closestUnit = unit.gameObject;
-            }
+            return taunted;
         }
 
-        // Si une unité ennemie a été trouvée, elle est prioritaire
-        if (closestUnit != null)
-        {
-            target = closestUnit;
-
-            Debug.Log(
-                GetName() + " cible l'unité ennemie : " +
-                target.name
-            );
-
-            return;
-        }
-
-        // Sinon, cherche un bâtiment ennemi
-        BuildingObject[] buildings =
-            FindObjectsByType<BuildingObject>();
-
-        closestDistance = Mathf.Infinity;
-        GameObject closestBuilding = null;
-
-        foreach (BuildingObject building in buildings)
-        {
-            float distance = Vector2.Distance(
-                transform.position,
-                building.transform.position
-            );
-
-            if (distance < closestDistance)
-            {
-                closestDistance = distance;
-                closestBuilding = building.gameObject;
-            }
-        }
-
-        if (closestBuilding != null)
-        {
-            target = closestBuilding;
-
-            Debug.Log(
-                GetName() + " cible le bâtiment : " +
-                target.name
-            );
-        }
-    }
-
-    private void AttackTarget()
-    {
-        attackTimer -= Time.deltaTime;
-
-        if (attackTimer > 0f)
-            return;
-
-        UnitObject unit = target.GetComponent<UnitObject>();
+        Combattant unit = FindClosestEnemy(c => !c.IsBuilding);
 
         if (unit != null)
-        {
-            float distance = Vector2.Distance(
-                transform.position,
-                target.transform.position
-            );
+            return unit;
 
-            if (distance <= meleeRange)
-            {
-                AttackWithDagger(unit);
-            }
-            else
-            {
-                AttackWithShuriken(target.gameObject);
-            }
+        return FindClosestEnemy(c =>
+            c.IsBuilding &&
+            !(c is TrapBuilding));
+    }
+
+    protected override void Attack(Combattant attackTarget)
+    {
+        if (attackTarget == null || !attackTarget.IsAlive)
+            return;
+
+        ExitCamouflage();
+
+        timeSinceLastAttack = 0f;
+
+        if (attackTarget is UnitObject unit &&
+            unit.DistanceFrom(AimPoint) <= MeleeRange)
+        {
+            AttackWithDagger(unit);
         }
         else
         {
-            BuildingObject building =
-                target.GetComponent<BuildingObject>();
-
-            if (building != null)
-            {
-                AttackWithShuriken(target.gameObject);
-            }
+            AttackWithShuriken(attackTarget);
         }
-
-        attackTimer = GetAtkSpeed();
     }
 
     private void AttackWithDagger(UnitObject target)
     {
+        if (target == null || !target.IsAlive)
+            return;
+
         target.TakeDamage(GetAtkOnEnemy());
 
         Debug.Log(
-            GetName() + " attaque " +
+            GetName() +
+            " attaque " +
             target.GetName() +
-            " avec sa dague pour " +
-            GetAtkOnEnemy() +
-            " dégâts."
+            " avec son poignard."
         );
     }
 
-    private void AttackWithShuriken(GameObject target)
+    private void AttackWithShuriken(Combattant attackTarget)
     {
-        int damage;
+        if (attackTarget == null || !attackTarget.IsAlive)
+            return;
 
-        if (target.GetComponent<UnitObject>() != null)
-        {
-            damage = GetAtkOnEnemy() / 2;
-        }
-        else
-        {
-            damage = GetAtkOnBuilding();
-        }
+        int damage = attackTarget.IsBuilding
+            ? GetAtkOnBuilding()
+            : GetAtkOnEnemy() / 2;
 
-        Shuriken shuriken = Instantiate(
+        Projectile.Spawn(
             shurikenPrefab,
-            transform.position,
-            Quaternion.identity
-        );
-
-        shuriken.Setup(
-            target.transform,
-            damage
+            AimPoint,
+            attackTarget,
+            damage,
+            shurikenSpeed,
+            0f,
+            TeamId
         );
 
         Debug.Log(
-            GetName() + " lance un shuriken sur " +
-            target.name +
-            " pour " +
-            damage +
-            " dégâts."
+            GetName() +
+            " lance un shuriken sur " +
+            attackTarget.name +
+            "."
         );
+    }
+
+    private void EnterCamouflage()
+    {
+        isCamouflaged = true;
+
+        foreach (SpriteRenderer spriteRenderer in spriteRenderers)
+        {
+            if (spriteRenderer != null)
+                spriteRenderer.enabled = false;
+        }
+
+        Debug.Log(GetName() + " devient invisible.");
+    }
+
+    private void ExitCamouflage()
+    {
+        if (!isCamouflaged)
+            return;
+
+        isCamouflaged = false;
+
+        foreach (SpriteRenderer spriteRenderer in spriteRenderers)
+        {
+            if (spriteRenderer != null)
+                spriteRenderer.enabled = true;
+        }
+
+        Debug.Log(GetName() + " sort du camouflage.");
+    }
+
+    private void DetectTraps()
+    {
+        foreach (Combattant combattant in Combattant.All)
+        {
+            if (!(combattant is TrapBuilding trap))
+                continue;
+
+            if (!trap.IsAlive)
+                continue;
+
+            if (trap.TeamId == TeamId)
+                continue;
+
+            float distance = trap.DistanceFrom(AimPoint);
+
+            if (distance > trapDetectionRadius)
+            {
+                // Le Ninja est sorti de la zone :
+                // le prochain passage pourra à nouveau détecter le piège.
+                detectedTraps.Remove(trap);
+                continue;
+            }
+
+            if (detectedTraps.Contains(trap))
+                continue;
+
+            detectedTraps.Add(trap);
+            trap.DisableTrap(trapDisableDuration);
+        }
+    }
+
+    public override void TakeDamage(int damage)
+    {
+        ExitCamouflage();
+
+        timeSinceLastAttack = 0f;
+
+        base.TakeDamage(damage);
     }
 }

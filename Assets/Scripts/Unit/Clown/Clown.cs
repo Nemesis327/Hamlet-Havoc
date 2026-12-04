@@ -1,135 +1,136 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Clown : UnitObject
 {
+    [Header("Attaque")]
     [SerializeField] private Bombe bombePrefab;
-    [SerializeField] private float explosionRadius = 2f;
+    [SerializeField, Min(0.1f)] private float bombSpeed = 10f;
 
-    private GameObject target;
-    private float attackTimer;
+    [Header("Provocation")]
+    [SerializeField] private float tauntRadius = 4f;
+    [SerializeField] private float tauntDuration = 5f;
+    [SerializeField] private float tauntCooldown = 10f;
 
-    private void Update()
+    private float tauntTimer;
+
+    protected override void Attack(Combattant attackTarget)
     {
+        if (bombePrefab == null || attackTarget == null)
+            return;
+
+        Projectile projectile = Projectile.Spawn(
+            bombePrefab,
+            AimPoint,
+            attackTarget,
+            GetAtkOnEnemy(),
+            bombSpeed,
+            bombePrefab.ExplosionRadius,
+            TeamId
+        );
+
+        if (projectile is Bombe bombe)
+            bombe.SetDamageOnBuilding(GetAtkOnBuilding());
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+
         if (IsDead())
             return;
 
-        Behaviour();
-    }
+        tauntTimer -= Time.deltaTime;
 
-    public override void Behaviour()
-    {
-        if (target == null)
+        if (tauntTimer <= 0f)
         {
-            FindTarget();
-            return;
-        }
-
-        UnitObject targetUnit = target.GetComponent<UnitObject>();
-
-        if (targetUnit != null && targetUnit.IsDead())
-        {
-            target = null;
-            return;
-        }
-
-        float distance = Vector2.Distance(
-            transform.position,
-            target.transform.position
-        );
-
-        if (distance <= GetRange())
-        {
-            AttackTarget();
-        }
-        else
-        {
-            MoveToTarget(target.transform);
+            TauntEnemies();
+            tauntTimer = tauntCooldown;
         }
     }
 
-    private void FindTarget()
+    private void TauntEnemies()
     {
-        target = FindClosestEnemyTarget();
-
-        if (target != null)
+        foreach (Combattant combattant in Combattant.All)
         {
-            Debug.Log(
-                GetName() + " a trouvé une cible : " +
-                target.name
-            );
+            if (combattant == null ||
+                combattant == this ||
+                !combattant.IsAlive ||
+                combattant.TeamId == TeamId)
+            {
+                continue;
+            }
+
+            UnitObject enemy = combattant as UnitObject;
+
+            if (enemy == null)
+                continue;
+
+            if (enemy.DistanceFrom(AimPoint) <= tauntRadius)
+                enemy.SetTauntedTarget(this);
         }
+
+        Debug.Log(
+            GetName() +
+            " provoque les ennemis proches !"
+        );
+
+        StartCoroutine(RemoveTauntAfterDuration());
     }
 
-    private void AttackTarget()
+    private IEnumerator RemoveTauntAfterDuration()
     {
-        attackTimer -= Time.deltaTime;
+        yield return new WaitForSeconds(tauntDuration);
 
-        if (attackTimer > 0f)
-            return;
+        foreach (Combattant combattant in Combattant.All)
+        {
+            if (combattant == null)
+                continue;
 
-        Bombe bombe = Instantiate(
-            bombePrefab,
-            transform.position,
-            Quaternion.identity
-        );
+            UnitObject enemy = combattant as UnitObject;
 
-        bombe.Setup(
-            GetAtkOnEnemy(),
-            target.transform,
-            GetUnitIdPlayer()
-        );
+            if (enemy == null)
+                continue;
 
-        attackTimer = GetAtkSpeed();
+            if (enemy.GetTauntedTarget() == this)
+                enemy.ClearTauntedTarget();
+        }
     }
 
     protected override void Die()
     {
-        Explode();
-
-        Destroy(gameObject);
-    }
-
-    private void Explode()
-    {
-        UnitObject[] units = FindObjectsByType<UnitObject>();
-
-        foreach (UnitObject unit in units)
+        // Retire les taunts qui pointent vers le Clown.
+        foreach (Combattant combattant in Combattant.All)
         {
-            if (unit == this)
+            if (combattant == null)
                 continue;
 
-            if (unit.GetUnitIdPlayer() == GetUnitIdPlayer())
-                continue;
+            UnitObject enemy = combattant as UnitObject;
 
-            float distance = Vector2.Distance(
-                transform.position,
-                unit.transform.position
-            );
-
-            if (distance <= explosionRadius)
+            if (enemy != null &&
+                enemy.GetTauntedTarget() == this)
             {
-                unit.TakeDamage(GetAtkOnEnemy());
+                enemy.ClearTauntedTarget();
             }
         }
 
-        BuildingObject[] buildings =
-            FindObjectsByType<BuildingObject>();
+        // Explosion à la mort.
+        List<Combattant> hits = new List<Combattant>();
 
-        foreach (BuildingObject building in buildings)
-        {
-            float distance = Vector2.Distance(
-                transform.position,
-                building.transform.position
-            );
-
-            if (distance <= explosionRadius)
-            {
-                building.TakeDamage(GetAtkOnBuilding());
-            }
-        }
-
-        Debug.Log(
-            GetName() + " explose et inflige des dégâts autour de lui !"
+        Combattant.FindEnemiesInRadius(
+            TeamId,
+            AimPoint,
+            bombePrefab != null ? bombePrefab.ExplosionRadius : 2f,
+            hits,
+            c => c.IsTargetable && !(c is TrapBuilding)
         );
+
+        foreach (Combattant hit in hits)
+            hit.TakeDamage(GetDamageAgainst(hit));
+
+        Debug.Log(GetName() + " explose en mourant !");
+
+        base.Die();
     }
 }
