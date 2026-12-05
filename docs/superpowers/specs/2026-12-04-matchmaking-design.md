@@ -68,8 +68,9 @@ Scène réelle, 13 bâtiments, 12 troupes, pas fixe de 1/30 s :
 - Aucune fuite entre deux simulations (0 combattant restant, mémoire C# stable autour de 45 Mo).
 - Build Windows du jeu en `-batchmode -nographics -simulateur` (requêtes HTTP réelles) : une manche (deux attaques
   d'environ 70 s de jeu) calculée en 0,4 s, trois envois identiques donnent le même résultat, pic à 179 Mo.
-- Build Linux v1.0.0 dans `debian:bookworm-slim` : démarre sans bibliothèque en plus, 115 Mo au repos. La
-  mémoire pendant une manche sous Linux reste à mesurer sur la première release qui contient le simulateur.
+- Build Linux de la CI (commit `cec0968`) dans l'image `simulateur` (`read_only`, 1 Go, 2 cœurs) : healthcheck vert,
+  116 Mo et 2,5 % de CPU au repos, pic à 129 Mo, une manche en 1 s. Trois envois identiques donnent le même
+  résultat, identique à celui du build Windows.
 
 ## Architecture
 
@@ -159,7 +160,8 @@ armée. Sans envoi à temps (2 s de marge), le serveur garde le village précéd
 - La build Linux est celle de la dernière release GitHub (`SAE-BUT3-StandaloneLinux64-vX.Y.Z.zip`) : la même
   version que le jeu des joueurs. `deploy.yml` la télécharge à chaque déploiement, et se lance aussi quand la CI
   d'un tag `v*` réussit (`workflow_run`). Tant qu'aucune release ne contient le simulateur, son healthcheck échoue
-  et le déploiement aussi : publier une release juste après la fusion.
+  et le déploiement aussi. D'où deux PR : service et code Unity d'abord, puis une release, puis l'image
+  `simulateur` et `deploy.yml`.
 - Le hook du runner n'accepte que `deploy.yml@refs/heads/main` : la récupération se fait dans ce workflow.
 
 ### Base de données (dernière étape, séparée, avec Tarik)
@@ -185,4 +187,3 @@ exact des presets.
 
 - `ClientWebSocket` de Mono et la vérification du PIN TLS : à vérifier au début de la PR 3.
 - Écart possible entre l'écran et le résultat officiel dans un combat serré (mesuré ci-dessus).
-- Mémoire du simulateur Linux pendant une manche pas encore mesurée (179 Mo sous Windows, limite à 1 Go).
