@@ -8,7 +8,10 @@
         "Map",
         "GameRules",
         "Match",
-        "UI"
+        "UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
