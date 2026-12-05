@@ -10,11 +10,6 @@ on:
       - "backend/api/**"
       - "backend/matchmaking/**"
       - ".github/workflows/deploy.yml"
-  # Nouvelle release (tag v*) construite : le simulateur passe à la nouvelle version du jeu
-  workflow_run:
-    workflows: ["SAE-BUT3 CI/CD"]
-    types: [completed]
-    branches: ["v*"] # nom du tag pour un push de tag
   workflow_dispatch:
 
 permissions:
@@ -29,7 +24,6 @@ env:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: [self-hosted, vm1]
     environment: production
     timeout-minutes: 15
@@ -41,21 +35,6 @@ jobs:
             deploy
             backend/api
             backend/matchmaking
-
-      # Le simulateur des parties en ligne est le build Linux de la dernière release : la version des joueurs
-      - name: Télécharger le build Linux du jeu
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const fs = require('fs');
-            const { data: release } = await github.rest.repos.getLatestRelease(context.repo);
-            const asset = release.assets.find(a => a.name.startsWith('SAE-BUT3-StandaloneLinux64-'));
-            if (!asset) throw new Error(`Pas de build Linux dans la release ${release.tag_name}`);
-            const { data } = await github.rest.repos.getReleaseAsset({
-              ...context.repo, asset_id: asset.id, headers: { accept: 'application/octet-stream' }
-            });
-            fs.writeFileSync('deploy/VM1/simulateur/jeu.zip', Buffer.from(data));
-            core.info(`Simulateur : ${asset.name}`);
 
       # Les erreurs sont trouvées ici, avant de toucher aux conteneurs en service
       - name: Valider la configuration
