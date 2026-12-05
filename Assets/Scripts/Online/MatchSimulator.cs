@@ -137,17 +137,24 @@ public class MatchSimulator
     // Armée
     // ------------------------------------------------------------------
 
-    /// <summary>Vérifie l'armée achetée : unités connues, coût couvert par la nourriture.</summary>
+    /// <summary>Vérifie l'armée achetée : unités connues, débloquées par les arènes du village, coût couvert par la nourriture.</summary>
     public ResultatArmee Army(DemandeArmee request)
     {
         string[] names = request.unites ?? new string[0];
         if (names.Length > MaxUnits) return new ResultatArmee { ok = false, raison = "Trop de troupes (" + MaxUnits + " au plus)." };
+
+        int arenas = 0;
+        if (request.village != null && request.village.buildings != null)
+            foreach (VillageBuildingData entry in request.village.buildings)
+                if (entry != null && Building(entry.prefabName) is ArenaBuilding) arenas++;
 
         int cost = 0;
         foreach (string name in names)
         {
             UnitObject prefab = Unit(name);
             if (prefab == null) return new ResultatArmee { ok = false, raison = "Unité inconnue : « " + name + " »." };
+            if (!prefab.IsUnlockedWith(arenas))
+                return new ResultatArmee { ok = false, raison = "« " + VillageSerializer.CleanName(prefab.name) + " » nécessite " + prefab.ArenaRequirement + "." };
             cost += prefab.GetPrice();
         }
         if (cost > request.nourriture)
