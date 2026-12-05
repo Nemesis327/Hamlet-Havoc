@@ -179,7 +179,7 @@ public sealed class Partie
                 await Pret(j);
                 return;
 
-            case "pose" when phase == Phase.Attaque:
+            case "pose" when phase == Phase.Attaque && !j.Pret: // après fin_attaque, plus de pose
                 await Poser(j, corps);
                 return;
 
@@ -301,7 +301,7 @@ public sealed class Partie
     private async Task ValiderArmee(Joueur j)
     {
         var unites = j.ArmeeRecue ?? [];
-        var r = await simulateur.Armee(new DemandeArmee(j.Nourriture, unites), CancellationToken.None);
+        var r = await simulateur.Armee(new DemandeArmee(j.Nourriture, unites, j.Village), CancellationToken.None);
         if (r.Ok) { j.Armee = unites; return; }
         j.Armee = [];
         await j.Envoyer(new { type = "refus", phase = "armee", raison = r.Raison });
