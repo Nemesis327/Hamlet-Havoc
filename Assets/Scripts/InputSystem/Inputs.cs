@@ -88,7 +88,10 @@ public class Inputs : MonoBehaviour
     {
         Camera camera = Camera.main;
         if (camera == null || Mouse.current == null) return;
-        mousePos = camera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector2 screen = Mouse.current.position.ReadValue();
+        // Sans écran (-nographics, simulateur du serveur), la souris vaut NaN : Unity écrirait une erreur à chaque image.
+        if (float.IsNaN(screen.x) || float.IsNaN(screen.y)) return;
+        mousePos = camera.ScreenToWorldPoint(screen);
     }
 
 }

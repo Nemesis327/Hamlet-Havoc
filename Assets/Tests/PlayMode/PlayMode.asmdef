@@ -10,7 +10,8 @@
         "PlayerResources",
         "Map",
         "Match",
-        "UI"
+        "UI",
+        "Online"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

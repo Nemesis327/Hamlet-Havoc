@@ -189,6 +189,8 @@ jobs:
         id: tests
         uses: game-ci/unity-test-runner@v4
         env:
+          # Authentifie la résolution du CLI « latest » (sinon 403 par limite de requêtes)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
@@ -288,6 +290,8 @@ jobs:
       - name: Build du jeu
         uses: game-ci/unity-builder@v6
         env:
+          # Authentifie la résolution du CLI « latest » (sinon 403 par limite de requêtes)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}

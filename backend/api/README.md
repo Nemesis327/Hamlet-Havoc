@@ -32,7 +32,7 @@ Erreurs : `{ "erreur": "code", "message": "texte en français" }`.
 | Jeton d'accès | JWT HS256, 15 min, claims `sub` (id joueur) et `pseudo` ; le matchmaking utilisera le même secret |
 | Refresh token | Opaque, 7 jours, stocké dans Redis (empreinte SHA-256 seulement), rotation à chaque usage |
 | Vol de refresh token | Un jeton réutilisé révoque toute sa famille (détection de rejeu) |
-| Brute force | nginx : 5 connexions/min par IP ; API : compte bloqué 15 min après 5 échecs |
+| Brute force | nginx : 5 connexions/min par IP ; API : compte bloqué 15 min après 5 échecs, pseudo et email confondus |
 | Énumération de comptes | Même réponse et même durée de calcul que le compte existe ou non |
 | Base de données | Rôle `serveur_jeu` (pas de DELETE sur `joueur`, catalogue en lecture seule), requêtes paramétrées |
 | Conteneur | Utilisateur non root, système de fichiers en lecture seule, aucun port publié |
@@ -57,3 +57,6 @@ dotnet run
 ```bash
 bash backend/api/tests/smoke.sh        # 18 vérifications à travers nginx et TLS
 ```
+
+`tests/securite.sh` teste la concurrence et les contournements (blocage, rejeu de jeton, limite nginx).
+À lancer sur une pile jetable, jamais en production : il bloque des comptes.
