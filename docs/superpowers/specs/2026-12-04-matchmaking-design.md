@@ -185,5 +185,8 @@ exact des presets.
 
 ## Risques
 
-- `ClientWebSocket` de Mono et la vérification du PIN TLS : à vérifier au début de la PR 3.
+- `ClientWebSocket` de Mono et la vérification du PIN TLS : vérifié dans la PR 3 contre VM1 (`OnlineTlsLiveTest`).
+  Avec un rappel de validation, Mono construit une chaîne X509 managée qui ne lit pas les clés ECDSA, et son WebSocket
+  ignore `ServicePointManager`. `OnlineTls` règle donc `MonoTlsSettings.DefaultSettings` par réflexion (pas de chaîne,
+  rappel global) et épingle la clé publique du serveur (« PIN Unity » de `make-certs.sh`) au lieu de l'autorité.
 - Écart possible entre l'écran et le résultat officiel dans un combat serré (mesuré ci-dessus).

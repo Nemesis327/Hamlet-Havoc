@@ -71,7 +71,13 @@ public class PhaseHud : MonoBehaviour
 
     /// <summary>Nom coloré d'un joueur (texte riche TextMeshPro).</summary>
     public static string PlayerName(int player) =>
-        "<color=#" + ColorUtility.ToHtmlStringRGB(ColorOf(player)) + ">Joueur " + player + "</color>";
+        "<color=#" + ColorUtility.ToHtmlStringRGB(ColorOf(player)) + ">" + RawName(player) + "</color>";
+
+    /// <summary>Noms affichés à la place de « Joueur 1 » / « Joueur 2 » (pseudos en ligne) ; vides en local.</summary>
+    public static readonly string[] CustomNames = new string[3];
+
+    private static string RawName(int player) =>
+        player >= 1 && player <= 2 && !string.IsNullOrEmpty(CustomNames[player]) ? CustomNames[player] : "Joueur " + player;
 
     private void Start()
     {
@@ -292,6 +298,7 @@ public class PhaseHud : MonoBehaviour
         Color fill = !active ? PixelUI.PanelFill : player == 2 ? PlayerTwoFill : PlayerOneFill;
         panel.Frame.sprite = PixelUI.Frame(fill, active ? PixelUI.GoldBorder : PixelUI.WoodBorder);
         panel.Name.color = active ? PixelUI.Parchment : ColorOf(player);
+        panel.Name.text = RawName(player).ToUpperInvariant();
         panel.TurnArrow.enabled = active;
 
         for (int i = 0; i < panel.Cups.Length; i++)
