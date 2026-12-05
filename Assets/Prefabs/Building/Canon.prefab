@@ -123,7 +123,6 @@ MonoBehaviour:
   attackDamage: 28
   attackRange: 6
   attackCooldown: 1.5
-  splashRadius: 0.6
   projectilePrefab: {fileID: 6033121156326411599, guid: e6e6f4d43cf740f4d97a4b09107c0af8, type: 3}
   projectileSpeed: 8
 --- !u!61 &6078491130905586835

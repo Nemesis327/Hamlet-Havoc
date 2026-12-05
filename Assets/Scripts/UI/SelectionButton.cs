@@ -5,18 +5,17 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// Carte cliquable de la barre de sélection : icône, nom, prix et raccourci clavier.
+/// Carte cliquable de la barre de sélection : image sur un carré d'herbe, nom, prix illustré et raccourci clavier.
 /// Affiche si elle est sélectionnée et si le joueur a de quoi payer.
 /// </summary>
 public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private static readonly Color NormalColor = new Color(0.18f, 0.2f, 0.26f, 1f);
-    private static readonly Color HoverColor = new Color(0.25f, 0.28f, 0.36f, 1f);
-    private static readonly Color SelectedColor = new Color(0.36f, 0.31f, 0.14f, 1f);
-    private static readonly Color SelectedBorder = new Color(1f, 0.82f, 0.25f, 1f);
+    private static readonly Color HoverColor = new Color32(72, 84, 112, 255);
+    private static readonly Color SelectedColor = new Color32(104, 82, 34, 255);
+    private static readonly Color Grass = new Color32(106, 140, 46, 255);
 
     private Image background;
-    private Outline border;
+    private Image pricePicture;
     private CanvasGroup canvasGroup;
     private TextMeshProUGUI priceLabel;
     private Color priceColor;
@@ -33,7 +32,7 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
     public static SelectionButton Create(Transform parent, Component item, string displayName, Sprite icon,
         int price, Color currencyColor, string hotkey, float width, float height)
     {
-        Image background = UIFactory.CreateImage(displayName + " Button", parent, NormalColor);
+        Image background = PixelUI.CreateSmallFrame(displayName + " Button", parent, PixelUI.CardFill, PixelUI.WoodBorder);
         UIFactory.SetSize(background, width, height);
 
         SelectionButton button = background.gameObject.AddComponent<SelectionButton>();
@@ -42,12 +41,18 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         button.background = background;
         button.priceColor = currencyColor;
         button.canvasGroup = background.gameObject.AddComponent<CanvasGroup>();
-        button.border = background.gameObject.AddComponent<Outline>();
-        button.border.effectDistance = new Vector2(3f, -3f);
 
         Button uiButton = background.gameObject.AddComponent<Button>();
         uiButton.transition = Selectable.Transition.None;
         uiButton.onClick.AddListener(() => button.Clicked?.Invoke(button));
+
+        // Carré d'herbe, comme sur le terrain.
+        Image ground = UIFactory.CreateImage("Ground", background.transform, Grass);
+        ground.raycastTarget = false;
+        RectTransform groundRect = ground.rectTransform;
+        groundRect.anchorMin = groundRect.anchorMax = groundRect.pivot = new Vector2(0.5f, 1f);
+        groundRect.sizeDelta = new Vector2(width - 18f, height - 56f);
+        groundRect.anchoredPosition = new Vector2(0f, -9f);
 
         // Icône
         Image iconImage = UIFactory.CreateImage("Icon", background.transform, Color.white);
@@ -59,8 +64,8 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         iconRect.anchorMin = new Vector2(0.5f, 1f);
         iconRect.anchorMax = new Vector2(0.5f, 1f);
         iconRect.pivot = new Vector2(0.5f, 1f);
-        iconRect.sizeDelta = new Vector2(width - 34f, height - 62f);
-        iconRect.anchoredPosition = new Vector2(0f, -8f);
+        iconRect.sizeDelta = new Vector2(width - 30f, height - 62f);
+        iconRect.anchoredPosition = new Vector2(0f, -12f);
 
         // Nom
         TextMeshProUGUI nameLabel = UIFactory.CreateText("Name", background.transform, displayName, 17f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
@@ -72,26 +77,39 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         nameRect.anchorMax = new Vector2(1f, 0f);
         nameRect.pivot = new Vector2(0.5f, 0f);
         nameRect.sizeDelta = new Vector2(-8f, 22f);
-        nameRect.anchoredPosition = new Vector2(0f, 26f);
+        nameRect.anchoredPosition = new Vector2(0f, 27f);
 
-        // Prix
-        button.priceLabel = UIFactory.CreateText("Price", background.transform, price.ToString(), 16f, currencyColor, TextAlignmentOptions.Center, FontStyles.Bold);
-        RectTransform priceRect = button.priceLabel.rectTransform;
-        priceRect.anchorMin = new Vector2(0f, 0f);
-        priceRect.anchorMax = new Vector2(1f, 0f);
-        priceRect.pivot = new Vector2(0.5f, 0f);
-        priceRect.sizeDelta = new Vector2(-8f, 20f);
-        priceRect.anchoredPosition = new Vector2(0f, 5f);
+        // Prix : illustration de la ressource suivie du montant.
+        RectTransform priceRow = UIFactory.CreateRect("Price Row", background.transform);
+        priceRow.anchorMin = new Vector2(0f, 0f);
+        priceRow.anchorMax = new Vector2(1f, 0f);
+        priceRow.pivot = new Vector2(0.5f, 0f);
+        priceRow.sizeDelta = new Vector2(-8f, 20f);
+        priceRow.anchoredPosition = new Vector2(0f, 8f);
+        HorizontalLayoutGroup row = priceRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 5f;
+        row.childAlignment = TextAnchor.MiddleCenter;
+        row.childControlWidth = row.childControlHeight = true;
+        row.childForceExpandWidth = row.childForceExpandHeight = false;
+
+        button.pricePicture = PixelUI.CreatePicture("Currency", priceRow,
+            PixelUI.Art(item is UnitObject ? PixelUI.BreadArt : PixelUI.CoinsArt), Color.white);
+        UIFactory.SetSize(button.pricePicture, 20f, 20f);
+        button.priceLabel = UIFactory.CreateText("Price", priceRow, price.ToString(), 16f, currencyColor, TextAlignmentOptions.Center, FontStyles.Bold);
+        button.priceLabel.overflowMode = TextOverflowModes.Overflow;
 
         // Raccourci
         if (!string.IsNullOrEmpty(hotkey))
         {
-            TextMeshProUGUI hotkeyLabel = UIFactory.CreateText("Hotkey", background.transform, hotkey, 14f, new Color(1f, 1f, 1f, 0.6f), TextAlignmentOptions.TopLeft);
-            RectTransform hotkeyRect = hotkeyLabel.rectTransform;
-            hotkeyRect.anchorMin = hotkeyRect.anchorMax = new Vector2(0f, 1f);
-            hotkeyRect.pivot = new Vector2(0f, 1f);
-            hotkeyRect.sizeDelta = new Vector2(24f, 20f);
-            hotkeyRect.anchoredPosition = new Vector2(6f, -4f);
+            Image key = UIFactory.CreateImage("Hotkey", background.transform, new Color(0.06f, 0.06f, 0.09f, 0.85f));
+            key.raycastTarget = false;
+            RectTransform keyRect = key.rectTransform;
+            keyRect.anchorMin = keyRect.anchorMax = keyRect.pivot = new Vector2(0f, 1f);
+            keyRect.sizeDelta = new Vector2(20f, 20f);
+            keyRect.anchoredPosition = new Vector2(7f, -7f);
+            TextMeshProUGUI keyLabel = UIFactory.CreateText("Label", key.transform, hotkey, 13f, PixelUI.Parchment,
+                TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.Stretch(keyLabel.rectTransform);
         }
 
         button.Refresh();
@@ -111,6 +129,12 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         if (priceLabel.text != text) priceLabel.text = text;
     }
 
+    /// <summary>Change l'illustration à côté du prix (nourriture, troupes à placer, verrou).</summary>
+    public void SetPricePicture(Sprite picture)
+    {
+        if (pricePicture.sprite != picture) pricePicture.sprite = picture;
+    }
+
     public void SetAffordable(bool affordable)
     {
         canvasGroup.alpha = affordable || selected ? 1f : 0.5f;
@@ -119,8 +143,16 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     private void Refresh()
     {
-        background.color = selected ? SelectedColor : hovered ? HoverColor : NormalColor;
-        border.effectColor = selected ? SelectedBorder : new Color(0f, 0f, 0f, 0.5f);
+        Color fill = selected ? SelectedColor : hovered ? HoverColor : PixelUI.CardFill;
+        background.sprite = PixelUI.Frame(fill, selected ? PixelUI.Gold : PixelUI.WoodBorder, false);
+    }
+
+    /// <summary>Une carte cachée (changement d'onglet) ne reçoit pas la sortie de la souris.</summary>
+    private void OnDisable()
+    {
+        if (!hovered) return;
+        hovered = false;
+        Refresh();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
