@@ -13,6 +13,16 @@ public abstract class UnitObject : Combattant
     [SerializeField] private TargetType targetType;
     [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
     [SerializeField, Min(1)] private int housingSpace = 1;
+    [Tooltip("Nombre d'arènes à posséder pour recruter cette unité (0 = disponible d'office).")]
+    [SerializeField, Min(0)] private int requiredArenas;
+
+    /// <summary>Nombre d'arènes nécessaires pour recruter cette unité.</summary>
+    public int RequiredArenas => requiredArenas;
+    public void SetRequiredArenas(int value) { if (value >= 0) requiredArenas = value; }
+    /// <summary>Vrai si un joueur qui possède <paramref name="arenas"/> arènes peut recruter cette unité.</summary>
+    public bool IsUnlockedWith(int arenas) => arenas >= requiredArenas;
+    /// <summary>« 1 arène », « 2 arènes ».</summary>
+    public string ArenaRequirement => requiredArenas + (requiredArenas > 1 ? " arènes" : " arène");
 
     [Header("Stats")]
     [SerializeField] private int unitHpMax;

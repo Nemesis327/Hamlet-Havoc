@@ -28,6 +28,16 @@ public class MatchController : MonoBehaviour
         public PlayerVillage Village;
     }
 
+    /// <summary>Une manche terminée, pour le résumé de fin de partie.</summary>
+    public class RoundRecord
+    {
+        public int Number;
+        public bool Replay;
+        /// <summary>1, 2 ou <see cref="GameRules.Draw"/>.</summary>
+        public int Winner;
+        public RoundScore Score;
+    }
+
     [Header("Références (trouvées automatiquement si vides)")]
     [SerializeField] private GameRules gameRules;
     [SerializeField] private GameTimers gameTimers;
@@ -43,6 +53,7 @@ public class MatchController : MonoBehaviour
 
     private readonly Player[] players = new Player[3]; // indices 1 et 2
     private readonly List<string> roundHistory = new List<string>();
+    private readonly List<RoundRecord> rounds = new List<RoundRecord>();
     private GridManager gridManager;
     private Camera mainCamera;
     private Vector3 cameraHome;
@@ -52,6 +63,9 @@ public class MatchController : MonoBehaviour
     /// <summary>Déclenché à chaque changement d'état (menu, transition, jeu, fin, pause).</summary>
     public event Action StateChanged;
 
+    /// <summary>Déclenché juste avant la préparation d'une nouvelle partie (le décor du menu se retire).</summary>
+    public event Action MatchStarting;
+
     public State CurrentState { get; private set; } = State.Menu;
     public bool IsPaused { get; private set; }
     public GameRules Rules => gameRules;
@@ -60,6 +74,8 @@ public class MatchController : MonoBehaviour
     public int ViewedPlayer { get; private set; }
     /// <summary>Résumé de chaque manche jouée, dans l'ordre.</summary>
     public IReadOnlyList<string> RoundHistory => roundHistory;
+    /// <summary>Détail de chaque manche terminée, dans l'ordre (un abandon n'en ajoute pas).</summary>
+    public IReadOnlyList<RoundRecord> Rounds => rounds;
 
     public Player GetPlayer(int id) => id == 1 || id == 2 ? players[id] : null;
 
@@ -189,8 +205,10 @@ public class MatchController : MonoBehaviour
         Initialize();
         if (gameRules == null) return;
 
+        MatchStarting?.Invoke();
         SetPaused(false);
         roundHistory.Clear();
+        rounds.Clear();
         UnitPlacementSystem.RemoveAllTroops();
         RemoveStrayBuildings();
 
@@ -298,6 +316,13 @@ public class MatchController : MonoBehaviour
 
         RoundScore score = gameTimers != null && gameTimers.LastRoundScore != null ? gameTimers.LastRoundScore : new RoundScore();
         roundHistory.Add(DescribeRound(gameRules.getRound(), gameRules.IsReplay, winner, score));
+        rounds.Add(new RoundRecord
+        {
+            Number = gameRules.getRound(),
+            Replay = gameRules.IsReplay,
+            Winner = winner,
+            Score = score.Clone()
+        });
     }
 
     private void HandleGameEnded(int winner)
