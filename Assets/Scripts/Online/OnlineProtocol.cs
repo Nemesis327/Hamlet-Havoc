@@ -57,6 +57,8 @@ public class DemandeArmee
 {
     public int nourriture;
     public string[] unites = new string[0];
+    /// <summary>Village validé du joueur : ses arènes débloquent des troupes.</summary>
+    public VillageData village;
 }
 
 [Serializable]

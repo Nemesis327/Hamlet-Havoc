@@ -133,6 +133,26 @@ public class MatchSimulatorTest
         Assert.IsFalse(simulator.Army(new DemandeArmee { nourriture = 10000, unites = new[] { "Dragon" } }).ok);
     }
 
+    [UnityTest]
+    public IEnumerator LockedUnitsNeedTheArenasOfTheVillage()
+    {
+        yield return null;
+        UnitObject ninja = simulator.Unit("Ninja Variant");
+        Assert.IsNotNull(ninja);
+        Assert.Greater(ninja.RequiredArenas, 0);
+        VillageData arenas = new VillageData { buildings = new VillageBuildingData[ninja.RequiredArenas] };
+        for (int i = 0; i < arenas.buildings.Length; i++) arenas.buildings[i] = Entry("Arene", 4 + 8 * i, 4);
+        VillageData missingOne = new VillageData { buildings = new VillageBuildingData[ninja.RequiredArenas - 1] };
+        System.Array.Copy(arenas.buildings, missingOne.buildings, missingOne.buildings.Length);
+
+        string[] army = { "Ninja Variant" };
+        Assert.IsFalse(simulator.Army(new DemandeArmee { nourriture = 10000, unites = army }).ok, "Sans village : aucune arène.");
+        ResultatArmee refused = simulator.Army(new DemandeArmee { nourriture = 10000, unites = army, village = missingOne });
+        Assert.IsFalse(refused.ok);
+        StringAssert.Contains("arène", refused.raison);
+        Assert.IsTrue(simulator.Army(new DemandeArmee { nourriture = 10000, unites = army, village = arenas }).ok);
+    }
+
     // ------------------------------------------------------------------ manche
 
     private DemandeManche Round(string[] army1, Pose[] poses1, string[] army2)

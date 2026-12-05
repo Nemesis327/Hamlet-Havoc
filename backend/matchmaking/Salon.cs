@@ -141,39 +141,43 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
 
     private async Task Chercher(Session session)
     {
-        Session? adversaire = null;
-        lock (verrou)
-        {
-            if (parties.ContainsKey(session.JoueurId)) adversaire = session; // marqueur : déjà en partie
-            else if (!file.Contains(session))
-            {
-                adversaire = file.FirstOrDefault();
-                if (adversaire is null) file.Add(session);
-                else file.Remove(adversaire);
-            }
-        }
-
-        if (adversaire == session) { await session.Erreur("deja_en_partie", "Vous êtes déjà dans une partie."); return; }
-        if (adversaire is null) { await session.Envoyer(new { type = "en_file" }); return; }
-
+        // Argent de départ lu avant l'appariement : apparier et inscrire la partie se font ensuite d'un seul bloc
+        // sous le verrou, sans attente entre les deux (sinon l'adversaire, sorti de la file mais pas encore en
+        // partie, pourrait se remettre en file et être apparié deux fois).
         InfoSimulateur info;
         try { info = await simulateur.Info(CancellationToken.None); }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            log.LogError(e, "Simulateur injoignable à la création d'une partie");
-            await adversaire.Erreur("serveur_indisponible", "Le serveur de jeu est indisponible.");
+            log.LogError(e, "Simulateur injoignable à la recherche d'une partie");
             await session.Erreur("serveur_indisponible", "Le serveur de jeu est indisponible.");
             return;
         }
 
-        var partie = new Partie(adversaire, session, info.ArgentDepart, p, simulateur, Terminer,
-            journaux.CreateLogger<Partie>());
+        Session? adversaire = null;
+        Partie? partie = null;
+        bool dejaEnPartie;
         lock (verrou)
         {
-            parties[adversaire.JoueurId] = partie;
-            parties[session.JoueurId] = partie;
+            dejaEnPartie = parties.ContainsKey(session.JoueurId);
+            if (!dejaEnPartie && !file.Contains(session))
+            {
+                adversaire = file.FirstOrDefault();
+                if (adversaire is null) file.Add(session);
+                else
+                {
+                    file.Remove(adversaire);
+                    partie = new Partie(adversaire, session, info.ArgentDepart, p, simulateur, Terminer,
+                        journaux.CreateLogger<Partie>());
+                    parties[adversaire.JoueurId] = partie;
+                    parties[session.JoueurId] = partie;
+                }
+            }
         }
-        log.LogInformation("Partie créée : {J1} contre {J2}", adversaire.JoueurId, session.JoueurId);
+
+        if (dejaEnPartie) { await session.Erreur("deja_en_partie", "Vous êtes déjà dans une partie."); return; }
+        if (partie is null) { await session.Envoyer(new { type = "en_file" }); return; }
+
+        log.LogInformation("Partie créée : {J1} contre {J2}", adversaire!.JoueurId, session.JoueurId);
         partie.Demarrer();
     }
 

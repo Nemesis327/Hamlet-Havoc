@@ -26,7 +26,7 @@ public sealed record DemandeVillage(int Argent, JsonElement Ancien, JsonElement 
 public sealed record ResultatVillage(bool Ok, string? Raison, int Cout, JsonElement Village, int Nourriture,
     int CapaciteFermes, Reduit[] Reduits);
 
-public sealed record DemandeArmee(int Nourriture, string[] Unites);
+public sealed record DemandeArmee(int Nourriture, string[] Unites, JsonElement Village); // village validé : ses arènes débloquent des troupes
 public sealed record ResultatArmee(bool Ok, string? Raison, int Cout);
 
 /// <summary>Une troupe posée : position dans le monde, secondes après le début de l'attaque (heure du serveur).</summary>
