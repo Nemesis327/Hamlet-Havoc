@@ -67,6 +67,8 @@ public class MatchController : MonoBehaviour
     public event Action MatchStarting;
 
     public State CurrentState { get; private set; } = State.Menu;
+    /// <summary>Faux en ligne : la pause n'arrête pas le jeu (le serveur, lui, continue).</summary>
+    public bool PauseFreezesTime { get; set; } = true;
     public bool IsPaused { get; private set; }
     public GameRules Rules => gameRules;
     public GameTimers Timers => gameTimers;
@@ -239,7 +241,7 @@ public class MatchController : MonoBehaviour
         paused = paused && canPause;
         if (IsPaused == paused) return;
         IsPaused = paused;
-        Time.timeScale = paused ? 0f : 1f;
+        Time.timeScale = paused && PauseFreezesTime ? 0f : 1f;
         StateChanged?.Invoke();
     }
 

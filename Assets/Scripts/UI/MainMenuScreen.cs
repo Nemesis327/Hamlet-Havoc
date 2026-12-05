@@ -15,6 +15,12 @@ public class MainMenuScreen : MonoBehaviour
 
     private RectTransform logo;
 
+    /// <summary>
+    /// Entrée du mode en ligne (assembly Online, qui dépend de UI) : quand elle est renseignée, le menu affiche
+    /// « EN LIGNE » ; elle reçoit l'écran du menu.
+    /// </summary>
+    public static System.Action<Transform> OnlineEntry;
+
     public void Build(Sprite logoSprite,
         UnityEngine.Events.UnityAction onPlay, UnityEngine.Events.UnityAction onRules, UnityEngine.Events.UnityAction onQuit)
     {
@@ -57,11 +63,16 @@ public class MainMenuScreen : MonoBehaviour
         BuildLogo(column, logoSprite);
 
         AddButton(column, "COMBAT", PixelUI.FireFill, PixelUI.GoldBorder, PixelUI.SwordIcon, 112f, 52f, onPlay);
+        if (OnlineEntry != null)
+            AddButton(column, "EN LIGNE", PixelUI.SlateFill, PixelUI.GoldBorder, PixelUI.CupIcon, 86f, 34f,
+                () => OnlineEntry?.Invoke(transform));
         AddButton(column, "RÈGLES", PixelUI.SlateFill, PixelUI.WoodBorder, PixelUI.BookIcon, 86f, 34f, onRules);
         AddButton(column, "QUITTER", PixelUI.DangerFill, PixelUI.WoodBorder, PixelUI.DoorIcon, 86f, 34f, onQuit);
 
         TextMeshProUGUI hint = PixelUI.CreateTitle("Hint", column,
-            "Duel 1 contre 1 sur la même machine  •  3 manches gagnantes", 20f, PixelUI.Muted);
+            OnlineEntry != null
+                ? "Duel 1 contre 1, sur la même machine ou en ligne  •  3 manches gagnantes"
+                : "Duel 1 contre 1 sur la même machine  •  3 manches gagnantes", 20f, PixelUI.Muted);
         hint.fontStyle = FontStyles.Normal;
         hint.characterSpacing = 0f;
         UIFactory.SetSize(hint, ColumnWidth, 34f);

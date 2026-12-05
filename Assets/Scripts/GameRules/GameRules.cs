@@ -238,6 +238,37 @@ public class GameRules : MonoBehaviour
         if (playing) BeginTurn(0);
     }
 
+    /// <summary>
+    /// Partie en ligne : commence directement le tour que le serveur impose au joueur local (toujours le joueur 1
+    /// ici), sans écran de transition. Manche, manche rejouée et victoires viennent aussi du serveur.
+    /// </summary>
+    public void BeginExternalTurn(int turnPhase, int roundNumber, bool replay, int winsPlayer1, int winsPlayer2)
+    {
+        playing = true;
+        EndedByForfeit = false;
+        GameWinner = 0;
+        round = Mathf.Max(1, roundNumber);
+        IsReplay = replay;
+        winsP1 = winsPlayer1;
+        winsP2 = winsPlayer2;
+        startingPlayer = 1;
+        activePlayer = 1;
+        phase = turnPhase;
+        turnIndex = turnPhase == AttackPhase ? 4 : turnPhase == PreparationPhase ? 1 : 0;
+        awaitingPlayer = false;
+        UpdateCombatState();
+        PhaseChanged?.Invoke(phase);
+        TurnStarted?.Invoke(phase, activePlayer);
+    }
+
+    /// <summary>Partie en ligne : fin de partie décidée par le serveur (0 si le vainqueur n'est pas le joueur local ni son adversaire).</summary>
+    public void EndExternalGame(int winner, bool forfeit)
+    {
+        if (!playing) return;
+        EndedByForfeit = forfeit;
+        EndGame(winner);
+    }
+
     /// <summary>Le joueur <paramref name="player"/> abandonne : son adversaire gagne la partie.</summary>
     public void Forfeit(int player)
     {

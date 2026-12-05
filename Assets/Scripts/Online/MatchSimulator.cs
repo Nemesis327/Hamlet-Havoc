@@ -77,6 +77,22 @@ public class MatchSimulator
     public UnitObject Unit(string name) =>
         name != null && units.TryGetValue(VillageSerializer.CleanName(name), out UnitObject prefab) ? prefab : null;
 
+    public MatchController Match => match;
+    public GridManager Grid => grid;
+
+    /// <summary>
+    /// Client en ligne : remplace le village d'un joueur par celui reçu du serveur (ou un préréglage), sans le payer.
+    /// Le village est affiché et le placement passe à ce joueur : le tour suivant les remet en place.
+    /// </summary>
+    public void LoadVillage(int player, VillageData data)
+    {
+        MatchController.Player owner = match.GetPlayer(player);
+        match.ShowVillage(player);
+        placement.SetActivePlayer(owner.Money, player, owner.Village.transform);
+        Fill(player, data);
+        if (owner.Village.FindCentral() == null) placement.EnsureCentralBuilding();
+    }
+
     // ------------------------------------------------------------------
     // Village
     // ------------------------------------------------------------------
@@ -353,13 +369,20 @@ public class MatchSimulator
         Place(player, army, prefab, position);
     }
 
-    private void AutoDeploy(int player, UnitInventory army, int seed)
+    private void AutoDeploy(int player, UnitInventory army, int seed) =>
+        PlaceRemaining(player, army, OnlineDeploy.SeedFor(seed, player));
+
+    /// <summary>
+    /// Pose au hasard les troupes restantes de <paramref name="army"/> pour l'équipe <paramref name="team"/>
+    /// (tirage <paramref name="drawSeed"/>). Le client en ligne fait le même tirage que le simulateur.
+    /// </summary>
+    public void PlaceRemaining(int team, UnitInventory army, int drawSeed)
     {
         List<UnitObject> left = new List<UnitObject>();
         foreach (UnitObject unit in army.getUnits())
             if (unit != null) left.Add(unit);
-        List<Vector3> positions = OnlineDeploy.RandomPositions(deploy, grid, left.Count, OnlineDeploy.SeedFor(seed, player));
-        for (int i = 0; i < positions.Count; i++) Place(player, army, left[i], positions[i]);
+        List<Vector3> positions = OnlineDeploy.RandomPositions(deploy, grid, left.Count, drawSeed);
+        for (int i = 0; i < positions.Count; i++) Place(team, army, left[i], positions[i]);
     }
 
     /// <summary>Même pose que <see cref="UnitPlacementSystem"/> : retirée de l'armée, équipe du joueur.</summary>
