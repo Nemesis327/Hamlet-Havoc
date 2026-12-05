@@ -52,7 +52,7 @@ Ne modifier que le périmètre demandé. Ne pas toucher au code d'un autre domai
 
 - Unity **6000.6.0f1**, URP 2D, **nouveau Input System** (`Assets/Scripts/InputSystem/PlayerInputs.inputactions`).
 - Une seule scène : `Assets/Scenes/SampleScene.unity`.
-- Réseau : **aucune lib réseau intégrée côté Unity pour l'instant**. Côté serveur : `nginx/` (reverse proxy, WebSocket matchmaking) et `redis/` (files de matchmaking). Les services `api` et `matchmaking` restent à écrire.
+- Réseau : aucune lib réseau côté Unity, `ClientWebSocket` et `HttpClient` de .NET (`Assets/Scripts/Online/`). Côté serveur : `backend/api` (comptes), `backend/matchmaking` (file et parties en ligne) et le simulateur (build Linux du jeu), déployés sur VM1 par `deploy/VM1/compose.yml`.
 
 ## Architecture du code (`Assets/Scripts/`)
 
@@ -69,6 +69,7 @@ Dépendances : `Buildings` ← `Unit`, `GameRules` ← `PlayerResources` ← `Ma
 - `PlayerResources/` : `Money` (argent = bâtiments, nourriture = unités), `EconomySettings` (règles chiffrées), `PlayerEconomy` (applique les règles à chaque tour, un par joueur), `UnitInventory`.
 
 Équipes : l'équipe est le numéro du joueur (1 ou 2), pour ses bâtiments comme pour ses troupes. Les deux villages partagent le même terrain (40×40, `Assets/Sprites/Terrain/Tiles.png` et tuiles de `Assets/Tiles/Grass/`) et un seul est actif à la fois. `MatchController` crée le joueur 2 en copiant le `ResourcesManager` de la scène.
+- `Online/` : partie en ligne. Côté jeu : `OnlineScreens` (bouton « EN LIGNE », salon, préréglages, fin), `OnlineMatch` (applique les messages du serveur à la scène, le joueur local est toujours le joueur 1), `OnlineClient` (API + WebSocket, reconnexion 30 s), `OnlineTls` (clé du serveur épinglée), `OnlinePresets`. Côté serveur : `MatchSimulator` et `SimulationServer` (lancé avec `-simulateur`), `OnlineRules`, `OnlineDeploy`.
 - `Village/` : `Village` sauvegarde / charge le village du joueur actif en JSON (base de l'envoi à l'adversaire). Pas d'asmdef (Assembly-CSharp).
 - `Assets/Editor/` : outils éditeur (menu **SAE**) : `BuildingSetupTool` câble prefabs et scène pour les bâtiments, `MatchSetupTool` configure la scène pour le 1v1 (relançable) et construit le jeu Windows dans `Builds/Windows/`, `BuildingSpriteImporter` règle l'import des sprites de `Assets/Sprites/Buildings/` (pixel art, 64 px par case, pivot en bas à gauche).
 

@@ -1,0 +1,7 @@
+<!-- Garde dans le build les réglages TLS internes de Mono que OnlineTls règle par réflexion. -->
+<linker>
+  <assembly fullname="Mono.Security">
+    <type fullname="Mono.Security.Interface.MonoTlsSettings" preserve="all" />
+    <type fullname="Mono.Security.Interface.MonoRemoteCertificateValidationCallback" preserve="all" />
+  </assembly>
+</linker>
