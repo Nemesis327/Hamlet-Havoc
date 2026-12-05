@@ -11,7 +11,8 @@
         "GameRules",
         "Match",
         "UI",
-        "Pathfinding"
+        "Pathfinding",
+        "Online"
     ],
     "includePlatforms": [
         "Editor"

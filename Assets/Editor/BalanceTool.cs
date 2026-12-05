@@ -11,8 +11,8 @@ public static class BalanceTool
 {
     private const string UnitFolder = "Assets/Prefabs/Unit";
     private const string CanonPath = "Assets/Prefabs/Building/Canon.prefab";
-    private const string RempartPath = "Assets/Prefabs/Rempart.prefab";
-    private const string BombePath = "Assets/Prefabs/Bombe.prefab";
+    private const string RempartPath = "Assets/Prefabs/Building/Rempart.prefab";
+    private const string BombePath = "Assets/Prefabs/Building/Bombe.prefab";
 
     private struct UnitStats
     {

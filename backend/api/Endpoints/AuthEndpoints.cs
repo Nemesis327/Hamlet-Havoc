@@ -59,20 +59,19 @@ public static partial class AuthEndpoints
             if (identifiant.Length is 0 or > 255 || mdp.Length is 0 or > 128)
                 return Erreur(400, "requete_invalide", "Identifiant et mot de passe requis.");
 
-            if (await verrou.Bloque(identifiant) is { } reste)
+            var joueur = await depot.ParIdentifiant(identifiant);
+            if (await verrou.Tenter(identifiant, joueur?.Id) is { } reste)
                 return Erreur(429, "compte_bloque",
                     $"Trop d'échecs de connexion. Réessayez dans {Math.Ceiling(reste.TotalMinutes)} min.");
 
-            var joueur = await depot.ParIdentifiant(identifiant);
             if (!await hacheur.Verifier(mdp, joueur?.HashMdp) || joueur is null)
             {
-                await verrou.Echec(identifiant);
                 log.LogWarning("Échec de connexion pour un identifiant ({Longueur} car.)", identifiant.Length);
                 // Même message que le pseudo existe ou non : on ne révèle pas quels comptes existent
                 return Erreur(401, "identifiants_invalides", "Identifiant ou mot de passe incorrect.");
             }
 
-            await verrou.Reussite(identifiant);
+            await verrou.Reussite(identifiant, joueur.Id);
             log.LogInformation("Connexion du joueur {JoueurId}", joueur.Id);
             return Results.Ok(await Emettre(joueur, jetons, refresh));
         });
@@ -91,8 +90,7 @@ public static partial class AuthEndpoints
             if (joueur is null) return Erreur(401, "refresh_invalide", "Session expirée, reconnectez-vous.");
 
             var (acces, duree) = jetons.CreerAcces(joueur.Id, joueur.Pseudo);
-            var nouveau = await refresh.Emettre(joueur.Id, r.Famille);
-            return Results.Ok(new ReponseJetons(acces, "Bearer", duree, nouveau,
+            return Results.Ok(new ReponseJetons(acces, "Bearer", duree, r.NouveauJeton,
                 new JoueurPublic(joueur.Id, joueur.Pseudo, joueur.Mmr)));
         });
 

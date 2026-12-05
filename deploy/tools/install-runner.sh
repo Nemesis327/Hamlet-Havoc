@@ -10,7 +10,7 @@
 # =============================================================================
 set -euo pipefail
 
-REPO="Nemesis327/SAE-BUT3"
+REPO="Nemesis327/Hamlet-Havoc"
 VERSION="2.338.2"
 SHA256="baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40"
 USER_RUNNER="gh-runner"
