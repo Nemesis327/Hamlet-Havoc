@@ -190,6 +190,22 @@ public sealed class PartieTests : IDisposable
     }
 
     [Fact]
+    public async Task ApresFinAttaqueLesPosesSontRefusees()
+    {
+        var (a, b) = await DeuxJoueursEnPartie();
+        foreach (var c in new[] { a, b }) { await c.Attendre("phase"); await c.Envoyer(VillageVide); }
+        foreach (var c in new[] { a, b }) { await c.Attendre("phase"); await c.Envoyer(new { type = "armee", unites = new[] { "Archer" } }); }
+        Assert.Equal("attaque", (await a.Attendre("phase")).GetProperty("phase").GetString());
+        // L'armée est vérifiée avec le village validé (ses arènes).
+        Assert.All(simulateur.Armees, d => Assert.True(d.Village.TryGetProperty("buildings", out _)));
+        await a.Envoyer(new { type = "fin_attaque" });
+        await a.Envoyer(new { type = "pose", unite = "Archer", x = 1.5f, y = 0f });
+        // Limite de temps : sans le refus, aucune erreur n'arrive et la partie continue sans fin.
+        var erreur = await a.Attendre("erreur").WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal("hors_phase", erreur.GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task OnNePosePasPlusDeTroupesQueLArmee()
     {
         var (a, b) = await DeuxJoueursEnPartie();

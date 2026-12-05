@@ -15,6 +15,7 @@ public sealed class FauxSimulateur : ISimulateur
     public string Version { get; set; } = "test";
     public ConcurrentQueue<DemandeVillage> Villages { get; } = new();
     public ConcurrentQueue<DemandeManche> Manches { get; } = new();
+    public ConcurrentQueue<DemandeArmee> Armees { get; } = new();
 
     public Task<InfoSimulateur> Info(CancellationToken ct) => Task.FromResult(new InfoSimulateur(Version, 1000));
 
@@ -29,10 +30,13 @@ public sealed class FauxSimulateur : ISimulateur
             : new ResultatVillage(true, null, cout, d.Nouveau, 400, 0, d.Ration.Reduits));
     }
 
-    public Task<ResultatArmee> Armee(DemandeArmee d, CancellationToken ct) =>
-        Task.FromResult(d.Unites.Length * 50 <= d.Nourriture
+    public Task<ResultatArmee> Armee(DemandeArmee d, CancellationToken ct)
+    {
+        Armees.Enqueue(d);
+        return Task.FromResult(d.Unites.Length * 50 <= d.Nourriture
             ? new ResultatArmee(true, null, d.Unites.Length * 50)
             : new ResultatArmee(false, "Pas assez de nourriture.", 0));
+    }
 
     public Task<ResultatManche> Manche(DemandeManche d, CancellationToken ct)
     {
