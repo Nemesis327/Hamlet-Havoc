@@ -74,6 +74,30 @@ services:
       retries: 3
       start_period: 20s
 
+  # Calculs des parties en ligne (villages, armées, combats) dans le vrai jeu, build Linux sans écran.
+  # HTTP sans authentification : joignable uniquement par le matchmaking (réseau sae-app), jamais par nginx.
+  # jeu.zip est téléchargé par deploy.yml depuis la dernière release GitHub.
+  simulateur:
+    build: ./simulateur
+    image: sae-simulateur:latest
+    container_name: sae-simulateur
+    restart: unless-stopped
+    expose: ["8082"]
+    networks: [sae-app]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 1g                            # ~115 Mo au repos, une manche à la fois
+    cpus: 2                                  # laisse 2 cœurs à nginx, l'API et le matchmaking
+    logging:                                 # une ligne par requête : fichiers de log bornés
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    healthcheck:                             # pas de curl dans l'image : requête HTTP en bash
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8082 && printf 'GET /version HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"]
+      interval: 30s
+      timeout: 10s                           # une manche en cours retarde la réponse (une requête à la fois)
+      retries: 3
+      start_period: 30s
+
 # Créés par deploy/tools/make-api-secrets.sh (root:1654, 640 : lisibles par l'utilisateur "app" du conteneur)
 secrets:
   db_password:    { file: /etc/sae-but3/secrets/db_password }
