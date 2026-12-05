@@ -1,22 +1,23 @@
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
 /// Écrans de la partie 1v1, construits en code et posés par-dessus tout le reste :
-/// - menu principal (nouvelle partie, règles, quitter) ;
-/// - écran de transition entre deux joueurs : il cache le jeu jusqu'à ce que le joueur suivant confirme,
-///   et rappelle le résultat de la manche qui vient de se terminer ;
+/// - menu principal (<see cref="MainMenuScreen"/> : logo, combat, règles, quitter, sur un combat animé) ;
+/// - écran de transition entre deux joueurs (<see cref="HandoverScreen"/>) : il cache le jeu jusqu'à ce que
+///   le joueur suivant confirme, et rappelle le résultat de la manche qui vient de se terminer ;
 /// - pause (Échap) : reprendre, règles, abandonner, revenir au menu (avec confirmation) ;
-/// - fin de partie : vainqueur, résumé des manches, rejouer ou revenir au menu.
+/// - fin de partie (<see cref="GameOverScreen"/>) : vainqueur ou abandon, résumé illustré des manches,
+///   rejouer ou revenir au menu.
 /// Doit être le dernier enfant du Canvas pour couvrir la barre de sélection et le bandeau.
 /// </summary>
 [RequireComponent(typeof(RectTransform))]
 public class MatchScreens : MonoBehaviour
 {
     [SerializeField] private MatchController match;
-    [SerializeField] private string gameTitle = "Bataille de villages";
+    [Tooltip("Logo du menu principal (sans logo, le nom du jeu est écrit).")]
+    [SerializeField] private Sprite logo;
 
     [Header("Apparence")]
     [SerializeField] private Color screenColor = new Color(0.08f, 0.09f, 0.12f, 1f);
@@ -35,39 +36,18 @@ public class MatchScreens : MonoBehaviour
     private GameObject confirmScreen;
     private GameObject gameOverScreen;
 
-    private TextMeshProUGUI handoverTitle;
-    private TextMeshProUGUI handoverBody;
-    private TextMeshProUGUI handoverButtonLabel;
+    private HandoverScreen handover;
     private TextMeshProUGUI confirmText;
-    private TextMeshProUGUI gameOverTitle;
-    private TextMeshProUGUI gameOverBody;
+    private GameOverScreen gameOver;
     private TextMeshProUGUI pauseBody;
     private System.Action confirmAction;
-
-    public const string RulesText =
-        "<b>But</b> : remporter 3 manches (BO5). Deux joueurs, une seule machine, chacun son tour.\n\n" +
-        "<b>Une manche</b>\n" +
-        "1. Construction (60 s) : chaque joueur bâtit son village avec son argent (gardé d'une manche à l'autre). " +
-        "La Maison est posée d'office et ne se revend pas.\n" +
-        "2. Préparation (45 s) : il achète ses troupes avec sa ration de nourriture (perdue si elle n'est pas dépensée).\n" +
-        "3. Attaques (90 s chacune, l'une après l'autre) : chaque joueur pose ses troupes sur le village adverse, " +
-        "à plus de 3 cases des bâtiments (zones claires interdites). Les troupes attaquent seules. " +
-        "Le joueur qui attaque en premier change à chaque manche.\n\n" +
-        "<b>Badges</b> (0 à 3 par attaque) : 1 pour au moins 50 % des bâtiments détruits, 1 pour la Maison, " +
-        "1 pour tout détruire. Remparts et bombes ne comptent pas.\n" +
-        "<b>Gagner la manche</b> : le plus de badges ; à égalité, le meilleur pourcentage détruit ; " +
-        "puis le plus rapide à atteindre ce pourcentage. " +
-        "Égalité parfaite : la manche est rejouée (villages restaurés, argent gardé, même ration, ni dotation ni bonus).\n\n" +
-        "<b>Secret</b> : un écran de transition cache le jeu entre les joueurs ; les bombes adverses restent invisibles " +
-        "jusqu'à ce qu'une troupe les déclenche. Les remparts ne bloquent pas les troupes.\n\n" +
-        "<b>Économie</b> : +400 d'argent par manche, +120 par Banque ; ration de 400 à 550 de nourriture, +70 par Ferme ; " +
-        "le perdant de la manche précédente reçoit +150 d'argent et +50 de nourriture. " +
-        "Un producteur détruit ne verse que la moitié la fois suivante.";
+    private MenuBattle menuBattle;
 
     private void Start()
     {
         if (match == null) match = FindAnyObjectByType<MatchController>();
         placementSystem = FindAnyObjectByType<PlacementSystem>();
+        menuBattle = FindAnyObjectByType<MenuBattle>();
         Build();
         if (match != null) match.StateChanged += Refresh;
         Refresh();
@@ -89,33 +69,27 @@ public class MatchScreens : MonoBehaviour
         UIFactory.Stretch(root);
         transform.SetAsLastSibling();
 
-        // Menu principal
-        RectTransform menu = CreateScreen("Main Menu", screenColor, out menuScreen, 0.3f, 0.15f);
-        AddText(menu, "<b>" + gameTitle + "</b>", 56f, Color.white, 90f);
-        AddText(menu, "Duel 1 contre 1 au tour par tour sur la même machine", 22f, new Color(1f, 1f, 1f, 0.7f), 40f);
-        AddSpacer(menu, 30f);
-        AddButton(menu, "Nouvelle partie", mainButtonColor, () => { if (match != null) match.StartMatch(); });
-        AddButton(menu, "Règles du jeu", buttonColor, () => ShowRules(true));
-        AddButton(menu, "Quitter", buttonColor, () => { if (match != null) match.QuitGame(); });
+        // Menu principal : fond transparent (il bloque les clics) pour laisser voir le combat animé.
+        UnityEngine.UI.Image menu = UIFactory.CreateImage("Main Menu", transform,
+            menuBattle != null ? Color.clear : screenColor);
+        UIFactory.Stretch(menu.rectTransform);
+        menuScreen = menu.gameObject;
+        menuScreen.AddComponent<MainMenuScreen>().Build(logo,
+            () => { if (match != null) match.StartMatch(); },
+            () => ShowRules(true),
+            () => { if (match != null) match.QuitGame(); });
 
         // Règles (par-dessus le menu ou la pause)
-        RectTransform rules = CreateScreen("Rules", overlayColor, out rulesScreen, 0.15f, 0.08f);
-        AddText(rules, "<b>Règles du jeu</b>", 36f, Color.white, 54f);
-        TextMeshProUGUI rulesBody = AddText(rules, RulesText, 20f, new Color(0.9f, 0.92f, 0.96f), -1f, TextAlignmentOptions.TopLeft);
-        rulesBody.enableAutoSizing = true;
-        rulesBody.fontSizeMin = 12f;
-        rulesBody.fontSizeMax = 22f;
-        AddButton(rules, "Fermer", buttonColor, () => ShowRules(false));
+        UnityEngine.UI.Image rules = UIFactory.CreateImage("Rules", transform, new Color(0.03f, 0.04f, 0.06f, 0.86f));
+        UIFactory.Stretch(rules.rectTransform);
+        rulesScreen = rules.gameObject;
+        RulesView.Build(rules.transform, menuBattle, () => ShowRules(false));
 
-        // Transition entre deux joueurs
-        RectTransform handover = CreateScreen("Handover", screenColor, out handoverScreen, 0.22f, 0.15f);
-        handoverTitle = AddText(handover, "", 44f, Color.white, 70f);
-        handoverBody = AddText(handover, "", 22f, new Color(0.9f, 0.92f, 0.96f), -1f);
-        handoverBody.enableAutoSizing = true;
-        handoverBody.fontSizeMin = 14f;
-        handoverBody.fontSizeMax = 24f;
-        handoverButtonLabel = AddButton(handover, "", mainButtonColor, () => { if (match != null) match.ConfirmHandover(); })
-            .GetComponentInChildren<TextMeshProUGUI>();
+        // Transition entre deux joueurs : fond opaque pour cacher le jeu.
+        UnityEngine.UI.Image transition = UIFactory.CreateImage("Handover", transform, PixelUI.Night);
+        UIFactory.Stretch(transition.rectTransform);
+        handoverScreen = transition.gameObject;
+        handover = handoverScreen.AddComponent<HandoverScreen>();
 
         // Pause
         RectTransform pause = CreateScreen("Pause", overlayColor, out pauseScreen, 0.32f, 0.2f);
@@ -129,14 +103,10 @@ public class MatchScreens : MonoBehaviour
             AskConfirmation("Revenir au menu ? La partie en cours sera perdue.", () => { if (match != null) match.ReturnToMenu(); }));
 
         // Fin de partie
-        RectTransform gameOver = CreateScreen("Game Over", screenColor, out gameOverScreen, 0.22f, 0.1f);
-        gameOverTitle = AddText(gameOver, "", 50f, Color.white, 80f);
-        gameOverBody = AddText(gameOver, "", 20f, new Color(0.9f, 0.92f, 0.96f), -1f);
-        gameOverBody.enableAutoSizing = true;
-        gameOverBody.fontSizeMin = 12f;
-        gameOverBody.fontSizeMax = 22f;
-        AddButton(gameOver, "Rejouer", mainButtonColor, () => { if (match != null) match.Rematch(); });
-        AddButton(gameOver, "Menu principal", buttonColor, () => { if (match != null) match.ReturnToMenu(); });
+        UnityEngine.UI.Image end = UIFactory.CreateImage("Game Over", transform, PixelUI.Night);
+        UIFactory.Stretch(end.rectTransform);
+        gameOverScreen = end.gameObject;
+        gameOver = gameOverScreen.AddComponent<GameOverScreen>();
 
         // Confirmation (au-dessus de tout)
         RectTransform confirm = CreateScreen("Confirm", overlayColor, out confirmScreen, 0.32f, 0.3f);
@@ -205,12 +175,6 @@ public class MatchScreens : MonoBehaviour
         return label;
     }
 
-    private static void AddSpacer(RectTransform parent, float height)
-    {
-        RectTransform spacer = UIFactory.CreateRect("Spacer", parent);
-        UIFactory.SetSize(spacer, -1f, height);
-    }
-
     private UnityEngine.UI.Button AddButton(RectTransform parent, string text, Color color, UnityEngine.Events.UnityAction onClick)
     {
         UnityEngine.UI.Image background = UIFactory.CreateImage(text + " Button", parent, color);
@@ -249,64 +213,35 @@ public class MatchScreens : MonoBehaviour
         bool paused = match != null && match.IsPaused;
 
         menuScreen.SetActive(state == MatchController.State.Menu);
+        ShowGameInterface(state != MatchController.State.Menu);
         handoverScreen.SetActive(state == MatchController.State.Handover);
         gameOverScreen.SetActive(state == MatchController.State.GameOver);
         pauseScreen.SetActive(paused);
         if (!paused && state != MatchController.State.Menu) rulesScreen.SetActive(false);
         if (!paused) confirmScreen.SetActive(false);
 
-        if (state == MatchController.State.Handover) FillHandover();
-        if (state == MatchController.State.GameOver) FillGameOver();
+        if (state == MatchController.State.Handover && !paused)
+            handover.Show(match, menuBattle, () => match.ConfirmHandover());
+        if (state == MatchController.State.GameOver)
+            gameOver.Show(match, () => match.Rematch(), () => match.ReturnToMenu());
         if (paused) pauseBody.text = "Joueur actif : " + PhaseHud.PlayerName(match.Rules.ActivePlayer);
     }
 
-    private void FillHandover()
+    /// <summary>
+    /// Cache le bandeau, la barre de sélection, etc. sur le menu : son fond laisse voir ce qui est derrière.
+    /// Les objets restent actifs, seuls leur affichage et leurs clics sont coupés.
+    /// </summary>
+    private void ShowGameInterface(bool visible)
     {
-        GameRules rules = match.Rules;
-        int player = rules.ActivePlayer;
-        int other = GameRules.Opponent(player);
-
-        handoverTitle.text = "Au tour du " + PhaseHud.PlayerName(player);
-
-        StringBuilder body = new StringBuilder();
-        if (rules.TurnIndex == 0 && match.RoundHistory.Count > 0)
-            body.Append("<b>Résultat</b> — ").Append(match.RoundHistory[match.RoundHistory.Count - 1]).Append("\n\n");
-
-        body.Append("Manche ").Append(rules.getRound()).Append(rules.IsReplay ? " (rejouée)" : "")
-            .Append("   •   Score ").Append(PhaseHud.PlayerName(1)).Append(" <b>").Append(rules.GetWins(1)).Append(" – ")
-            .Append(rules.GetWins(2)).Append("</b> ").Append(PhaseHud.PlayerName(2)).Append("\n\n");
-
-        if (rules.getPhase() == GameRules.AttackPhase)
-            body.Append("<b>Attaque</b> du village du ").Append(PhaseHud.PlayerName(other))
-                .Append(" (").Append(Seconds(GameRules.AttackPhase)).Append(").\n");
-        else
-            body.Append("<b>Construction</b> (").Append(Seconds(GameRules.ConstructionPhase))
-                .Append(") puis <b>préparation des troupes</b> (").Append(Seconds(GameRules.PreparationPhase)).Append(").\n");
-
-        body.Append("\n").Append(PhaseHud.PlayerName(other)).Append(" : ne regardez pas l'écran.");
-        handoverBody.text = body.ToString();
-        handoverButtonLabel.text = "Je suis le joueur " + player + " : commencer  (Entrée)";
-    }
-
-    private string Seconds(int phase)
-    {
-        float duration = match.Timers != null ? match.Timers.GetPhaseDuration(phase) : 0f;
-        return Mathf.RoundToInt(duration) + " s";
-    }
-
-    private void FillGameOver()
-    {
-        GameRules rules = match.Rules;
-        int winner = rules.GameWinner;
-        gameOverTitle.text = "Victoire du " + PhaseHud.PlayerName(winner) + " !";
-
-        StringBuilder body = new StringBuilder();
-        body.Append("Score final ").Append(PhaseHud.PlayerName(1)).Append(" <b>").Append(rules.GetWins(1)).Append(" – ")
-            .Append(rules.GetWins(2)).Append("</b> ").Append(PhaseHud.PlayerName(2));
-        if (rules.EndedByForfeit) body.Append("  (abandon)");
-        body.Append("\n\n");
-        foreach (string line in match.RoundHistory) body.Append(line).Append("\n");
-        gameOverBody.text = body.ToString();
+        foreach (Transform sibling in transform.parent)
+        {
+            if (sibling == transform) continue;
+            CanvasGroup group = sibling.GetComponent<CanvasGroup>();
+            if (group == null) group = sibling.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = visible ? 1f : 0f;
+            group.blocksRaycasts = visible;
+            group.interactable = visible;
+        }
     }
 
     // ------------------------------------------------------------------

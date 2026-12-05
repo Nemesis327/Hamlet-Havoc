@@ -1,0 +1,5 @@
+bin/
+obj/
+.vs/
+# Le .gitignore racine (Unity) ignore *.csproj : ceux du service sont versionnés
+!*.csproj

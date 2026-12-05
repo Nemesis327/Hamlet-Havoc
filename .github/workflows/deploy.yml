@@ -8,6 +8,7 @@ on:
     paths:
       - "deploy/VM1/**"
       - "backend/api/**"
+      - "backend/matchmaking/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
@@ -33,6 +34,7 @@ jobs:
           sparse-checkout: | # uniquement le serveur, pas les assets Unity
             deploy
             backend/api
+            backend/matchmaking
 
       # Les erreurs sont trouvées ici, avant de toucher aux conteneurs en service
       - name: Valider la configuration
@@ -47,7 +49,9 @@ jobs:
 
       # /api/health répond 503 si PostgreSQL ou Redis est injoignable (/health ne teste que nginx)
       - name: Vérifier le service (TLS + CA interne)
-        run: curl -fsS --cacert /etc/sae-but3/tls/ca.crt https://10.1.136.46/api/health
+        run: |
+          curl -fsS --cacert /etc/sae-but3/tls/ca.crt https://10.1.136.46/api/health
+          curl -fsS --cacert /etc/sae-but3/tls/ca.crt https://10.1.136.46/ws/sante
 
       - name: Nettoyer les anciennes images
         if: always()
