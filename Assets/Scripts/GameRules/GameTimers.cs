@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -18,6 +19,17 @@ public class GameTimers : MonoBehaviour
     [SerializeField, Min(1f)] private float preparationDuration = 45f;
     [FormerlySerializedAs("phase2Duration")]
     [SerializeField, Min(1f)] private float attackDuration = 90f;
+
+    /// <summary>
+    /// Partie en ligne : le serveur décide des changements de tour. Le chrono ne fait que s'afficher ; « Prêt » et la fin
+    /// de l'attaque déclenchent <see cref="PhaseEndRequested"/> (une fois par tour) au lieu de passer au tour suivant.
+    /// </summary>
+    public bool ExternallyDriven { get; set; }
+
+    /// <summary>Partie en ligne : le joueur a fini son tour (« Prêt », ou plus rien à attaquer).</summary>
+    public event Action PhaseEndRequested;
+
+    private bool phaseEndRequested;
 
     /// <summary>Score de la manche en cours.</summary>
     public RoundScore Score => score;
@@ -62,13 +74,24 @@ public class GameTimers : MonoBehaviour
     /// <summary>Termine l'attaque sans attendre la fin du chrono (plus rien à placer, plus de troupes).</summary>
     public void EndAttack()
     {
-        if (IsRunning && gameRules.getPhase() == GameRules.AttackPhase) FinishAttack();
+        if (!IsRunning || gameRules.getPhase() != GameRules.AttackPhase) return;
+        if (ExternallyDriven) RequestPhaseEnd();
+        else FinishAttack();
     }
 
     /// <summary>Bouton « Prêt » : termine tout de suite la construction ou la préparation.</summary>
     public void SkipPhase()
     {
-        if (CanSkipPhase) gameRules.NextTurn();
+        if (!CanSkipPhase) return;
+        if (ExternallyDriven) RequestPhaseEnd();
+        else gameRules.NextTurn();
+    }
+
+    private void RequestPhaseEnd()
+    {
+        if (phaseEndRequested) return;
+        phaseEndRequested = true;
+        PhaseEndRequested?.Invoke();
     }
 
     private void Awake()
@@ -102,7 +125,13 @@ public class GameTimers : MonoBehaviour
         LastRoundScore = null;
     }
 
-    private void HandleTurnStarted(int phase, int player) => timer = 0f;
+    private void HandleTurnStarted(int phase, int player)
+    {
+        timer = 0f;
+        phaseEndRequested = false;
+        // En ligne, chaque attaque est comptée à part (pas de fin de manche locale qui remettrait le score à zéro).
+        if (ExternallyDriven && phase == GameRules.AttackPhase) score.Reset();
+    }
 
     private void Update()
     {
@@ -115,6 +144,14 @@ public class GameTimers : MonoBehaviour
         EnsureRules();
         if (!IsRunning) return;
         timer += deltaTime;
+
+        if (ExternallyDriven)
+        {
+            if (gameRules.getPhase() != GameRules.AttackPhase) return;
+            RefreshTotal();
+            if (score.DestroyedEverything(gameRules.ActivePlayer)) RequestPhaseEnd();
+            return;
+        }
 
         switch (gameRules.getPhase())
         {
