@@ -10,7 +10,8 @@
         "Unit",
         "GameRules",
         "Match",
-        "Pathfinding"
+        "Pathfinding",
+        "Online"
     ],
     "includePlatforms": [
         "Editor"

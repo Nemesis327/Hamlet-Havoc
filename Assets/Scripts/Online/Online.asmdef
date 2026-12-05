@@ -1,0 +1,22 @@
+{
+    "name": "Online",
+    "rootNamespace": "",
+    "references": [
+        "Buildings",
+        "Unit",
+        "PlayerResources",
+        "Map",
+        "GameRules",
+        "Match",
+        "UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
