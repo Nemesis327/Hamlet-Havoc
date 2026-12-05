@@ -27,3 +27,10 @@ Pour renouveler le certificat (tous les ~2 ans), recopier `ca.key` dans `/root/s
 Décommenter les services `api` et `matchmaking` dans `compose.yml`. Ils n'exposent aucun port sur la VM :
 seul nginx les joint, par le réseau Docker `sae-app`. Tant qu'ils n'existent pas, `/api/` et `/ws/`
 répondent `503 {"error":"service_unavailable"}`.
+
+## Simulateur des parties en ligne
+Le service `simulateur` est le build Linux du jeu lancé avec `-simulateur` : il vérifie les villages et les
+armées et rejoue les combats pour le matchmaking (port 8082, réseau `sae-app` uniquement, sans authentification :
+ne jamais le publier ni l'ajouter à nginx). `deploy.yml` télécharge le zip Linux de la dernière release GitHub
+dans `simulateur/jeu.zip` (non versionné), donc le serveur a toujours la version des joueurs. Une nouvelle release
+redéploie VM1 automatiquement.
