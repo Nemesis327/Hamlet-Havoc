@@ -93,18 +93,13 @@ public class Plombier : UnitObject
         if (!CombatState.IsActive)
             return;
 
-        /*
-         * UnitObject.Update() appelle déjà Behaviour().
-         *
-         * On laisse donc UnitObject gérer le cycle normal :
-         * - choix de cible ;
-         * - déplacement ;
-         * - attaque.
-         *
-         * Si ce Plombier participe à une construction,
-         * Behaviour() s'occupera de la construction.
-         */
-
+        // UnitObject.Behaviour() gère :
+        // - la sélection de Target ;
+        // - le déplacement ;
+        // - l'attaque.
+        //
+        // Le Plombier intercepte simplement l'attaque d'un mur
+        // dans Attack() pour construire un tuyau à la place.
         base.Update();
 
         if (constructionWall != null &&
@@ -138,8 +133,8 @@ public class Plombier : UnitObject
             PathfinderLocator.Current;
 
         // --------------------------------------------------------
-        // 1. Le pathfinding cherche le bâtiment accessible le plus
-        //    proche en distance de marche.
+        // 1. Cherche le bâtiment ennemi accessible le plus proche
+        //    selon le pathfinding.
         // --------------------------------------------------------
 
         if (pathfinder != null)
@@ -160,16 +155,13 @@ public class Plombier : UnitObject
         // --------------------------------------------------------
         // 2. Aucun bâtiment accessible.
         //
-        // On cherche alors un rempart ennemi afin de pouvoir
-        // construire un tuyau.
+        // On cherche un rempart ennemi afin de pouvoir construire
+        // un tuyau.
         // --------------------------------------------------------
 
-        WallBuilding wall =
-            FindClosestEnemy(
-                c => c is WallBuilding
-            ) as WallBuilding;
-
-        return wall;
+        return FindClosestEnemy(
+            c => c is WallBuilding
+        ) as WallBuilding;
     }
 
     // ============================================================
@@ -181,160 +173,24 @@ public class Plombier : UnitObject
         if (isUnderground)
             return;
 
-        // --------------------------------------------------------
-        // Une construction est déjà en cours.
-        //
-        // Les Plombiers alliés proches peuvent la rejoindre.
-        // --------------------------------------------------------
-
+        // Si une construction est déjà en cours, les Plombiers
+        // alliés proches peuvent la rejoindre.
         if (constructionWall != null)
         {
             HandleConstruction();
-
             return;
         }
 
-        // --------------------------------------------------------
-        // Si un tuyau existe déjà :
+        // IMPORTANT :
+        // UnitObject.Behaviour() doit être appelé afin qu'il puisse
+        // choisir et mettre à jour Target via FindTarget().
         //
-        // Le Plombier continue normalement vers son bâtiment.
+        // Si Target est un bâtiment normal :
+        // -> déplacement + attaque normaux.
         //
-        // TODO PATHFINDING :
-        // Le HybridPathfinder devra éventuellement savoir utiliser
-        // Tuyau.ActivePipe comme raccourci et comparer :
-        //
-        //   chemin normal
-        //   VS
-        //   chemin avec tuyau
-        //
-        // Le Plombier ne peut pas faire cette comparaison lui-même
-        // avec l'IPathfinder actuelle.
-        // --------------------------------------------------------
-
-        HandleNormalBehaviour();
-    }
-
-    // ============================================================
-    // COMPORTEMENT NORMAL
-    // ============================================================
-
-    private void HandleNormalBehaviour()
-    {
-        Combattant target = Target;
-
-        if (target == null ||
-            !target.IsAlive)
-        {
-            return;
-        }
-
-        // --------------------------------------------------------
-        // Si la cible est un mur :
-        //
-        // Cela signifie que le pathfinding n'a trouvé aucun
-        // bâtiment ennemi accessible.
-        //
-        // Le Plombier doit donc construire un tuyau plutôt que
-        // casser le mur.
-        // --------------------------------------------------------
-
-        if (target is WallBuilding wall)
-        {
-            if (Tuyau.ActivePipe != null)
-                return;
-
-            if (wall.DistanceFrom(AimPoint) <= wallBuildDistance)
-            {
-                StartConstruction(wall);
-                return;
-            }
-
-            MoveUsingPathfinding(wall);
-            return;
-        }
-
-        // --------------------------------------------------------
-        // Cible = bâtiment ennemi normal.
-        // --------------------------------------------------------
-
-        if (!(target is BuildingObject))
-            return;
-
-        if (IsInRange(target))
-        {
-            Attack(target);
-            return;
-        }
-
-        MoveUsingPathfinding(
-            target as BuildingObject
-        );
-    }
-
-    // ============================================================
-    // PATHFINDING
-    // ============================================================
-
-    private void MoveUsingPathfinding(
-        BuildingObject target)
-    {
-        if (target == null)
-            return;
-
-        IPathfinder pathfinder =
-            PathfinderLocator.Current;
-
-        // --------------------------------------------------------
-        // Utilisation du pathfinding existant.
-        // --------------------------------------------------------
-
-        if (pathfinder != null &&
-            pathfinder.TryGetNextWaypoint(
-                this,
-                target.transform,
-                out Vector3 waypoint))
-        {
-            MoveTowardsPoint(waypoint);
-
-            return;
-        }
-
-        // --------------------------------------------------------
-        // FALLBACK
-        // --------------------------------------------------------
-        //
-        // Si le pathfinding n'est pas disponible ou ne fournit
-        // aucun waypoint, on conserve le déplacement classique.
-        //
-        // Cela permet au Plombier de fonctionner même si
-        // HybridPathfinder n'est pas présent dans la scène.
-        // --------------------------------------------------------
-
-        MoveTowards(target);
-    }
-
-    /// <summary>
-    /// Déplace le Plombier vers un waypoint donné par le pathfinding.
-    /// </summary>
-    private void MoveTowardsPoint(Vector3 waypoint)
-    {
-        Vector2 current = transform.position;
-        Vector2 destination = waypoint;
-
-        Vector2 delta =
-            destination - current;
-
-        if (delta.sqrMagnitude <= 0.000001f)
-            return;
-
-        float step =
-            GetMoveSpeed() * Time.deltaTime;
-
-        transform.position +=
-            (Vector3)(
-                delta.normalized *
-                Mathf.Min(step, delta.magnitude)
-            );
+        // Si Target est un WallBuilding :
+        // -> Attack() intercepte le mur et lance la construction.
+        base.Behaviour();
     }
 
     // ============================================================
@@ -367,7 +223,6 @@ public class Plombier : UnitObject
             return;
         }
 
-        // Le Plombier participe déjà à la construction.
         // Une fois sous terre, il ne bouge plus.
         if (isUnderground)
             return;
@@ -534,35 +389,20 @@ public class Plombier : UnitObject
         if (direction.sqrMagnitude < 0.001f)
             direction = Vector2.right;
 
-        // --------------------------------------------------------
-        // Entrée :
-        // 3 unités du côté du Plombier.
-        // --------------------------------------------------------
-
+        // Entrée : 3 unités du côté du Plombier.
         Vector2 entryPoint =
             wallPosition -
             direction *
             wallBuildDistance;
 
-        // --------------------------------------------------------
-        // Sortie :
-        // 2 unités du côté ennemi.
-        // --------------------------------------------------------
-
+        // Sortie : 2 unités du côté ennemi.
         Vector2 exitPoint =
             wallPosition +
             direction *
             enemySideDistance;
 
-        // --------------------------------------------------------
-        // Les bâtiments directement aux deux extrémités
-        // s'effondrent.
-        //
-        // IMPORTANT :
-        // Les bâtiments situés entre les deux extrémités
-        // ne sont PAS détruits.
-        // --------------------------------------------------------
-
+        // Seuls les bâtiments directement aux extrémités
+        // du tuyau s'effondrent.
         DestroyBuildingsAtEndpoint(
             entryPoint,
             constructionWall
@@ -630,8 +470,6 @@ public class Plombier : UnitObject
                 continue;
             }
 
-            // Le bâtiment directement sous l'entrée/sortie
-            // s'effondre.
             building.TakeDamage(999999);
         }
     }
@@ -662,7 +500,26 @@ public class Plombier : UnitObject
             return;
         }
 
-        // Le Plombier ne frappe jamais les unités.
+        // --------------------------------------------------------
+        // Cas particulier : le Plombier arrive devant un mur.
+        //
+        // Il ne doit PAS infliger de dégâts au mur.
+        // Il commence à construire son tuyau.
+        // --------------------------------------------------------
+
+        if (attackTarget is WallBuilding wall)
+        {
+            if (Tuyau.ActivePipe != null)
+                return;
+
+            StartConstruction(wall);
+            return;
+        }
+
+        // --------------------------------------------------------
+        // Le Plombier ne frappe que les bâtiments.
+        // --------------------------------------------------------
+
         if (!(attackTarget is BuildingObject))
             return;
 

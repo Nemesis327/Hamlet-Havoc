@@ -9,7 +9,9 @@
         "GameRules",
         "PlayerResources",
         "Map",
-        "Match"
+        "Match",
+        "UI",
+        "Online"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
