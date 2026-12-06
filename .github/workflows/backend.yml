@@ -1,0 +1,41 @@
+# Tests du matchmaking (xUnit) : les règles de la partie en ligne côté serveur (BO5, manche nulle,
+# reconnexion, abandon…). Le simulateur Unity y est remplacé par un faux ; les tests avec le vrai
+# simulateur (SIMULATEUR_URL) sont ignorés ici.
+name: Backend
+
+on:
+  push:
+    branches: [main, develop, network]
+    paths:
+      - "backend/matchmaking/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "backend/matchmaking/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matchmaking:
+    name: Tests du matchmaking
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: backend/matchmaking
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Tests
+        run: dotnet test backend/matchmaking/tests --logger "console;verbosity=normal"
