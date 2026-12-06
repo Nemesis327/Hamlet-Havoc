@@ -93,7 +93,8 @@ public class OnlineClient : IDisposable
         if (error != null) return error;
         if (status != 200)
         {
-            if (path.EndsWith("refresh")) Logout();
+            // Seul un refus (401) met fin à la session ; un serveur indisponible (503, 429…) laisse réessayer.
+            if (status == 401 && path.EndsWith("refresh")) Logout();
             return ErrorMessage(body, status);
         }
         ReponseJetons tokens = JsonUtility.FromJson<ReponseJetons>(body);
@@ -134,14 +135,21 @@ public class OnlineClient : IDisposable
     /// </summary>
     public async Task<string> Connect()
     {
-        string error = await ConnectOnce();
-        if (error == "jeton_invalide")
-        {
-            error = await Refresh();
-            if (error == null) error = await ConnectOnce();
-        }
+        string error = await Authenticate();
         if (error == null) _ = ReceiveLoop(socket, stop.Token);
         return error == "jeton_invalide" ? "Session expirée, reconnectez-vous." : error;
+    }
+
+    /// <summary>
+    /// Connexion avec le jeton d'accès actuel, rafraîchi seulement s'il est refusé : chaque rafraîchissement remplace
+    /// le jeton de rafraîchissement, et une réponse perdue le rendrait inutilisable (le serveur y verrait un vol).
+    /// </summary>
+    private async Task<string> Authenticate()
+    {
+        string error = await ConnectOnce();
+        if (error != "jeton_invalide") return error;
+        error = await Refresh();
+        return error ?? await ConnectOnce();
     }
 
     /// <summary>Null si authentifié ; « jeton_invalide » si le jeton est refusé ; sinon le message à afficher.</summary>
@@ -248,9 +256,7 @@ public class OnlineClient : IDisposable
         while (!disposed && Time.realtimeSinceStartup < giveUp)
         {
             StatusChanged?.Invoke("Connexion perdue, reconnexion…");
-            // Le jeton d'accès a pu expirer pendant la partie : toujours un jeton neuf.
-            string error = await Refresh();
-            if (error == null) error = await ConnectOnce();
+            string error = await Authenticate();
             if (disposed) return;
             if (error == null)
             {
