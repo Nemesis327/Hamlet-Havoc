@@ -1,0 +1,57 @@
+# Surveillance de VM1 : prévient Discord quand VM1 passe hors ligne ou revient en ligne.
+# GitHub ne joint pas VM1 (réseau de l'IUT) : on lit l'état de son runner auto-hébergé (étiquette vm1),
+# hors ligne dès que la VM, le réseau ou le service du runner tombe. Dernier état connu : variable VM1_STATE.
+#
+# Secrets requis (Settings > Secrets and variables > Actions) :
+#   RUNNER_STATUS_TOKEN  jeton fine-grained limité à ce dépôt : Administration (lecture), Variables (lecture et écriture)
+#   DISCORD_WEBHOOK_URL  URL du webhook Discord
+#
+# Les tâches planifiées tournent depuis main ; GitHub les retarde souvent de 5 à 15 min.
+name: Surveillance VM1
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: vm1-status
+  cancel-in-progress: false
+
+jobs:
+  status:
+    name: État de VM1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Comparer et prévenir
+        env:
+          GH_TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$GH_TOKEN" ] || [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "::error::Secrets RUNNER_STATUS_TOKEN et DISCORD_WEBHOOK_URL requis"
+            exit 1
+          fi
+
+          # online, offline, ou absent si le runner a été supprimé
+          state=$(gh api "repos/$GH_REPO/actions/runners" \
+            --jq '[.runners[] | select(any(.labels[]; .name == "vm1"))][0].status // "absent"')
+          previous=$(gh variable get VM1_STATE 2>/dev/null || echo "")
+          echo "VM1 : ${previous:-inconnu} -> $state"
+          [ "$state" = "$previous" ] && exit 0
+
+          # Premier passage : on enregistre l'état sans prévenir
+          if [ -n "$previous" ]; then
+            when=$(TZ=Europe/Paris date '+%d/%m à %H:%M')
+            case "$state" in
+              online) message="🟢 **VM1 est de nouveau en ligne** ($when)" ;;
+              *)      message="🔴 **VM1 est hors ligne** ($when) : jeu en ligne et API indisponibles" ;;
+            esac
+            curl -fsS -H "Content-Type: application/json" \
+              -d "$(jq -n --arg c "$message" '{content: $c}')" "$DISCORD_WEBHOOK_URL"
+          fi
+          gh variable set VM1_STATE --body "$state"
