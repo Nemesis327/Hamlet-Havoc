@@ -96,6 +96,53 @@ public class OnlineClientTest
     }
 
     [Test]
+    public void OnlyARefusedRefreshEndsTheSession()
+    {
+        // Fausse API locale : connexion acceptée, puis rafraîchissement en panne (503) et enfin refusé (401).
+        int port = 49152 + new System.Random().Next(10000);
+        System.Net.HttpListener api = new System.Net.HttpListener();
+        api.Prefixes.Add("http://127.0.0.1:" + port + "/");
+        api.Start();
+        int[] refreshAnswers = { 503, 401 };
+        int refreshes = 0;
+        System.Threading.Tasks.Task.Run(async () =>
+        {
+            while (api.IsListening)
+            {
+                System.Net.HttpListenerContext c;
+                try { c = await api.GetContextAsync(); } catch { return; }
+                bool login = c.Request.Url.AbsolutePath.EndsWith("connexion");
+                c.Response.StatusCode = login ? 200 : refreshAnswers[refreshes++];
+                byte[] body = System.Text.Encoding.UTF8.GetBytes(login
+                    ? "{\"accessToken\":\"a\",\"tokenType\":\"Bearer\",\"expiresIn\":900,\"refreshToken\":\"r\",\"joueur\":{\"id\":1,\"pseudo\":\"Alice\",\"mmr\":1000}}"
+                    : "{\"erreur\":\"x\",\"message\":\"Non.\"}");
+                c.Response.OutputStream.Write(body, 0, body.Length);
+                c.Response.Close();
+            }
+        });
+
+        OnlineClient client = new OnlineClient("http://127.0.0.1:" + port);
+        try
+        {
+            // Task.Run : pas de contexte de synchronisation de Unity, qu'une attente bloquante figerait.
+            Assert.IsNull(System.Threading.Tasks.Task.Run(() => client.Login("Alice", "motdepasse123")).GetAwaiter().GetResult());
+            Assert.IsTrue(OnlineClient.IsLoggedIn);
+
+            Assert.IsNotNull(System.Threading.Tasks.Task.Run(() => client.Refresh()).GetAwaiter().GetResult());
+            Assert.IsTrue(OnlineClient.IsLoggedIn, "Serveur indisponible (503) : la session est gardée.");
+
+            Assert.IsNotNull(System.Threading.Tasks.Task.Run(() => client.Refresh()).GetAwaiter().GetResult());
+            Assert.IsFalse(OnlineClient.IsLoggedIn, "Rafraîchissement refusé (401) : la session est finie.");
+        }
+        finally
+        {
+            client.Dispose();
+            api.Close();
+            OnlineClient.Logout();
+        }
+    }
+
+    [Test]
     public void OnlyThePinnedServerKeyIsAccepted()
     {
         Assert.AreEqual("ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=", OnlineTls.Sha256Base64(System.Text.Encoding.ASCII.GetBytes("abc")));
