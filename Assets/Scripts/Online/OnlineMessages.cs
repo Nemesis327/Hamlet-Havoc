@@ -127,6 +127,14 @@ public class ReponseJetons
     public JoueurPublic joueur;
 }
 
+/// <summary>Session gardée sur le disque entre deux lancements du jeu (<see cref="OnlineClient.SessionFile"/>).</summary>
+[Serializable]
+public class SessionSauvee
+{
+    public string refreshToken;
+    public JoueurPublic joueur;
+}
+
 [Serializable]
 public class ReponseErreur
 {
