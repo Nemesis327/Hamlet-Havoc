@@ -129,7 +129,7 @@ public class OnlineScreens : MonoBehaviour
 
     private void Logout()
     {
-        OnlineClient.Logout();
+        _ = client.SignOut();
         ShowView(loginView);
     }
 
