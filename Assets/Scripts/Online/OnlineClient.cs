@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Net.Http;
 using System.Net.WebSockets;
 using System.Text;
@@ -9,7 +10,9 @@ using UnityEngine;
 /// <summary>
 /// Connexion au serveur du jeu : comptes (API HTTPS) et partie (WebSocket /ws/jeu du matchmaking).
 /// Les méthodes s'appellent depuis le fil principal de Unity ; leurs suites et les événements y reviennent
-/// (contexte de synchronisation de Unity). Le jeton de rafraîchissement reste en mémoire, jamais sur le disque.
+/// (contexte de synchronisation de Unity). La session (jeton de rafraîchissement et compte) est gardée dans
+/// <see cref="SessionFile"/> : le joueur reste connecté d'un lancement à l'autre, jusqu'à « Se déconnecter »
+/// ou 7 jours sans jouer (durée du jeton côté serveur). Le jeton d'accès (15 min) reste en mémoire.
 /// Pendant une partie, une coupure est rattrapée : nouvelle tentative toutes les 2 s pendant 30 s
 /// (le délai que le serveur laisse avant de donner la partie à l'adversaire).
 /// </summary>
@@ -20,7 +23,7 @@ public class OnlineClient : IDisposable
     public const float ReconnectSeconds = 30f;
     private const int MaxMessageBytes = 256 * 1024;
 
-    // Session gardée d'une scène à l'autre (retour au menu) : pas besoin de se reconnecter.
+    // Session gardée d'une scène à l'autre (retour au menu) et sur le disque (SessionFile).
     private static string accessToken;
     private static string refreshToken;
     private static JoueurPublic account;
@@ -44,12 +47,16 @@ public class OnlineClient : IDisposable
     public bool IsConnected => socket != null && socket.State == WebSocketState.Open;
     public static bool IsLoggedIn => refreshToken != null && account != null;
     public static JoueurPublic Account => account;
+    /// <summary>Fichier de la session, dans le dossier de données du joueur par défaut ; les tests le remplacent.</summary>
+    public static string SessionFile { get; set; }
 
     public OnlineClient(string serverUrl = null)
     {
         server = (serverUrl ?? ServerFromCommandLine() ?? DefaultServer).TrimEnd('/');
         OnlineTls.Install();
         http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        if (SessionFile == null) SessionFile = Path.Combine(Application.persistentDataPath, "session.json");
+        if (refreshToken == null) LoadSession();
     }
 
     public static string ServerFromCommandLine()
@@ -60,10 +67,51 @@ public class OnlineClient : IDisposable
         return null;
     }
 
+    /// <summary>Oublie la session, en mémoire et sur le disque.</summary>
     public static void Logout()
     {
         accessToken = refreshToken = null;
         account = null;
+        try { if (SessionFile != null) File.Delete(SessionFile); }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Debug.LogWarning("Session non effacée : " + e.Message); }
+    }
+
+    /// <summary>« Se déconnecter » : oublie la session et la révoque sur le serveur (sans attendre sa réponse).</summary>
+    public async Task SignOut()
+    {
+        string revoked = refreshToken;
+        Logout();
+        if (revoked != null) await Post("/api/auth/deconnexion", new DemandeRefresh { refreshToken = revoked });
+    }
+
+    private static void LoadSession()
+    {
+        try
+        {
+            if (!File.Exists(SessionFile)) return;
+            SessionSauvee saved = JsonUtility.FromJson<SessionSauvee>(File.ReadAllText(SessionFile));
+            if (saved == null || string.IsNullOrEmpty(saved.refreshToken) || saved.joueur == null) return;
+            refreshToken = saved.refreshToken;
+            account = saved.joueur;
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
+        {
+            Debug.LogWarning("Session illisible, nouvelle connexion nécessaire : " + e.Message);
+        }
+    }
+
+    /// <summary>À chaque nouveau jeton : le serveur remplace le jeton de rafraîchissement à chaque utilisation.</summary>
+    private static void SaveSession()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SessionFile));
+            File.WriteAllText(SessionFile, JsonUtility.ToJson(new SessionSauvee { refreshToken = refreshToken, joueur = account }));
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+        {
+            Debug.LogWarning("Session non enregistrée : " + e.Message);
+        }
     }
 
     // ------------------------------------------------------------------ comptes
@@ -102,6 +150,7 @@ public class OnlineClient : IDisposable
         accessToken = tokens.accessToken;
         refreshToken = tokens.refreshToken;
         account = tokens.joueur;
+        SaveSession();
         return null;
     }
 
