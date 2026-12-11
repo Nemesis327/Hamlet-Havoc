@@ -14,7 +14,7 @@ public static class PixelLayout
     private static readonly Color Ruin = new Color32(135, 104, 98, 255);
 
     public static IEnumerable<UnitObject> Troops(MenuBattle art, bool locked) =>
-        art == null ? Enumerable.Empty<UnitObject>() : art.Units.Where(unit => unit.RequiredArenas > 0 == locked);
+        art == null ? Enumerable.Empty<UnitObject>() : art.Units.Where(unit => unit.NeedsBuilding == locked);
 
     public static VerticalLayoutGroup AddColumn(GameObject target, float spacing, RectOffset padding)
     {

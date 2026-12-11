@@ -1,0 +1,281 @@
+fileFormatVersion: 2
+guid: 5a54c22fdfed7fe4bae8426dd00a2c7e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -324247928152855815
+    second: "M\xE9decinDePesteRig_0"
+  - first:
+      213: 2358551492986578034
+    second: "M\xE9decinDePesteRig_1"
+  - first:
+      213: 707119651341888400
+    second: "M\xE9decinDePesteRig_2"
+  - first:
+      213: 1085297909162877407
+    second: "M\xE9decinDePesteRig_3"
+  - first:
+      213: 4982518289255501673
+    second: "M\xE9decinDePesteRig_4"
+  - first:
+      213: -9064750855506519348
+    second: "M\xE9decinDePesteRig_5"
+  - first:
+      213: 2843915554352566586
+    second: "M\xE9decinDePesteRig_6"
+  - first:
+      213: 1104961427898041102
+    second: "M\xE9decinDePesteRig_7"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 50
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: "M\xE9decinDePeste_Weapon"
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 375
+        width: 143
+        height: 245
+      alignment: 9
+      pivot: {x: 0.21678321, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d39c8ce8cbe369f4785475c527ef0d96
+      internalID: -1162444324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "M\xE9decinDePeste_FrontLeg"
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 532
+        width: 144
+        height: 88
+      alignment: 9
+      pivot: {x: 0.3715278, y: 0.9431818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78b1929ad22e56e4da92396840ada1c5
+      internalID: -498536525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "M\xE9decinDePeste_BackLeg"
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 527
+        width: 113
+        height: 93
+      alignment: 9
+      pivot: {x: 0.53097343, y: 0.94623655}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60285b6b27ba1ad4ea210f14425dec30
+      internalID: 564376350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "M\xE9decinDePeste_Body"
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 68
+        width: 379
+        height: 552
+      alignment: 9
+      pivot: {x: 0.40633246, y: 0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e61be0b543edc54bbaf01824f6f228c
+      internalID: 255341724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "M\xE9decinDePeste_Glow"
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 510
+        width: 110
+        height: 110
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53780299b9e987e4aa866d6b9dc9834b
+      internalID: -778660175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "M\xE9decinDePeste_Halo"
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 4
+        width: 616
+        height: 616
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf2d12bb4e15dd946b0c554753045aa2
+      internalID: -1619876704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e26888098b65a7d44b207e1724ad046b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      "M\xE9decinDePeste_BackLeg": 564376350
+      "M\xE9decinDePeste_Body": 255341724
+      "M\xE9decinDePeste_FrontLeg": -498536525
+      "M\xE9decinDePeste_Glow": -778660175
+      "M\xE9decinDePeste_Halo": -1619876704
+      "M\xE9decinDePeste_Weapon": -1162444324
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -256,7 +256,7 @@ public class RecruitmentScreen : MonoBehaviour
     {
         if (!IsOpen || army == null || PlacementCoordinator.InputLocked) return;
         if (!army.IsUnlocked(unit))
-            Feedback.Refuse("Troupe verrouillée : il vous faut " + unit.ArenaRequirement + ".");
+            Feedback.Refuse("Troupe verrouillée : il vous faut le bâtiment « " + unit.RequiredBuilding + " ».");
         else if (!army.TryRecruit(unit, money))
             Feedback.Refuse("Pas assez de nourriture : " + unit.GetPrice() + " requis.");
     }
@@ -286,7 +286,7 @@ public class RecruitmentScreen : MonoBehaviour
             card.Count.text = "x" + count;
             card.CountBadge.SetActive(count > 0);
             card.Group.alpha = affordable || count > 0 ? 1f : 0.6f;
-            card.Price.text = unlocked ? card.Unit.GetPrice().ToString() : card.Unit.ArenaRequirement;
+            card.Price.text = unlocked ? card.Unit.GetPrice().ToString() : card.Unit.RequiredBuilding;
             card.Price.color = affordable ? foodColor : Missing;
             card.PricePicture.sprite = unlocked ? PixelUI.Art(PixelUI.BreadArt) : PixelUI.Icon(PixelUI.LockIcon);
             card.Plus.interactable = affordable;
@@ -339,7 +339,7 @@ public class RecruitmentScreen : MonoBehaviour
         AddGauge(box, PixelUI.RangeIcon, PixelUI.Gold, "Portée", unit, u => u.GetRange());
 
         Label(box, "Cible : " + TargetName(unit.GetTargetType()), 18f, PixelUI.Muted, -1f);
-        if (unit.RequiredArenas > 0) Label(box, "Nécessite " + unit.ArenaRequirement, 18f, PixelUI.Gold, -1f);
+        if (unit.NeedsBuilding) Label(box, "Nécessite : " + unit.RequiredBuilding, 18f, PixelUI.Gold, -1f);
     }
 
     private void AddGauge(Transform parent, string[] icon, Color color, string caption, UnitObject unit,

@@ -1,18 +1,15 @@
 fileFormatVersion: 2
-guid: 5213acf1c925f5e4896f4a0e8e4f0571
+guid: 7d906b4bcff3ee841b44bf91a119fa3c
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2715973808290053358
-    second: Arene_0
-  - first:
-      213: 3288038773454945768
-    second: Arene_1
+      213: 2191215277499263875
+    second: Chapelle_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
-    mipMapMode: 0
-    enableMipMap: 0
+    mipMapMode: 1
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -40,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -105,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Arene_0
+      name: Chapelle_0
       rect:
         serializedVersion: 2
-        x: 7
-        y: 3
-        width: 243
-        height: 177
+        x: 3
+        y: 0
+        width: 125
+        height: 128
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -120,30 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: eecb46ee9c311b520800000000000000
-      internalID: 2715973808290053358
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Arene_1
-      rect:
-        serializedVersion: 2
-        x: 124
-        y: 165
-        width: 30
-        height: 26
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8ed3e7bf7d571ad20800000000000000
-      internalID: 3288038773454945768
+      spriteID: 38ba0c17fa2c86e10800000000000000
+      internalID: 2191215277499263875
       vertices: []
       indices: 
       edges: []

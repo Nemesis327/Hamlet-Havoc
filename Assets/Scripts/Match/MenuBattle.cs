@@ -22,7 +22,8 @@ public class MenuBattle : MonoBehaviour
     [SerializeField] private BuildingObject house;
     [SerializeField] private BuildingObject farm;
     [SerializeField] private BuildingObject bank;
-    [SerializeField] private BuildingObject arena;
+    [Tooltip("Bâtiment de troupe posé dans le village du menu (et montré dans les règles).")]
+    [SerializeField] private BuildingObject training;
     [SerializeField] private BuildingObject cannon;
     [SerializeField] private BuildingObject wall;
     [SerializeField] private BuildingObject bomb;
@@ -66,7 +67,7 @@ public class MenuBattle : MonoBehaviour
     public BuildingObject House => house;
     public BuildingObject Farm => farm;
     public BuildingObject Bank => bank;
-    public BuildingObject Arena => arena;
+    public BuildingObject Training => training;
     public BuildingObject Cannon => cannon;
     public BuildingObject Wall => wall;
 
@@ -183,7 +184,7 @@ public class MenuBattle : MonoBehaviour
         List<(BuildingObject prefab, int x, int y)> plan = new List<(BuildingObject, int, int)>
         {
             (house, 22, 18),
-            (arena, 22, 24),
+            (training, 22, 24),
             (bank, 28, 19),
             (bank, 17, 17),
             (farm, 18, 23),
