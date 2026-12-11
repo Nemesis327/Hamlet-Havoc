@@ -12,9 +12,10 @@ public class ForestBorder : MonoBehaviour
     // Ordres d'affichage (calque Default), tous sous le terrain (0) : la forêt ne touche jamais la carte.
     // Chaque élément debout a son propre ordre (du fond vers l'avant) : deux arbres n'ont jamais le même,
     // sinon Unity les départage différemment d'une image à l'autre et ils clignotent.
-    private const int FloorOrder = -32000;
-    private const int PathEdgeOrder = -31999;
-    private const int PathOrder = -31998;
+    // La lisière de la carte (MapEdge.SortingOrder = -31999) passe entre les chemins et les mares.
+    private const int FloorOrder = -32002;
+    private const int PathEdgeOrder = -32001;
+    private const int PathOrder = -32000;
     private const int PondOrder = -31997;
     private const int GroundOrder = -31996;
     private const int ShadowOrder = -31995;
