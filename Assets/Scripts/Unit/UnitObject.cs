@@ -7,7 +7,7 @@ using UnityEngine;
 /// Base de toutes les unités : choix de la cible, déplacement, cadence d'attaque et mort.
 /// Une unité n'implémente que Attack() et, si nécessaire, sa priorité de cible.
 /// </summary>
-public abstract class UnitObject : Combattant, ISummonable
+public abstract class UnitObject : Combattant, ISummonable, ISlowable
 {
     [Header("Identity")]
     [SerializeField] private int price;
@@ -179,6 +179,39 @@ public abstract class UnitObject : Combattant, ISummonable
     {
         IsSummoned = true;
         targetType = TargetType.Unit;
+    }
+
+    // GIVRE (Brasero de givre)
+
+    private float slowTimer;
+    private float slowMoveFactor = 1f;
+    private float slowAttackDelayFactor = 1f;
+
+    /// <summary>Vrai tant que l'unité est ralentie par le givre.</summary>
+    public bool IsSlowed => slowTimer > 0f;
+
+    /// <summary>Ralentit l'unité ; un nouvel appel prolonge le ralentissement sans le cumuler.</summary>
+    public void ApplySlow(float moveFactor, float attackDelayFactor, float duration)
+    {
+        if (moveFactor <= 0f || attackDelayFactor <= 0f || duration <= 0f) return;
+        if (!IsSlowed)
+        {
+            slowMoveFactor = moveFactor;
+            slowAttackDelayFactor = attackDelayFactor;
+            AddMoveSpeedMultiplier(slowMoveFactor);
+            AddAtkSpeedMultiplier(slowAttackDelayFactor);
+        }
+        slowTimer = Mathf.Max(slowTimer, duration);
+    }
+
+    private void UpdateSlow()
+    {
+        if (slowTimer <= 0f) return;
+        slowTimer -= Time.deltaTime;
+        if (slowTimer > 0f) return;
+        slowTimer = 0f;
+        RemoveMoveSpeedMultiplier(slowMoveFactor);
+        RemoveAtkSpeedMultiplier(slowAttackDelayFactor);
     }
 
     // TAUNT
@@ -691,6 +724,7 @@ public abstract class UnitObject : Combattant, ISummonable
 
     protected virtual void Update()
     {
+        UpdateSlow();
         // Hors de la phase d'attaque, l'unité attend sans bouger.
         if (!isDead && CombatState.IsActive)
             Behaviour();

@@ -170,8 +170,10 @@ MonoBehaviour:
   buildingPrefabs:
   - {fileID: 413486757298575831, guid: 94977593b713d7b44b13f5fafdce39a4, type: 3}
   - {fileID: 413486757298575831, guid: b642d4c48c5c3544eb8b4b23d22d508e, type: 3}
+  - {fileID: 413486757298575831, guid: 575d333ad12ef2748a9a4b60d3fbd687, type: 3}
   - {fileID: 413486757298575831, guid: 6d53f8926ac16844ea46ebb9f77e48f4, type: 3}
   - {fileID: 68948033010227701, guid: d80350d510d4ccc4bac05b5b66775038, type: 3}
+  - {fileID: 68948033010227701, guid: f08dbbc96d209164ba9ff411a58bacdb, type: 3}
   - {fileID: 8395460196265079890, guid: 0d8d232676da5f24da317b640d191906, type: 3}
   - {fileID: 9117353500972383301, guid: 387f177221ecded4fb0d74fe475eae85, type: 3}
   - {fileID: 9117353500972383301, guid: 1b4ce11da92fb55419e2db3de44e3037, type: 3}

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7424105822539094021}
   - component: {fileID: 8689055407847426186}
   - component: {fileID: 68948033010227701}
+  - component: {fileID: 2053178340999699662}
   m_Layer: 0
   m_Name: Bombe
   m_TagString: Building
@@ -170,3 +171,55 @@ MonoBehaviour:
   explosionRadius: 1.6
   explosionDelay: 0.75
   warningColor: {r: 1, g: 0.35, b: 0.25, a: 1}
+--- !u!114 &2053178340999699662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3169211959203645869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f61467e914bcab140826ebffaf4835df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Buildings::BuildingVisual
+  idleFrames:
+  - {fileID: 222272725, guid: ff7d3cbc22eebf4419d5582bd3fb4657, type: 3}
+  - {fileID: -1535332580, guid: ff7d3cbc22eebf4419d5582bd3fb4657, type: 3}
+  - {fileID: 1534503045, guid: ff7d3cbc22eebf4419d5582bd3fb4657, type: 3}
+  - {fileID: -1018973303, guid: ff7d3cbc22eebf4419d5582bd3fb4657, type: 3}
+  idleFrameCount: 4
+  idleFps: 6
+  attackFrames: []
+  attackFrameCount: 0
+  attackFps: 8
+  rubble: {fileID: 0}
+  explodes: 0
+  debrisColor: {r: 0.444, g: 0.425, b: 0.445, a: 1}
+  turretFrames: []
+  turretDirections: 0
+  turretVariants: 1
+  muzzlePoints: []
+  defaultAimAngle: 30
+  recoilDistance: 0.08
+  flashColor: {r: 1, g: 0.85, b: 0.55, a: 1}
+  effects:
+  - {fileID: 462036429, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1395677160, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -384125993, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1770956249, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -961984935, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 74101113, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -583832327, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -413254280, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 2141876943, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1824587436, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 619853063, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1388494700, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 924315216, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 421801277, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -18699002, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1747872085, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 250611773, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 1226078842, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -473111508, guid: 7129374dd55b7664994e1c71af58608e, type: 3}

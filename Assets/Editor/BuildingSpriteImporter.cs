@@ -15,7 +15,8 @@ public class BuildingSpriteImporter : AssetPostprocessor
 
     private void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith(Folder)) return;
+        // Les planches d'animation (sous-dossier Anim) sont découpées par BuildingAnimationTool.
+        if (!assetPath.StartsWith(Folder) || assetPath.StartsWith(Folder + "Anim/")) return;
         Apply((TextureImporter)assetImporter);
     }
 

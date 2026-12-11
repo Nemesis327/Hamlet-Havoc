@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9117353500972383301}
   - component: {fileID: -3542167968887440110}
   - component: {fileID: -2775527499273696697}
+  - component: {fileID: 3194992478183777664}
   m_Layer: 0
   m_Name: Laboratoire
   m_TagString: Building
@@ -196,3 +197,69 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &3194992478183777664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8737345129114136152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f61467e914bcab140826ebffaf4835df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Buildings::BuildingVisual
+  idleFrames:
+  - {fileID: -1531290788, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -1692657824, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 888408160, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -1975279586, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 1874088825, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 1177270834, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 192462223, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -899992130, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 1027507956, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -72471819, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -960101934, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -1548135731, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 1825713357, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -564400351, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 1230966576, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: 1777161922, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -170891810, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  - {fileID: -1644211059, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  idleFrameCount: 6
+  idleFps: 6
+  attackFrames: []
+  attackFrameCount: 0
+  attackFps: 8
+  rubble: {fileID: -527711635, guid: 0d57f3d97a7a44c41adc9af46bf5353a, type: 3}
+  explodes: 0
+  debrisColor: {r: 0.361, g: 0.351, b: 0.417, a: 1}
+  turretFrames: []
+  turretDirections: 0
+  turretVariants: 1
+  muzzlePoints: []
+  defaultAimAngle: 30
+  recoilDistance: 0.08
+  flashColor: {r: 1, g: 0.85, b: 0.55, a: 1}
+  effects:
+  - {fileID: 462036429, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1395677160, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -384125993, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1770956249, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -961984935, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 74101113, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -583832327, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -413254280, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 2141876943, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1824587436, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 619853063, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1388494700, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 924315216, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 421801277, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -18699002, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1747872085, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 250611773, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 1226078842, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -473111508, guid: 7129374dd55b7664994e1c71af58608e, type: 3}

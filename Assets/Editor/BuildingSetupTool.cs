@@ -13,8 +13,10 @@ using Object = UnityEngine.Object;
 /// - l'Extracteur d'élixir devient la Ferme (nourriture), création de la Banque (argent) ;
 /// - bâtiments de troupe : Chapiteau (Clown), Laboratoire (Médecin de peste), Atelier (Plombier), Dojo (Ninja),
 ///   Chapelle (Prêtre) ; chacun débloque sa troupe ;
-/// - défenses ajoutées : Mortier mystique (dégâts de zone, angle mort) et Arène (invoque un Paladin),
-///   créées à partir du Canon (chiffres dans BalanceTool) ;
+/// - défenses ajoutées : Mortier mystique (dégâts de zone, angle mort), Arène (invoque un Paladin) et
+///   Baliste magique (carreau qui transperce), créées à partir du Canon ; Brasero de givre (piège qui ralentit),
+///   créé à partir de la Bombe (chiffres dans BalanceTool) ;
+/// - animations de tous les bâtiments (BuildingAnimationTool) ;
 /// - la Maison devient le bâtiment principal (posé automatiquement, 1 par joueur) ;
 /// - scène ouverte : BO5, durées des phases, affichage de la phase, barre de sélection,
 ///   bâtiment principal, économie par manche.
@@ -30,6 +32,8 @@ public static class BuildingSetupTool
     private const string CanonPath = BuildingFolder + "Canon.prefab";
     public const string MortierPath = BuildingFolder + "Mortier.prefab";
     public const string ArenePath = BuildingFolder + "Arene.prefab";
+    public const string BalistePath = BuildingFolder + "Baliste.prefab";
+    public const string BraseroPath = BuildingFolder + "Brasero.prefab";
     public const string PaladinPath = "Assets/Prefabs/Unit/Paladin Variant.prefab";
     private const string RempartPath = "Assets/Prefabs/Building/Rempart.prefab";
     private const string BombePath = "Assets/Prefabs/Building/Bombe.prefab";
@@ -66,7 +70,8 @@ public static class BuildingSetupTool
     private static string TrainingPath(string name) => BuildingFolder + name + ".prefab";
 
     private static readonly string[] SpriteNames =
-        { "Maison", "Banque", "Ferme", "Canon", "Mortier", "Arene", "Rempart", "Bombe", Chapiteau, Laboratoire, Atelier, Dojo, Chapelle };
+        { "Maison", "Banque", "Ferme", "Canon", "Mortier", "Arene", "Baliste", "Rempart", "Bombe", "Brasero",
+          Chapiteau, Laboratoire, Atelier, Dojo, Chapelle };
 
     [MenuItem("SAE/Mettre à jour la scène (bâtiments, économie, phases)")]
     public static void Run()
@@ -89,6 +94,8 @@ public static class BuildingSetupTool
             if (!PrepareCopy<TrainingBuilding>(BanquePath, TrainingPath(training.Name))) return false;
         if (!PrepareCopy<MortarBuilding>(CanonPath, MortierPath)) return false;
         if (!PrepareCopy<ArenaBuilding>(CanonPath, ArenePath)) return false;
+        if (!PrepareCopy<BallistaBuilding>(CanonPath, BalistePath)) return false;
+        if (!PrepareCopy<FrostBrazierBuilding>(BombePath, BraseroPath)) return false;
 
         EditPrefab(MaisonPath, root => Configure(root, "Maison",
             "Bâtiment principal du village, posé automatiquement au centre. Le détruire donne un badge à l'attaquant.",
@@ -123,6 +130,12 @@ public static class BuildingSetupTool
                 "Arene", new Vector2Int(3, 3));
             root.GetComponent<ArenaBuilding>().SetSummonPrefab(AssetDatabase.LoadAssetAtPath<UnitObject>(PaladinPath));
         });
+        EditPrefab(BalistePath, root => ConfigureDefense(root, "Baliste magique",
+            "Très longue portée : son carreau lumineux transperce toutes les troupes alignées.",
+            "Baliste", new Vector2Int(2, 2)));
+        EditPrefab(BraseroPath, root => ConfigureDefense(root, "Brasero de givre",
+            "Piège invisible : il s'embrase de flammes de glace et ralentit les troupes dans sa zone.",
+            "Brasero", new Vector2Int(1, 1)));
 
         EditPrefab(CanonPath, root => ApplySprite(root, "Canon"));
         EditPrefab(RempartPath, root => ApplySprite(root, "Rempart"));
@@ -130,6 +143,7 @@ public static class BuildingSetupTool
 
         AssetDatabase.SaveAssets();
         BalanceTool.Apply();
+        BuildingAnimationTool.ConfigureAll();
         return true;
     }
 
@@ -364,7 +378,7 @@ public static class BuildingSetupTool
         SelectionBar bar = Object.FindAnyObjectByType<SelectionBar>(FindObjectsInactive.Include);
         if (bar != null)
         {
-            var order = new List<string> { CanonPath, MortierPath, ArenePath, BombePath, RempartPath, FermePath, BanquePath };
+            var order = new List<string> { CanonPath, MortierPath, BalistePath, ArenePath, BombePath, BraseroPath, RempartPath, FermePath, BanquePath };
             foreach (Training training in Trainings) order.Add(TrainingPath(training.Name));
             SerializedObject serialized = new SerializedObject(bar);
             SerializedProperty list = serialized.FindProperty("buildingPrefabs");
@@ -372,7 +386,7 @@ public static class BuildingSetupTool
             for (int i = 0; i < order.Count; i++)
                 list.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<BuildingObject>(order[i]);
             serialized.ApplyModifiedProperties();
-            done.Add("barre : Canon, Mortier, Arène, Bombe, Rempart, Ferme, Banque et les 5 bâtiments de troupe");
+            done.Add("barre : Canon, Mortier, Baliste, Arène, Bombe, Brasero, Rempart, Ferme, Banque et les 5 bâtiments de troupe");
         }
 
         Money money = Object.FindAnyObjectByType<Money>(FindObjectsInactive.Include);
