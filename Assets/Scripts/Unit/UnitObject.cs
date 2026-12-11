@@ -7,7 +7,7 @@ using UnityEngine;
 /// Base de toutes les unités : choix de la cible, déplacement, cadence d'attaque et mort.
 /// Une unité n'implémente que Attack() et, si nécessaire, sa priorité de cible.
 /// </summary>
-public abstract class UnitObject : Combattant
+public abstract class UnitObject : Combattant, ISummonable
 {
     [Header("Identity")]
     [SerializeField] private int price;
@@ -167,6 +167,18 @@ public abstract class UnitObject : Combattant
     public bool IsDead()
     {
         return isDead;
+    }
+
+    // INVOCATION (Arène)
+
+    /// <summary>Vrai pour une unité invoquée par un bâtiment (Paladin de l'Arène), et non posée par un joueur.</summary>
+    public bool IsSummoned { get; private set; }
+
+    /// <summary>Unité invoquée en défense : elle ne s'en prend qu'aux troupes ennemies.</summary>
+    public void OnSummoned(BuildingObject summoner)
+    {
+        IsSummoned = true;
+        targetType = TargetType.Unit;
     }
 
     // TAUNT

@@ -169,6 +169,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: UI::SelectionBar
   buildingPrefabs:
   - {fileID: 413486757298575831, guid: 94977593b713d7b44b13f5fafdce39a4, type: 3}
+  - {fileID: 413486757298575831, guid: b642d4c48c5c3544eb8b4b23d22d508e, type: 3}
+  - {fileID: 413486757298575831, guid: 6d53f8926ac16844ea46ebb9f77e48f4, type: 3}
   - {fileID: 68948033010227701, guid: d80350d510d4ccc4bac05b5b66775038, type: 3}
   - {fileID: 8395460196265079890, guid: 0d8d232676da5f24da317b640d191906, type: 3}
   - {fileID: 9117353500972383301, guid: 387f177221ecded4fb0d74fe475eae85, type: 3}
@@ -17773,9 +17775,9 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 361308713}
+  - {fileID: 1749271957}
   - {fileID: 395011094}
   - {fileID: 1285049626}
-  - {fileID: 1749271957}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -18178,10 +18180,6 @@ MonoBehaviour:
   logo: {fileID: 21300000, guid: 0762d237246306747bc918bfd39b9472, type: 3}
   screenColor: {r: 0.08, g: 0.09, b: 0.12, a: 1}
   overlayColor: {r: 0, g: 0, b: 0, a: 0.7}
-  panelColor: {r: 0.13, g: 0.15, b: 0.2, a: 1}
-  buttonColor: {r: 0.27, g: 0.31, b: 0.42, a: 1}
-  mainButtonColor: {r: 0.25, g: 0.6, b: 0.3, a: 1}
-  dangerButtonColor: {r: 0.65, g: 0.2, b: 0.2, a: 1}
 --- !u!1 &1879611989
 GameObject:
   m_ObjectHideFlags: 0
