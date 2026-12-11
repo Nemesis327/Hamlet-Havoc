@@ -68,17 +68,12 @@ public class SelectionBar : MonoBehaviour
     public bool IsTabVisible(SelectionCategory category) =>
         tabs.TryGetValue(category, out Tab tab) && tab.Background.gameObject.activeSelf;
 
-    private RectTransform infoPanel;
-    private TextMeshProUGUI infoTitle;
-    private TextMeshProUGUI infoBody;
+    private InfoTooltip infoPanel;
     private TextMeshProUGUI goldLabel;
     private TextMeshProUGUI foodLabel;
     private TextMeshProUGUI foodCaption;
     private Image foodPicture;
-    private UnitPreviewStrip infoPreview;
 
-    private const float InfoWidth = 320f;
-    private const float InfoHeight = 272f;
 
     /// <summary>Unités que ce bâtiment de troupe débloque (celles qui demandent un bâtiment de son nom).</summary>
     public List<UnitObject> UnitsTrainedBy(TrainingBuilding building)
@@ -149,8 +144,9 @@ public class SelectionBar : MonoBehaviour
         root.sizeDelta = new Vector2(0f, barHeight);
         root.anchoredPosition = Vector2.zero;
 
-        Image panel = UIFactory.CreateImage("Panel", root, panelColor);
-        UIFactory.Stretch(panel.rectTransform);
+        // Pierres sombres des écrans pleins ; seule l'opacité de panelColor est utilisée.
+        Image panel = PixelUI.CreateBackdrop("Panel", root);
+        panel.color = new Color(1f, 1f, 1f, panelColor.a);
         CreateRail(panel.rectTransform);
 
         RectTransform content = UIFactory.CreateRect("Content", root);
@@ -378,30 +374,10 @@ public class SelectionBar : MonoBehaviour
 
     private void CreateInfoPanel(RectTransform root)
     {
-        Image background = PixelUI.CreateSmallFrame("Info Panel", root, PixelUI.PanelFill, PixelUI.WoodBorder);
-        background.raycastTarget = false;
-        infoPanel = background.rectTransform;
-        infoPanel.anchorMin = infoPanel.anchorMax = new Vector2(0f, 1f);
-        infoPanel.pivot = new Vector2(0.5f, 0f);
-        infoPanel.sizeDelta = new Vector2(InfoWidth, InfoHeight);
-
-        infoTitle = UIFactory.CreateText("Title", infoPanel, "", 22f, Color.white, TextAlignmentOptions.TopLeft, FontStyles.Bold);
-        UIFactory.Stretch(infoTitle.rectTransform, 18f, 18f, 14f, 0f);
-
-        infoBody = UIFactory.CreateText("Body", infoPanel, "", 16f, new Color(0.88f, 0.9f, 0.95f), TextAlignmentOptions.TopLeft);
-        infoBody.textWrappingMode = TextWrappingModes.Normal;
-        infoBody.overflowMode = TextOverflowModes.Overflow;
-        UIFactory.Stretch(infoBody.rectTransform, 18f, 18f, 46f, 14f);
-
-        infoPreview = UnitPreviewStrip.Create(infoPanel);
-        RectTransform previewRect = (RectTransform)infoPreview.transform;
-        previewRect.anchorMin = new Vector2(0f, 0f);
-        previewRect.anchorMax = new Vector2(1f, 0f);
-        previewRect.pivot = new Vector2(0.5f, 0f);
-        previewRect.sizeDelta = new Vector2(-36f, UnitPreviewStrip.Height);
-        previewRect.anchoredPosition = new Vector2(0f, 12f);
-
-        infoPanel.gameObject.SetActive(false);
+        infoPanel = InfoTooltip.Create(root);
+        RectTransform rect = (RectTransform)infoPanel.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0.5f, 0f);
     }
 
     // ------------------------------------------------------------------
@@ -517,61 +493,28 @@ public class SelectionBar : MonoBehaviour
         }
     }
 
+    /// <summary>Fiche illustrée de l'élément survolé (voir <see cref="InfoTooltip"/>).</summary>
     private void ShowInfo(SelectionButton button)
     {
-        string title;
-        string body;
-        if (button.Item is BuildingObject building)
-        {
-            title = Display(building.GetName(), building.name);
-            body = "<color=#FFD24D>" + building.CategoryLabel + "  •  " + building.GetPrice() + " argent</color>\n";
-            body += Describe(building.GetDescription()) + building.GetStatsDescription();
-        }
-        else
-        {
-            UnitObject unit = (UnitObject)button.Item;
-            title = Display(unit.GetName(), unit.name);
-            body = "<color=#8CE659>Unité  •  " + unit.GetPrice() + " nourriture</color>\n";
-            if (unit.NeedsBuilding) body += "Nécessite : " + unit.RequiredBuilding + "\n";
-            body += Describe(unit.GetDescription()) + unit.GetStatsDescription();
-        }
-
-        infoTitle.text = title;
-        infoBody.text = body;
-        ShowTrainingPreview(button.Item as TrainingBuilding);
-        infoPanel.gameObject.SetActive(true);
+        if (!(button.Item is Combattant item)) return;
+        TrainingBuilding training = item as TrainingBuilding;
+        infoPanel.Show(item, Icon(item.GetSprite(), item), Display(item.GetName(), item.name),
+            training != null ? UnitsTrainedBy(training) : null);
 
         // Panneau centré au-dessus de la carte survolée, sans sortir de l'écran.
+        RectTransform panel = (RectTransform)infoPanel.transform;
         RectTransform root = (RectTransform)transform;
         RectTransform card = (RectTransform)button.transform;
         Vector3 cardCenter = root.InverseTransformPoint(card.TransformPoint(card.rect.center));
         float x = cardCenter.x - root.rect.xMin;
-        float halfWidth = infoPanel.sizeDelta.x / 2f;
+        float halfWidth = panel.sizeDelta.x / 2f;
         x = Mathf.Clamp(x, halfWidth + 8f, root.rect.width - halfWidth - 8f);
-        infoPanel.anchoredPosition = new Vector2(x, 8f);
-    }
-
-    /// <summary>Sous les caractéristiques d'un bâtiment de troupe : la troupe qu'il débloque.</summary>
-    private void ShowTrainingPreview(TrainingBuilding training)
-    {
-        bool visible = training != null;
-        infoPreview.gameObject.SetActive(visible);
-        infoPanel.sizeDelta = new Vector2(InfoWidth, visible ? InfoHeight + UnitPreviewStrip.Height : InfoHeight);
-        UIFactory.Stretch(infoBody.rectTransform, 18f, 18f, 46f, visible ? UnitPreviewStrip.Height + 16f : 14f);
-        if (!visible) return;
-
-        List<UnitObject> units = UnitsTrainedBy(training);
-        infoPreview.Show(units.Count > 0 ? "DÉBLOQUE :" : "Aucune troupe à débloquer.", units);
+        panel.anchoredPosition = new Vector2(x, 8f);
     }
 
     private void HideInfo()
     {
-        if (infoPanel != null) infoPanel.gameObject.SetActive(false);
-    }
-
-    private static string Describe(string description)
-    {
-        return string.IsNullOrWhiteSpace(description) ? "\n" : "<i>" + description + "</i>\n\n";
+        if (infoPanel != null) infoPanel.Hide();
     }
 
     private static string Display(string value, string fallback)

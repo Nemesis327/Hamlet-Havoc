@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections;
 using UnityEngine;
 
@@ -235,5 +236,13 @@ public class Pretre : UnitObject
         miracleTimer = miracleCooldown;
         isCasting = false;
         ClearTarget();
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Heal, "Soigne un allié blessé", "+" + healAmount));
+        passives.Add(InfoLine.Passive(InfoIcon.Heal, "Miracle : soin de zone", "+" + miracleHealAmount));
+        passives.Add(InfoLine.Passive(InfoIcon.Resurrect, "Réanime un allié tombé", InfoLine.Seconds(resurrectionCooldown)));
+        base.FillPassives(passives);
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -48,6 +49,19 @@ public class DefenseBuilding : BuildingObject
         // Rayon de zone nul : le tir ne blesse que sa cible.
         Projectile.Spawn(projectilePrefab, origin, currentTarget, attackDamage, projectileSpeed, 0f, TeamId);
         cooldown = attackCooldown;
+    }
+
+    protected override void FillBuildingStats(List<InfoLine> stats)
+    {
+        stats.Add(InfoLine.Stat(InfoIcon.AttackUnits, attackDamage));
+        stats.Add(InfoLine.Stat(InfoIcon.Range, attackRange));
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Timer, "Un tir toutes les", InfoLine.Seconds(attackCooldown)));
+        passives.Add(InfoLine.Passive(InfoIcon.Target, "Vise une seule troupe à la fois"));
+        base.FillPassives(passives);
     }
 
     public override string GetStatsDescription()

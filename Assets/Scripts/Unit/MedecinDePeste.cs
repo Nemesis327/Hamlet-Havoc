@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MedecinDePeste : UnitObject
@@ -21,6 +22,15 @@ public class MedecinDePeste : UnitObject
         moveSpeedMultiplierTemp = moveSpeed;
         hpMultiplierTemp = hp;
         buffDuration = duration;
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Buff, "Renforce un allié", InfoLine.Seconds(buffDuration)));
+        passives.Add(InfoLine.Passive(InfoIcon.AttackUnits, "Dégâts de l'allié renforcé",
+            InfoLine.Percent(atkMultiplierTemp / atkSpeedMultiplierTemp - 1f, true)));
+        passives.Add(InfoLine.Passive(InfoIcon.Health, "PV de l'allié renforcé", InfoLine.Percent(hpMultiplierTemp - 1f, true)));
+        base.FillPassives(passives);
     }
 
     public override string GetStatsDescription()

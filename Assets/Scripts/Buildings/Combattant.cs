@@ -251,6 +251,18 @@ public abstract class Combattant : MonoBehaviour
     }
 
     /// <summary>Lignes de caractéristiques affichées dans l'interface.</summary>
+    /// <summary>Caractéristiques de la fiche de survol (pictogramme + valeur) : PV, armure si elle existe.</summary>
+    public virtual void FillStats(List<InfoLine> stats)
+    {
+        stats.Add(InfoLine.Stat(InfoIcon.Health, MaxHealth));
+        if (armor > 0) stats.Add(InfoLine.Stat(InfoIcon.Armor, armor));
+    }
+
+    /// <summary>Passifs de la fiche de survol (pictogramme + texte court + valeur). Aucun par défaut.</summary>
+    public virtual void FillPassives(List<InfoLine> passives)
+    {
+    }
+
     public virtual string GetStatsDescription()
     {
         string text = "PV : " + MaxHealth;

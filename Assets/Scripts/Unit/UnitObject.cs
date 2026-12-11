@@ -435,34 +435,54 @@ public abstract class UnitObject : Combattant
                     !c.IsBuilding);
 
             case TargetType.Building:
-            {
-                // Le plus proche EN MARCHE ; sinon à vol d'oiseau.
-                Combattant byPath = ClosestBuildingByPath(false);
-                return byPath != null ? byPath : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
-            }
+                return FindBuildingTarget(false);
+
             case TargetType.Defense:
             {
-                Combattant defense = ClosestBuildingByPath(true);
-                if (defense == null)
-                    defense = FindClosestEnemy(c => c is BuildingObject building && building.IsDefensive && !(c is TrapBuilding));
-                if (defense != null)
-                    return defense;
-
-                Combattant any = ClosestBuildingByPath(false);
-                return any != null ? any : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+                Combattant defense = FindBuildingTarget(true);
+                return defense != null ? defense : FindBuildingTarget(false);
             }
 
             default:
-                return FindClosestEnemy(c =>
-                    !(c is TrapBuilding));
+            {
+                // L'unité ennemie la plus proche à vol d'oiseau, ou le bâtiment donné par le trajet s'il est plus près.
+                Combattant unit = FindClosestEnemy(c => !c.IsBuilding);
+                Combattant building = FindBuildingTarget(false);
+                if (unit == null) return building;
+                if (building == null) return unit;
+                return unit.DistanceFrom(AimPoint) <= building.DistanceFrom(AimPoint) ? unit : building;
+            }
         }
     }
 
-    /// <summary>Bâtiment ennemi le plus proche en distance de marche (null sans calcul de trajet).</summary>
-    private Combattant ClosestBuildingByPath(bool defensesOnly)
+    /// <summary>
+    /// Bâtiment à attaquer (jamais un piège ; un rempart seulement pour ouvrir un passage).
+    /// Avec le calcul de trajet : le bâtiment le plus proche en marche en contournant les remparts ;
+    /// s'il est encerclé, le rempart à percer sur le chemin le plus court. Une unité à distance vise
+    /// directement un bâtiment qu'elle peut toucher par-dessus les remparts.
+    /// Sans calcul de trajet (ou hors de la grille) : le plus proche à vol d'oiseau, remparts exclus,
+    /// puisque rien ne bloque alors la marche.
+    /// </summary>
+    protected Combattant FindBuildingTarget(bool defensesOnly)
     {
         IPathfinder pathfinder = PathfinderLocator.Current;
-        return pathfinder != null ? pathfinder.FindClosestBuildingByPath(this, defensesOnly) : null;
+        if (pathfinder != null)
+        {
+            BuildingObject goal = pathfinder.FindBuildingRoute(this, defensesOnly, out WallBuilding wall);
+            if (goal != null)
+                return wall != null ? wall : (Combattant)goal;
+        }
+
+        return FindClosestEnemy(c => IsBuildingGoal(c, defensesOnly));
+    }
+
+    /// <summary>Bâtiment qu'une unité vise pour lui-même : ni piège, ni rempart.</summary>
+    public static bool IsBuildingGoal(Combattant candidate, bool defensesOnly)
+    {
+        return candidate is BuildingObject building &&
+               !(building is TrapBuilding) &&
+               !(building is WallBuilding) &&
+               (!defensesOnly || building.IsDefensive);
     }
 
     /// <summary>
@@ -722,6 +742,36 @@ public abstract class UnitObject : Combattant
     }
 
     // INTERFACE
+
+    public override void FillStats(List<InfoLine> stats)
+    {
+        base.FillStats(stats);
+        if (GetAtkOnEnemy() > 0) stats.Add(InfoLine.Stat(InfoIcon.AttackUnits, GetAtkOnEnemy()));
+        if (GetAtkOnBuilding() > 0) stats.Add(InfoLine.Stat(InfoIcon.AttackBuildings, GetAtkOnBuilding()));
+        stats.Add(InfoLine.Stat(InfoIcon.Speed, GetMoveSpeed()));
+        stats.Add(InfoLine.Stat(InfoIcon.Range, GetRange()));
+        if (housingSpace > 1) stats.Add(InfoLine.Stat(InfoIcon.Housing, housingSpace));
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        base.FillPassives(passives);
+        string target = TargetPassive();
+        if (!string.IsNullOrEmpty(target)) passives.Add(InfoLine.Passive(InfoIcon.Target, target));
+    }
+
+    /// <summary>Phrase courte sur la cible préférée (vide pour les soutiens, qui suivent leurs alliés).</summary>
+    protected virtual string TargetPassive()
+    {
+        if (IsSupport) return string.Empty;
+        switch (targetType)
+        {
+            case TargetType.Unit: return "N'attaque que les troupes";
+            case TargetType.Building: return "N'attaque que les bâtiments";
+            case TargetType.Defense: return "Vise les défenses en priorité";
+            default: return "Attaque l'ennemi le plus proche";
+        }
+    }
 
     public override string GetStatsDescription()
     {

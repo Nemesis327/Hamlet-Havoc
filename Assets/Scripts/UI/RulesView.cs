@@ -30,7 +30,7 @@ public static class RulesView
         RectTransform bottom = CardRow(rect);
         BuildRound(Card(top, "DÉROULEMENT D'UNE MANCHE"), art);
         BuildVictory(Card(top, "GAGNER UNE MANCHE"), art);
-        BuildTroops(Card(bottom, "TROUPES ET ARÈNES"), art);
+        BuildTroops(Card(bottom, "TROUPES ET CASERNES"), art);
         BuildEconomy(Card(bottom, "ÉCONOMIE"), art);
 
         RectTransform footer = UIFactory.CreateRect("Footer", rect);
