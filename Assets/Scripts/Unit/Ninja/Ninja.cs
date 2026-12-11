@@ -66,9 +66,8 @@ public class Ninja : UnitObject
         if (unit != null)
             return unit;
 
-        return FindClosestEnemy(c =>
-            c.IsBuilding &&
-            !(c is TrapBuilding));
+        // Contourne les remparts, tire par-dessus s'il est à portée, en perce un si la cible est encerclée.
+        return FindBuildingTarget(false);
     }
 
     protected override void Attack(Combattant attackTarget)
@@ -201,4 +200,13 @@ public class Ninja : UnitObject
 
         base.TakeDamage(damage);
     }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Hidden, "Invisible sans attaquer", InfoLine.Seconds(camouflageDelay)));
+        passives.Add(InfoLine.Passive(InfoIcon.Bomb, "Désamorce les pièges proches", InfoLine.Seconds(trapDisableDuration)));
+        base.FillPassives(passives);
+    }
+
+    protected override string TargetPassive() => "Vise les troupes en priorité";
 }

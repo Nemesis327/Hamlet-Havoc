@@ -10,7 +10,7 @@ using UnityEngine.UI;
 /// </summary>
 public static class PixelLayout
 {
-    public static readonly Color Grass = new Color32(106, 140, 46, 255);
+    public static readonly Color Grass = new Color32(82, 136, 66, 255);
     private static readonly Color Ruin = new Color32(135, 104, 98, 255);
 
     public static IEnumerable<UnitObject> Troops(MenuBattle art, bool locked) =>
@@ -49,6 +49,12 @@ public static class PixelLayout
     public static Transform Vignette(Transform parent, float height)
     {
         Image box = PixelUI.CreateFrame("Vignette", parent, Grass, PixelUI.WoodBorder, false);
+        // Herbe du terrain à l'intérieur du cadre (hors mise en page, sous les sprites).
+        Image grass = UIFactory.CreateImage("Grass", box.transform, Color.white);
+        PixelUI.ApplyGrass(grass);
+        grass.raycastTarget = false;
+        grass.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        UIFactory.Stretch(grass.rectTransform, 16f, 16f, 16f, 16f);
         HorizontalLayoutGroup row = AddRow(box.gameObject, 4f);
         row.padding = new RectOffset(18, 18, 8, 8);
         UIFactory.SetSize(box, -1f, height);

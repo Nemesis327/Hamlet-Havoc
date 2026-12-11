@@ -6,8 +6,10 @@ using UnityEngine;
 /// Fond animé du menu principal : un vrai combat du jeu, en boucle.
 /// Un village avec tous les bâtiments est attaqué par 3 vagues de troupes ; après la 3e vague,
 /// le village est reconstruit et tout recommence. N'existe que sur le menu : tout est retiré
-/// au lancement d'une partie. Les équipes utilisées (8 et 9) ne sont pas celles des joueurs,
-/// et rien n'est enregistré sur la grille.
+/// au lancement d'une partie. Les équipes utilisées (8 et 9) ne sont pas celles des joueurs.
+/// Les bâtiments du menu sont enregistrés sur la grille pendant le menu, pour que le calcul de trajet
+/// les voie (les troupes contournent les remparts par leurs ouvertures, comme en partie), puis retirés
+/// avant le lancement d'une partie.
 /// À placer sur le même objet que <see cref="MatchController"/> (menu SAE de configuration).
 /// </summary>
 public class MenuBattle : MonoBehaviour
@@ -227,6 +229,8 @@ public class MenuBattle : MonoBehaviour
             building.SetHpMax(Mathf.RoundToInt(building.GetHpMax() * villageToughness));
             building.Restore();
             buildings.Add(building);
+            GridManager grid = GridManager.Instance;
+            if (grid != null) grid.RegisterBuilding(building, new Vector3Int(x, y, 0));
             StartCoroutine(Rise(building.transform));
 
             // Les bâtiments sortent de terre les uns après les autres, les remparts par paquets.
@@ -268,7 +272,8 @@ public class MenuBattle : MonoBehaviour
         // Points d'arrivée : sud, est, nord et ouest du village.
         Vector2 south = new Vector2(24f, 10.7f);
         Vector2 east = new Vector2(35f, 20f);
-        Vector2 north = new Vector2(24f, 29.4f);
+        // Les troupes apparaissent à ±0,6 case autour du point : jamais sur la rangée de remparts (y = 28).
+        Vector2 north = new Vector2(24f, 30f);
         Vector2 west = new Vector2(12.5f, 20f);
 
         switch (wave)
@@ -328,6 +333,11 @@ public class MenuBattle : MonoBehaviour
 
     private void Clear()
     {
+        // Libère la grille tout de suite : la Maison de la partie est posée juste après (Destroy est différé).
+        GridManager grid = GridManager.Instance;
+        if (grid != null)
+            foreach (BuildingObject building in buildings)
+                if (building != null) grid.UnregisterBuilding(building);
         buildings.Clear();
         if (root == null) return;
         for (int i = root.childCount - 1; i >= 0; i--)

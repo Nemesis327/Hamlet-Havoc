@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using UnityEngine;
 
@@ -155,6 +156,30 @@ public abstract class BuildingObject : Combattant
     protected virtual void OnDestroy()
     {
         Destroyed?.Invoke(this);
+    }
+
+    /// <summary>Faux pour un bâtiment dont les PV ne servent pas (piège non ciblable).</summary>
+    protected virtual bool ShowsHealth => true;
+
+    /// <summary>PV et armure, puis les caractéristiques propres au bâtiment, puis taille et limite.</summary>
+    public override void FillStats(List<InfoLine> stats)
+    {
+        if (ShowsHealth) base.FillStats(stats);
+        FillBuildingStats(stats);
+        stats.Add(InfoLine.Stat(InfoIcon.Size, size.x + "x" + size.y));
+        if (maxCount > 0) stats.Add(InfoLine.Stat(InfoIcon.Limit, "x" + maxCount));
+    }
+
+    /// <summary>Caractéristiques propres au bâtiment (production, dégâts...), affichées après les PV.</summary>
+    protected virtual void FillBuildingStats(List<InfoLine> stats)
+    {
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        base.FillPassives(passives);
+        if (isCentral) passives.Add(InfoLine.Passive(InfoIcon.Crown, "Détruite : 1 badge pour l'attaquant"));
+        if (!CountsForScore) passives.Add(InfoLine.Passive(InfoIcon.NoScore, "Ne compte pas pour la victoire"));
     }
 
     public override string GetStatsDescription()

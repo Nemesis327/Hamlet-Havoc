@@ -149,6 +149,22 @@ public class TrapBuilding : BuildingObject
         }
     }
 
+    // Un piège n'est pas ciblable : ses PV ne servent pas, on montre ses dégâts et sa zone.
+    protected override bool ShowsHealth => false;
+
+    protected override void FillBuildingStats(List<InfoLine> stats)
+    {
+        stats.Add(InfoLine.Stat(InfoIcon.AttackUnits, explosionDamage));
+        stats.Add(InfoLine.Stat(InfoIcon.Range, explosionRadius));
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Hidden, "Invisible pendant l'attaque"));
+        passives.Add(InfoLine.Passive(InfoIcon.Bomb, "Explose après son apparition", InfoLine.Seconds(explosionDelay)));
+        passives.Add(InfoLine.Passive(InfoIcon.NoScore, "Usage unique, ne compte pas pour la victoire"));
+    }
+
     public override string GetStatsDescription()
     {
         string text = "Dégâts : " + explosionDamage;
