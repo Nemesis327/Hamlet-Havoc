@@ -107,12 +107,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21877ed844d384945bbf278493fa94f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
+  combattantName: Maison
+  description: "B\xE2timent principal du village, pos\xE9 automatiquement au centre. Le d\xE9truire donne un badge \xE0 l'attaquant."
+  combattantSprite: {fileID: 21300000, guid: bc40537472cd5c349b22dbc542eb5edf, type: 3}
   teamId: 1
   armor: 1
   showHealthBar: 1
-  buildingName: Maison
-  description: "B\xE2timent principal du village, pos\xE9 automatiquement au centre. Le d\xE9truire donne un badge \xE0 l'attaquant."
-  buildingSprite: {fileID: 21300000, guid: bc40537472cd5c349b22dbc542eb5edf, type: 3}
   price: 0
   size: {x: 4, y: 4}
   exclusionRadius: 0

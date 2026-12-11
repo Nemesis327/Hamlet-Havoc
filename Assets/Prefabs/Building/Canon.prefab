@@ -107,12 +107,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d143961939519dc4cafb16cbb28d6935, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
+  combattantName: 
+  description: "D\xE9fense qui tire des boulets sur les unit\xE9s ennemies \xE0 port\xE9e."
+  combattantSprite: {fileID: 21300000, guid: 78bd02dbadd30b84a9331cd81caedbb8, type: 3}
   teamId: 1
   armor: 2
   showHealthBar: 1
-  buildingName: Canon
-  description: "D\xE9fense qui tire des boulets sur les unit\xE9s ennemies \xE0 port\xE9e."
-  buildingSprite: {fileID: 21300000, guid: 78bd02dbadd30b84a9331cd81caedbb8, type: 3}
   price: 150
   size: {x: 1, y: 1}
   exclusionRadius: 0

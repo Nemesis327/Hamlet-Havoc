@@ -188,15 +188,15 @@ MonoBehaviour:
   teamId: 0
   armor: 2
   showHealthBar: 1
-  price: 150
+  price: 100
   targetType: 2
   housingSpace: 1
   requiredArenas: 1
   unitHpMax: 230
   unitAtkOnEnemy: 30
-  unitAtkOnBuilding: 30
+  unitAtkOnBuilding: 40
   unitAtkSpeed: 1
-  unitMoveSpeed: 1.5
+  unitMoveSpeed: 2.2
   unitRange: 2.5
   unitIdPlayer: 0
   corpseDuration: 4
