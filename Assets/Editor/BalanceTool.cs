@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Équilibrage des unités et des défenses : toutes les valeurs sont dans les tableaux ci-dessous.
+/// Équilibrage des unités et des défenses (Canon, Mortier, Arène, Rempart, Bombe) : toutes les valeurs sont ci-dessous.
 /// Modifiez-les puis relancez le menu pour les appliquer aux prefabs.
 /// (La Maison, la Ferme, la Banque et les bâtiments de troupe sont dans <see cref="BuildingSetupTool"/>, l'économie dans <see cref="EconomySettings"/>.)
 /// </summary>
@@ -13,6 +13,8 @@ public static class BalanceTool
     private const string CanonPath = "Assets/Prefabs/Building/Canon.prefab";
     private const string RempartPath = "Assets/Prefabs/Building/Rempart.prefab";
     private const string BombePath = "Assets/Prefabs/Building/Bombe.prefab";
+    private const string MortierPath = BuildingSetupTool.MortierPath;
+    private const string ArenePath = BuildingSetupTool.ArenePath;
 
     private struct UnitStats
     {
@@ -60,6 +62,28 @@ public static class BalanceTool
     private const int BombDamage = 100;
     private const int BombMaxCount = 4;
 
+    // Mortier mystique : lent, dégâts de zone, angle mort (ne vise pas à moins de MortarMinRange cases).
+    private const int MortarPrice = 300;
+    private const int MortarHp = 500;
+    private const int MortarArmor = 2;
+    private const int MortarDamage = 45;
+    private const float MortarRange = 7f;
+    private const float MortarMinRange = 2.5f;
+    private const float MortarCooldown = 4f;
+    private const float MortarSplash = 1.5f;
+    private const float MortarShellSpeed = 6f;
+    private const int MortarMaxCount = 2;
+
+    // Arène : invoque un Paladin (équipe du défenseur) toutes les ArenaInterval secondes quand une troupe
+    // ennemie est à moins de ArenaWakeRadius cases, avec au plus ArenaMaxAlive Paladins en vie.
+    private const int ArenaPrice = 400;
+    private const int ArenaHp = 900;
+    private const int ArenaArmor = 3;
+    private const float ArenaInterval = 30f;
+    private const float ArenaWakeRadius = 6f;
+    private const int ArenaMaxAlive = 2;
+    private const int ArenaMaxCount = 1;
+
     [MenuItem("SAE/Appliquer l'équilibrage (unités et défenses)")]
     public static void Apply()
     {
@@ -98,9 +122,34 @@ public static class BalanceTool
             bomb.SetExplosionDamage(BombDamage);
             bomb.SetMaxCount(BombMaxCount);
         });
+        Edit(MortierPath, root =>
+        {
+            MortarBuilding mortar = root.GetComponent<MortarBuilding>();
+            mortar.SetPrice(MortarPrice);
+            mortar.SetHpMax(MortarHp);
+            mortar.SetArmor(MortarArmor);
+            mortar.SetAttackDamage(MortarDamage);
+            mortar.SetAttackRange(MortarRange);
+            mortar.SetMinRange(MortarMinRange);
+            mortar.SetAttackCooldown(MortarCooldown);
+            mortar.SetSplashRadius(MortarSplash);
+            mortar.SetProjectile(null, MortarShellSpeed); // orbe générée et teintée par le mortier
+            mortar.SetMaxCount(MortarMaxCount);
+        });
+        Edit(ArenePath, root =>
+        {
+            ArenaBuilding arena = root.GetComponent<ArenaBuilding>();
+            arena.SetPrice(ArenaPrice);
+            arena.SetHpMax(ArenaHp);
+            arena.SetArmor(ArenaArmor);
+            arena.SetSummonInterval(ArenaInterval);
+            arena.SetWakeRadius(ArenaWakeRadius);
+            arena.SetMaxAlive(ArenaMaxAlive);
+            arena.SetMaxCount(ArenaMaxCount);
+        });
 
         AssetDatabase.SaveAssets();
-        Debug.Log("Équilibrage appliqué : " + updated + " unité(s) sur " + Units.Length + ", Canon, Rempart et Bombe.");
+        Debug.Log("Équilibrage appliqué : " + updated + " unité(s) sur " + Units.Length + ", Canon, Mortier, Arène, Rempart et Bombe.");
     }
 
     private const string ScenePath = "Assets/Scenes/SampleScene.unity";

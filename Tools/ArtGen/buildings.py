@@ -5,10 +5,10 @@ contour noir, traits noirs entre les pièces, volumes ombrés sur 5 à 7 tons, l
 Chaque pièce est dessinée sur son propre calque puis posée avec son contour (stamp).
 
 Sorties : Assets/Sprites/Buildings/<Nom>.png (ou le dossier passé en argument), 64 px par case.
-  Maison 4x4, Banque 3x3, Ferme 2x2, Canon / Bombe / Rempart 1x1,
+  Maison 4x4, Banque 3x3, Ferme 2x2, Canon / Bombe / Rempart 1x1, Mortier (mystique) 2x2, Arène (colisée) 3x3,
   bâtiments de troupe : Chapiteau 3x3, Laboratoire 2x2, Atelier 2x2, Dojo 3x3, Chapelle 2x2,
   Tuyau_ia (tuyau du Plombier, 192x128 agrandi x8 : même taille de fichier que l'ancien).
-Usage : python Tools/ArtGen/buildings.py [dossier]
+Usage : python Tools/ArtGen/buildings.py [dossier] [Nom ...]
 """
 import math
 import os
@@ -1081,11 +1081,292 @@ def tuyau():
     return finish(cv)
 
 
+# ---------------------------------------------------------------- défenses ajoutées : Mortier mystique, Arène
+SAND = [(150, 112, 62), (190, 150, 92), (222, 186, 124), (240, 212, 154), (252, 234, 190)]
+
+
+def muzzle(L, cx, cy, ang, ru, rv, inner, rim):
+    for y in range(L.h):
+        for x in range(L.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            u = dx * math.cos(ang) + dy * math.sin(ang)
+            v = -dx * math.sin(ang) + dy * math.cos(ang)
+            e = (u / ru) ** 2 + (v / rv) ** 2
+            if e <= 1:
+                L.set(x, y, inner if e < 0.5 else rim)
+
+
+ARCANE = [(30, 12, 48), (56, 24, 88), (88, 40, 132), (124, 64, 178), (164, 98, 220), (204, 146, 248), (236, 204, 255)]
+GLOW = [(150, 40, 220), (200, 80, 255), (240, 150, 255), (255, 220, 255)]
+OBSIDIAN = [(16, 12, 26), (30, 24, 44), (46, 38, 66), (66, 56, 92), (92, 80, 122), (124, 112, 156)]
+
+
+def glyph(L, x, y, kind, col):
+    shapes = [((0, 0), (0, 1), (0, 2), (1, 1)), ((0, 0), (1, 1), (2, 0), (1, 2)), ((0, 0), (1, 0), (1, 1), (1, 2), (0, 2)),
+              ((1, 0), (0, 1), (2, 1), (1, 2)), ((0, 0), (0, 1), (1, 2), (2, 1), (2, 0))]
+    for dx, dy in shapes[kind % len(shapes)]:
+        L.set(x + dx, y + dy, col)
+
+
+def mortier():
+    """Mortier mystique : pierre sombre, cercle runique, fût d'améthyste à runes lumineuses, orbes arcaniques."""
+    W = H = 2 * CELL
+    cv = Canvas(W, H)
+    # Plateforme d'obsidienne.
+    L = layer(W, H)
+    L.ellipse(64, 100, 58, 18, pick(OBSIDIAN, 0))
+    blocks(L, 6, 84, 121, 100, OBSIDIAN, bw=14, bh=8, seed=4, base=2.6, cracks=False)
+    L.ellipse(64, 84, 58, 18, None, lambda nx, ny: pick(OBSIDIAN, 4) if ny < -0.25 else pick(OBSIDIAN, 3))
+    for y in range(84, 118):
+        for x in range(6, 122):
+            nx, ny = (x - 64) / 58, (y - 100) / 18
+            if L.get(x, y) and nx * nx + ny * ny > 1 and y > 100:
+                L.px[y][x] = None
+    # Cercle runique lumineux gravé dans la dalle.
+    for y in range(64, 104):
+        for x in range(4, 124):
+            nx, ny = (x + 0.5 - 64) / 50, (y + 0.5 - 85) / 15
+            d = math.hypot(nx, ny)
+            if 0.93 < d < 1.0 or 0.70 < d < 0.75:
+                L.set(x, y, GLOW[1] if ny < 0 else GLOW[0])
+    rnd = random.Random(11)
+    for i in range(12):
+        a = i * math.pi / 6 + 0.2
+        glyph(L, 64 + math.cos(a) * 42 - 1, 85 + math.sin(a) * 12.5 - 1, rnd.randint(0, 4), GLOW[2])
+    # Branches de l'étoile du cercle.
+    for i in range(5):
+        a1, a2 = i * 2 * math.pi / 5 - math.pi / 2, (i + 2) * 2 * math.pi / 5 - math.pi / 2
+        for t in range(41):
+            k = t / 40
+            x = 64 + (math.cos(a1) * (1 - k) + math.cos(a2) * k) * 36
+            y = 85 + (math.sin(a1) * (1 - k) + math.sin(a2) * k) * 10.8
+            L.set(x, y, GLOW[0])
+    stamp(cv, L)
+    # Grappe de cristaux d'améthyste (gauche).
+    L = layer(W, H)
+    for (x0, w, top, lean) in ((14, 8, 58, -3), (22, 9, 50, 1), (30, 7, 64, 4), (19, 6, 70, -5)):
+        L.polygon([(x0, 86), (x0 + w, 86), (x0 + w + lean * 0.5, top + 6), (x0 + w / 2 + lean, top), (x0 + lean * 0.5, top + 6)],
+                  lambda x, y, x0=x0, w=w: pick(ARCANE, 5.2 - (x - x0) / w * 2.4 - (y - 50) / 40))
+    stamp(cv, L)
+    L = layer(W, H)
+    for (x, y) in ((24, 56), (25, 57), (16, 64), (32, 68)):
+        L.set(x, y, GLOW[3])
+    stamp(cv, L, outline=False)
+    # Orbes arcaniques en réserve (droite).
+    L = layer(W, H)
+    for (bx, by) in ((96, 88), (110, 88), (103, 78)):
+        sphere(L, bx, by, 7, 7, ARCANE[1:])
+    stamp(cv, L)
+    L = layer(W, H)
+    for (bx, by) in ((96, 88), (110, 88), (103, 78)):
+        L.fill(bx - 1, by - 1, bx, by, GLOW[2])
+    stamp(cv, L, outline=False)
+    # Socle d'obsidienne à liserés dorés.
+    L = layer(W, H)
+    L.polygon([(38, 92), (88, 92), (86, 72), (66, 64), (42, 70)],
+              lambda x, y: OBSIDIAN[4] if y < 74 else OBSIDIAN[3] if y < 84 else OBSIDIAN[2])
+    for y in (78, 86):
+        L.hline(40, 87, y, GOLD[2])
+    for x in (46, 62, 78):
+        L.set(x, 82, GLOW[2]); L.set(x, 90, GLOW[1])
+    stamp(cv, L)
+    # Fût d'améthyste.
+    a, b = (60, 78), (74, 34)
+    L = layer(W, H)
+    cylinder(L, a, b, 14, 18, ARCANE, rings=((0.18, 2.4), (0.55, 1.8), (0.9, 2.6)), bright=3.4)
+    sphere(L, 58.5, 80, 13, 11, ARCANE[1:])
+    stamp(cv, L)
+    # Bagues dorées et runes lumineuses sur le fût.
+    ang = math.atan2(b[1] - a[1], b[0] - a[0])
+    L = layer(W, H)
+    ux, uy = math.cos(ang), math.sin(ang)
+    nx_, ny_ = -uy, ux
+    Lb = math.hypot(b[0] - a[0], b[1] - a[1])
+    for (t, w) in ((0.18, 1.2), (0.55, 1.0), (0.9, 1.4)):
+        r = 14 + 4 * t
+        for d10 in range(int(-r * 10), int(r * 10) + 1):
+            d = d10 / 10
+            for k in (-w, 0, w):
+                x = a[0] + ux * (t * Lb + k) + nx_ * d
+                y = a[1] + uy * (t * Lb + k) + ny_ * d
+                L.set(x, y, GOLD[3] if d < 0 else GOLD[1])
+    stamp(cv, L, outline=False)
+    L = layer(W, H)
+    for i, (t, d) in enumerate(((0.33, -8), (0.38, 1), (0.42, 9), (0.70, -6), (0.74, 4), (0.78, 12))):
+        x = a[0] + ux * t * Lb + nx_ * d
+        y = a[1] + uy * t * Lb + ny_ * d
+        glyph(L, x - 1, y - 1, i, GLOW[3] if d < 0 else GLOW[2])
+    stamp(cv, L, outline=False)
+    # Bouche : tourbillon d'énergie.
+    L = layer(W, H)
+    muzzle(L, b[0] + 0.5, b[1], ang, 4.2, 17.5, ARCANE[0], GOLD[3])
+    stamp(cv, L)
+    L = layer(W, H)
+    muzzle(L, b[0] + 1.0, b[1] + 0.5, ang, 3, 13, GLOW[3], GLOW[1])
+    stamp(cv, L, outline=False)
+    # Gemme du tourillon.
+    L = layer(W, H)
+    sphere(L, 54, 66, 6, 6, [(90, 10, 90), (160, 30, 170), (220, 80, 230), (255, 160, 255), (255, 230, 255)])
+    stamp(cv, L)
+    # Volutes d'énergie violette et étincelles.
+    L = layer(W, H)
+    wisp = [GLOW[0], GLOW[1], GLOW[2]]
+    for (sx, sy, r) in ((92, 4, 2.6), (89, 9, 3.6), (84, 15, 4.6), (79, 22, 5.6)):
+        L.ellipse(sx, sy, r, r * 0.85, None, lambda nx, ny: pick(wisp, 2 - (nx + ny + 1)))
+    stamp(cv, L)
+    L = layer(W, H)
+    for (sx, sy, n) in ((66, 12, 3), (100, 18, 2), (58, 24, 2), (104, 6, 2)):
+        for k in range(-n, n + 1):
+            L.set(sx + k, sy, GLOW[3] if abs(k) < 2 else GLOW[2])
+            L.set(sx, sy + k, GLOW[3] if abs(k) < 2 else GLOW[2])
+    stamp(cv, L, outline=False)
+    return finish(cv, (64, 104, 60, 6))
+
+
+def arene():
+    W = H = 3 * CELL
+    cv = Canvas(W, H)
+    cx, rx, ry = 96, 88, 24
+    top_cy, height = 44, 104
+    # Mâts et bannières derrière (sur le bord arrière).
+    for px in (40, 96, 152):
+        th = math.asin((px - cx) / rx)
+        base_y = top_cy - ry * math.cos(th)
+        L = layer(W, H)
+        L.fill(px, base_y - 26, px + 1, base_y + 2, WOOD[3])
+        L.vline(px, base_y - 26, base_y + 2, WOOD[4])
+        sphere(L, px + 0.5, base_y - 28, 2.2, 2.2, GOLD)
+        stamp(cv, L)
+        L = layer(W, H)
+        L.polygon([(px + 2, base_y - 25), (px + 22, base_y - 21), (px + 16, base_y - 17), (px + 22, base_y - 13), (px + 2, base_y - 12)],
+                  lambda x, y: RED[3] if y < base_y - 19 else RED[2])
+        L.fill(px + 6, base_y - 21, px + 9, base_y - 17, GOLD[3])
+        stamp(cv, L)
+    # Dessus : corniche, gradins, sable.
+    L = layer(W, H)
+    L.ellipse(cx, top_cy, rx, ry, None, lambda nx, ny: pick(CREAM, 3.6 - nx * 0.8))
+    stamp(cv, L)
+    L = layer(W, H)
+    rings = 7
+    for k in range(rings):
+        r = 80 - k * 4
+        cy = top_cy + 1 + k * 0.9
+        tone = 3.2 - (k % 2) * 1.0 - k * 0.12
+        L.ellipse(cx, cy, r, r * ry / rx * 0.95, None, lambda nx, ny, t=tone: pick(CREAM, t - nx * 0.6 + (0.8 if ny < -0.9 else 0)))
+    # Spectateurs : petites taches colorées sur les gradins du fond.
+    rnd = random.Random(7)
+    crowd = [RED[3], BLUE[3], GOLD[3], GREEN[3], PURPLE[4], (240, 220, 200)]
+    for _ in range(90):
+        a = rnd.uniform(math.pi * 1.05, math.pi * 1.95)
+        r = rnd.uniform(58, 78)
+        x, y = cx + math.cos(a) * r, top_cy + 3 + math.sin(a) * r * ry / rx * 0.95
+        L.set(x, y, rnd.choice(crowd))
+        L.set(x, y - 1, (226, 178, 140))
+    stamp(cv, L, outline=False)
+    L = layer(W, H)
+    L.ellipse(cx, top_cy + 7, 50, 12.5, None, lambda nx, ny: pick(SAND, 3.2 - ny * 0.9 - nx * 0.4))
+    for (sx, sy) in ((80, 52), (108, 48), (96, 55), (70, 47), (118, 54)):
+        L.set(sx, sy, SAND[1]); L.set(sx + 1, sy, SAND[1])
+    stamp(cv, L)
+    # Deux gladiateurs (silhouettes) dans le sable.
+    for (gx, flip) in ((86, 1), (106, -1)):
+        L = layer(W, H)
+        L.fill(gx - 1, top_cy + 2, gx + 1, top_cy + 7, IRON[4])
+        L.fill(gx - 1, top_cy, gx + 1, top_cy + 1, GOLD[3])
+        L.hline(gx + flip * 2, gx + flip * 5, top_cy + 3, IRON[6])
+        stamp(cv, L)
+    # Mur extérieur courbe : deux étages d'arcades, plinthe.
+    L = layer(W, H)
+    O = layer(W, H)                                    # ouvertures (posées ensuite avec leur contour)
+    P = 22
+    for y in range(top_cy - ry, top_cy + height + ry + 1):
+        for x in range(cx - rx, cx + rx + 1):
+            s = (x + 0.5 - cx) / rx
+            if abs(s) > 1:
+                continue
+            th = math.asin(s)
+            ytop = top_cy + ry * math.cos(th)
+            v = y - ytop
+            if v < 0 or v > height:
+                continue
+            u = th * rx
+            tone = 2.9 - 1.5 * s - (0.9 if abs(s) > 0.93 else 0)
+            # Bandeaux horizontaux.
+            if v < 7 or 44 <= v < 50 or v >= 94:
+                c = pick(CREAM, tone + (1.0 if v in (0, 44, 94) else 0) - (1.2 if v in (6, 49) else 0))
+                if v >= 94 and int(u + 400) % 14 == 0:
+                    c = pick(CREAM, 0)
+                L.set(x, y, c)
+                continue
+            # Appareil de pierres.
+            row = int(v // 8)
+            joint = (int(v) % 8 == 7) or int(u + 400 + (row % 2) * 6) % 12 == 0
+            c = pick(CREAM, tone - (1.1 if joint else 0))
+            L.set(x, y, c)
+            # Arcades.
+            loc = ((u + P / 2) % P) - P / 2
+            half = P * (0.30 if v < 44 else 0.34)
+            t0, t1 = (12, 42) if v < 44 else (56, 92)
+            gate = abs(u) < 17 and v >= 54
+            if 17 <= abs(u) < 33 and v >= 50:
+                continue
+            if gate:
+                loc, half, t0, t1 = u, 15, 54, 94
+            if abs(loc) <= half and t0 <= v <= t1:
+                yc = t0 + half
+                if v >= yc or (loc ** 2 + (v - yc) ** 2) <= half * half:
+                    if gate:
+                        inside = (int(loc + 40) % 5 == 0) or (int(v) % 6 == 0)
+                        O.set(x, y, IRON[4] if inside else (24, 18, 26))
+                    else:
+                        depth = 1.0 - (v - t0) / (t1 - t0)
+                        O.set(x, y, (40 + int(20 * depth), 30 + int(14 * depth), 40) if loc < half * 0.5 else (24, 18, 30))
+    stamp(cv, L)
+    stamp(cv, O)
+    # Bannières rouges dans quelques arcades du haut.
+    for u0 in (-66, -22, 22, 66):
+        th = u0 / rx
+        x0 = cx + rx * math.sin(th)
+        ytop = top_cy + ry * math.cos(th)
+        w = max(3, int(5 * math.cos(th)))
+        L = layer(W, H)
+        L.fill(x0 - w, ytop + 14, x0 + w, ytop + 36, RED[3])
+        L.vline(x0 - w, ytop + 14, ytop + 36, RED[4])
+        L.polygon([(x0 - w, ytop + 36), (x0 + w + 1, ytop + 36), (x0 + 0.5, ytop + 41)], RED[2])
+        L.fill(x0 - 1, ytop + 22, x0 + 1, ytop + 25, GOLD[3])
+        stamp(cv, L)
+    # Écu aux épées croisées au-dessus de la porte.
+    L = layer(W, H)
+    gy = top_cy + ry + 49
+    L.polygon([(cx - 9, gy - 12), (cx + 10, gy - 12), (cx + 10, gy - 1), (cx + 0.5, gy + 9), (cx - 9, gy - 1)],
+              lambda x, y: RED[3] if x < cx else RED[2])
+    stamp(cv, L)
+    L = layer(W, H)
+    for d in (-1, 1):
+        for t in range(-8, 9):
+            L.set(cx + t * d, gy - 4 + t * 0.9, IRON[6] if t < 5 else GOLD[3])
+            L.set(cx + t * d + 1, gy - 4 + t * 0.9, IRON[4] if t < 5 else GOLD[2])
+        L.fill(cx + 4 * d - 2, gy + 2, cx + 4 * d + 2, gy + 3, GOLD[3])
+    stamp(cv, L)
+    # Torches de chaque côté de la porte.
+    for tx in (cx - 25, cx + 25):
+        L = layer(W, H)
+        ty = top_cy + ry + 66
+        L.fill(tx - 1, ty, tx + 1, ty + 8, WOOD[2])
+        L.fill(tx - 2, ty - 1, tx + 2, ty, IRON[3])
+        stamp(cv, L)
+        L = layer(W, H)
+        L.ellipse(tx, ty - 5, 3, 5, None, lambda nx, ny: (255, 240, 150) if ny > 0.1 and abs(nx) < 0.5 else (255, 150, 50) if ny > -0.4 else (220, 70, 30))
+        stamp(cv, L)
+    return finish(cv, (96, top_cy + height + ry - 2, 92, 8))
+
+
 BUILDINGS = {
     "Maison": (maison, 1), "Banque": (banque, 1), "Ferme": (ferme, 1),
     "Canon": (canon, 1), "Bombe": (bombe, 1), "Rempart": (rempart, 1),
     "Chapiteau": (chapiteau, 1), "Laboratoire": (laboratoire, 1), "Atelier": (atelier, 1),
     "Dojo": (dojo, 1), "Chapelle": (chapelle, 1), "Tuyau_ia": (tuyau, 8),
+    "Mortier": (mortier, 1), "Arene": (arene, 1),
 }
 
 

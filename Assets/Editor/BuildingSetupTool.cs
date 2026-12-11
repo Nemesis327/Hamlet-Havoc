@@ -12,7 +12,9 @@ using Object = UnityEngine.Object;
 /// - nouveaux sprites (Assets/Sprites/Buildings) sur les prefabs ;
 /// - l'Extracteur d'élixir devient la Ferme (nourriture), création de la Banque (argent) ;
 /// - bâtiments de troupe : Chapiteau (Clown), Laboratoire (Médecin de peste), Atelier (Plombier), Dojo (Ninja),
-///   Chapelle (Prêtre) ; chacun débloque sa troupe. L'ancienne Arène est retirée du jeu ;
+///   Chapelle (Prêtre) ; chacun débloque sa troupe ;
+/// - défenses ajoutées : Mortier mystique (dégâts de zone, angle mort) et Arène (invoque un Paladin),
+///   créées à partir du Canon (chiffres dans BalanceTool) ;
 /// - la Maison devient le bâtiment principal (posé automatiquement, 1 par joueur) ;
 /// - scène ouverte : BO5, durées des phases, affichage de la phase, barre de sélection,
 ///   bâtiment principal, économie par manche.
@@ -25,8 +27,10 @@ public static class BuildingSetupTool
     private const string FermePath = BuildingFolder + "Ferme.prefab";
     private const string OldElixirPath = BuildingFolder + "Elexir.prefab";
     private const string BanquePath = BuildingFolder + "Banque.prefab";
-    private const string OldArenePath = BuildingFolder + "Arene.prefab";
     private const string CanonPath = BuildingFolder + "Canon.prefab";
+    public const string MortierPath = BuildingFolder + "Mortier.prefab";
+    public const string ArenePath = BuildingFolder + "Arene.prefab";
+    public const string PaladinPath = "Assets/Prefabs/Unit/Paladin Variant.prefab";
     private const string RempartPath = "Assets/Prefabs/Building/Rempart.prefab";
     private const string BombePath = "Assets/Prefabs/Building/Bombe.prefab";
 
@@ -62,7 +66,7 @@ public static class BuildingSetupTool
     private static string TrainingPath(string name) => BuildingFolder + name + ".prefab";
 
     private static readonly string[] SpriteNames =
-        { "Maison", "Banque", "Ferme", "Canon", "Rempart", "Bombe", Chapiteau, Laboratoire, Atelier, Dojo, Chapelle };
+        { "Maison", "Banque", "Ferme", "Canon", "Mortier", "Arene", "Rempart", "Bombe", Chapiteau, Laboratoire, Atelier, Dojo, Chapelle };
 
     [MenuItem("SAE/Mettre à jour la scène (bâtiments, économie, phases)")]
     public static void Run()
@@ -82,7 +86,9 @@ public static class BuildingSetupTool
         ImportSprites();
         if (!PrepareFermeAndBanque()) return false;
         foreach (Training training in Trainings)
-            if (!PrepareTraining(TrainingPath(training.Name))) return false;
+            if (!PrepareCopy<TrainingBuilding>(BanquePath, TrainingPath(training.Name))) return false;
+        if (!PrepareCopy<MortarBuilding>(CanonPath, MortierPath)) return false;
+        if (!PrepareCopy<ArenaBuilding>(CanonPath, ArenePath)) return false;
 
         EditPrefab(MaisonPath, root => Configure(root, "Maison",
             "Bâtiment principal du village, posé automatiquement au centre. Le détruire donne un badge à l'attaquant.",
@@ -106,7 +112,17 @@ public static class BuildingSetupTool
                 root.GetComponent<TrainingBuilding>().SetTrainedUnit(t.Unit);
             });
         }
-        RemoveOldArena();
+
+        EditPrefab(MortierPath, root => ConfigureDefense(root, "Mortier mystique",
+            "Défense lente qui tire en cloche des orbes arcaniques : dégâts de zone, mais angle mort au pied du mortier.",
+            "Mortier", new Vector2Int(2, 2)));
+        EditPrefab(ArenePath, root =>
+        {
+            ConfigureDefense(root, "Arène",
+                "Colisée qui invoque un Paladin gardien quand une troupe ennemie approche.",
+                "Arene", new Vector2Int(3, 3));
+            root.GetComponent<ArenaBuilding>().SetSummonPrefab(AssetDatabase.LoadAssetAtPath<UnitObject>(PaladinPath));
+        });
 
         EditPrefab(CanonPath, root => ApplySprite(root, "Canon"));
         EditPrefab(RempartPath, root => ApplySprite(root, "Rempart"));
@@ -172,19 +188,14 @@ public static class BuildingSetupTool
         return true;
     }
 
-    /// <summary>L'Arène ne débloque plus rien : son prefab et son sprite sont retirés du jeu.</summary>
-    private static void RemoveOldArena()
-    {
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(OldArenePath) != null) AssetDatabase.DeleteAsset(OldArenePath);
-        string sprite = BuildingSpriteImporter.Folder + "Arene.png";
-        if (AssetDatabase.LoadAssetAtPath<Texture2D>(sprite) != null) AssetDatabase.DeleteAsset(sprite);
-    }
-
-    /// <summary>Crée le prefab d'un bâtiment de troupe à partir de la Banque, avec le script <see cref="TrainingBuilding"/>.</summary>
-    private static bool PrepareTraining(string path)
+    /// <summary>
+    /// Crée le prefab <paramref name="path"/> en copiant <paramref name="source"/>, puis remplace son script de bâtiment
+    /// par <typeparamref name="T"/> (bâtiments de troupe depuis la Banque, Mortier et Arène depuis le Canon).
+    /// </summary>
+    private static bool PrepareCopy<T>(string source, string path) where T : BuildingObject
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return true;
-        if (!AssetDatabase.CopyAsset(BanquePath, path))
+        if (!AssetDatabase.CopyAsset(source, path))
         {
             Debug.LogError("Création de " + path + " impossible.");
             return false;
@@ -194,10 +205,10 @@ public static class BuildingSetupTool
         {
             // Changer le script du composant garde ses réglages communs aux bâtiments.
             GameObject probe = new GameObject("Probe") { hideFlags = HideFlags.HideAndDontSave };
-            MonoScript script = MonoScript.FromMonoBehaviour(probe.AddComponent<TrainingBuilding>());
+            MonoScript script = MonoScript.FromMonoBehaviour(probe.AddComponent<T>());
             Object.DestroyImmediate(probe);
 
-            SerializedObject serialized = new SerializedObject(root.GetComponent<BaseBuilding>());
+            SerializedObject serialized = new SerializedObject(root.GetComponent<BuildingObject>());
             serialized.FindProperty("m_Script").objectReferenceValue = script;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         });
@@ -250,6 +261,22 @@ public static class BuildingSetupTool
             producer.SetFoodPerRound(food);
         }
 
+        ApplySprite(root, sprite);
+    }
+
+    /// <summary>Identité d'une défense ajoutée (les chiffres de combat, le prix et la limite sont dans BalanceTool).</summary>
+    private static void ConfigureDefense(GameObject root, string displayName, string description, string sprite, Vector2Int size)
+    {
+        BuildingObject building = root.GetComponent<BuildingObject>();
+        if (building == null)
+        {
+            Debug.LogError(root.name + " n'a pas de BuildingObject.");
+            return;
+        }
+        building.SetName(displayName);
+        building.SetDescription(description);
+        building.SetSize(size);
+        building.SetCentral(false);
         ApplySprite(root, sprite);
     }
 
@@ -337,7 +364,7 @@ public static class BuildingSetupTool
         SelectionBar bar = Object.FindAnyObjectByType<SelectionBar>(FindObjectsInactive.Include);
         if (bar != null)
         {
-            var order = new List<string> { CanonPath, BombePath, RempartPath, FermePath, BanquePath };
+            var order = new List<string> { CanonPath, MortierPath, ArenePath, BombePath, RempartPath, FermePath, BanquePath };
             foreach (Training training in Trainings) order.Add(TrainingPath(training.Name));
             SerializedObject serialized = new SerializedObject(bar);
             SerializedProperty list = serialized.FindProperty("buildingPrefabs");
@@ -345,7 +372,7 @@ public static class BuildingSetupTool
             for (int i = 0; i < order.Count; i++)
                 list.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<BuildingObject>(order[i]);
             serialized.ApplyModifiedProperties();
-            done.Add("barre : Canon, Bombe, Rempart, Ferme, Banque et les 5 bâtiments de troupe");
+            done.Add("barre : Canon, Mortier, Arène, Bombe, Rempart, Ferme, Banque et les 5 bâtiments de troupe");
         }
 
         Money money = Object.FindAnyObjectByType<Money>(FindObjectsInactive.Include);
