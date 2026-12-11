@@ -39,11 +39,12 @@ public static class BalanceTool
         Stats<Paladin>(       380, 4, 35, 35, 2.2f, 1f,   100, 0),
         Stats<Clown>(         230, 2, 30, 40, 2.2f, 2.5f, 100, 1),
         Stats<MedecinDePeste>(180, 0, 0,  0,  2.5f, 1.5f, 100, 1),
+        Stats<Plombier>(      150, 0, 0,  50, 2f,   1f,   150, 1),
         Stats<Ninja>(         180, 0, 60, 40, 5f,   3f,   80,  2),
         Stats<Pretre>(        200, 0, 0,  0,  2.3f, 2.5f, 150, 2),
     };
 
-    private const int PriestHeal = 30;
+    private const int PriestHeal = 4;
     private const int PriestMiracleHeal = 100;
     // Bonus du Médecin de peste : dégâts, délai entre deux attaques, vitesse, PV, durée.
     private const float BuffAttack = 1.1f;
@@ -155,11 +156,25 @@ public static class BalanceTool
             return;
         }
 
-        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        GameObject root;
+        try
+        {
+            root = PrefabUtility.LoadPrefabContents(path);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("Prefab illisible : " + path + " (" + exception.Message + ")");
+            return;
+        }
+
         try
         {
             edit(root);
             PrefabUtility.SaveAsPrefabAsset(root, path);
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("Équilibrage impossible sur " + path + " : " + exception.Message);
         }
         finally
         {

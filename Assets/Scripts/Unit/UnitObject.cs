@@ -48,6 +48,7 @@ public abstract class UnitObject : Combattant
     private bool isDead = false;
 
     private Coroutine deathCoroutine;
+    private float corpseExpireTime;
 
     private Combattant target;
     private float attackTimer;
@@ -69,6 +70,12 @@ public abstract class UnitObject : Combattant
     public Combattant Target => target;
 
     // AFFICHAGE
+
+    /// <summary>Déclenché à chaque action de l'unité sur sa cible (pour l'animation).</summary>
+    public event Action Attacked;
+
+    /// <summary>Déclenché quand l'unité est ressuscitée.</summary>
+    public event Action Revived;
 
     public const int UnitSortingOrder = 10;
     public const int ProjectileSortingOrder = 40;
@@ -546,6 +553,27 @@ public abstract class UnitObject : Combattant
         target = null;
     }
 
+    /// <summary>Unité de soutien (soigne ou renforce) : elle n'a pas besoin d'être soutenue elle-même.</summary>
+    public virtual bool IsSupport => false;
+
+    /// <summary>Appelé à chaque image où l'unité n'a aucune cible.</summary>
+    protected virtual void OnNoTarget() { }
+
+    /// <summary>
+    /// Suit l'allié le plus proche (de préférence une unité de combat) jusqu'à <paramref name="distance"/>.
+    /// Sert aux unités de soutien sans cible, pour qu'elles restent avec l'armée.
+    /// </summary>
+    protected void FollowClosestAlly(float distance)
+    {
+        UnitObject ally = FindClosestAlly(candidate => !candidate.IsSupport);
+        if (ally == null)
+            ally = FindClosestAlly(null);
+        if (ally == null || Vector2.Distance(AimPoint, ally.AimPoint) <= distance)
+            return;
+
+        MoveTowards(ally);
+    }
+
     // COMBAT
 
     /// <summary>
@@ -573,6 +601,7 @@ public abstract class UnitObject : Combattant
             return;
 
         isDead = true;
+        corpseExpireTime = Time.time + corpseDuration;
 
         deathCoroutine =
             StartCoroutine(DeathCoroutine());
@@ -580,9 +609,17 @@ public abstract class UnitObject : Combattant
 
     private IEnumerator DeathCoroutine()
     {
-        yield return new WaitForSeconds(corpseDuration);
+        while (Time.time < corpseExpireTime)
+            yield return null;
 
         Destroy(gameObject);
+    }
+
+    /// <summary>Garde le cadavre au moins <paramref name="seconds"/> secondes de plus (résurrection en cours).</summary>
+    public void ExtendCorpse(float seconds)
+    {
+        if (isDead)
+            corpseExpireTime = Mathf.Max(corpseExpireTime, Time.time + seconds);
     }
 
     public void Revive(int health)
@@ -612,6 +649,8 @@ public abstract class UnitObject : Combattant
             CurrentHealth +
             " PV !"
         );
+
+        Revived?.Invoke();
     }
 
     // COMPORTEMENT
@@ -645,7 +684,10 @@ public abstract class UnitObject : Combattant
             }
         }
 
-        if (!IsValidTarget(target) ||
+        // Sans cible, on ne cherche qu'à intervalle régulier (pas à chaque image).
+        bool waitingForTarget = target == null && retargetTimer > 0f;
+
+        if ((!IsValidTarget(target) && !waitingForTarget) ||
             (retargetTimer <= 0f &&
              !IsInRange(target)))
         {
@@ -654,7 +696,10 @@ public abstract class UnitObject : Combattant
         }
 
         if (target == null)
+        {
+            OnNoTarget();
             return;
+        }
 
         if (!IsInRange(target))
         {
@@ -671,6 +716,7 @@ public abstract class UnitObject : Combattant
         attackTimer = GetAtkSpeed();
 
         Attack(target);
+        Attacked?.Invoke();
     }
 
     // INTERFACE

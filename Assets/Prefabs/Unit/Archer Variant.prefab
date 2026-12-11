@@ -203,7 +203,7 @@ MonoBehaviour:
   teamId: 0
   armor: 0
   showHealthBar: 1
-  price: 100
+  price: 50
   targetType: 2
   housingSpace: 1
   requiredArenas: 0

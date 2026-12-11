@@ -152,12 +152,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07311ecbaf47db44bb840a2dffc17965, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
+  combattantName: 
+  description: "Pi\xE8ge cach\xE9 : explose quand une unit\xE9 ennemie passe \xE0 c\xF4t\xE9. Usage unique."
+  combattantSprite: {fileID: 21300000, guid: ffbf6da6fec6bb744879e301f45d29a1, type: 3}
   teamId: 1
   armor: 0
   showHealthBar: 0
-  buildingName: Bombe
-  description: "Pi\xE8ge cach\xE9 : explose quand une unit\xE9 ennemie passe \xE0 c\xF4t\xE9. Usage unique."
-  buildingSprite: {fileID: 21300000, guid: ffbf6da6fec6bb744879e301f45d29a1, type: 3}
   price: 50
   size: {x: 1, y: 1}
   exclusionRadius: 0

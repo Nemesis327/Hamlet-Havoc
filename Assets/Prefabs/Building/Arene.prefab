@@ -107,12 +107,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f8a85c4b012a384fb951ca1759b6f50, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
+  combattantName: "Ar\xE8ne"
+  description: "D\xE9bloque de nouvelles troupes : la 1re ar\xE8ne le Clown, le M\xE9decin de peste et le Plombier, la 2e le Ninja et le Pr\xEAtre."
+  combattantSprite: {fileID: 21300000, guid: 5213acf1c925f5e4896f4a0e8e4f0571, type: 3}
   teamId: 1
   armor: 0
   showHealthBar: 1
-  buildingName: "Ar\xE8ne"
-  description: "D\xE9bloque de nouvelles troupes : la 1re ar\xE8ne le Clown et le M\xE9decin de peste, la 2e le Ninja et le Pr\xEAtre."
-  buildingSprite: {fileID: 21300000, guid: 5213acf1c925f5e4896f4a0e8e4f0571, type: 3}
   price: 300
   size: {x: 4, y: 3}
   exclusionRadius: 0

@@ -62,7 +62,7 @@ public static class BuildingSetupTool
             "Banque", new Vector2Int(3, 3), price: 150, hp: 600, score: 2, maxCount: 3, central: false, money: 120, food: 0));
 
         EditPrefab(ArenePath, root => Configure(root, "Arène",
-            "Débloque de nouvelles troupes : la 1re arène le Clown et le Médecin de peste, la 2e le Ninja et le Prêtre.",
+            "Débloque de nouvelles troupes : la 1re arène le Clown, le Médecin de peste et le Plombier, la 2e le Ninja et le Prêtre.",
             "Arene", new Vector2Int(4, 3), price: 300, hp: 800, score: 2, maxCount: 2, central: false, money: 0, food: 0));
 
         EditPrefab(CanonPath, root => ApplySprite(root, "Canon"));

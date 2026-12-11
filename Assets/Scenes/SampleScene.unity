@@ -179,8 +179,9 @@ MonoBehaviour:
   - {fileID: 2155070739832583378, guid: 53596d3918c71904cbd43a5710f93f62, type: 3}
   - {fileID: 9099583251049317016, guid: 993ac3b96424e5542a44e1c6982ad54e, type: 3}
   - {fileID: 616327341755708386, guid: 319fee52526c8934aac4b86ecf3e6883, type: 3}
+  - {fileID: 8186477968990833693, guid: bcd7978e472ec5946bb6d1c30bd7e384, type: 3}
   - {fileID: 7826508250468524468, guid: 97dc769e520bb0548930f716081480d2, type: 3}
-  - {fileID: 7776196187385451410, guid: 034977dadf9e4e4408ec63ecffaa8ed6, type: 3}
+  - {fileID: 7776196187385451410, guid: 04a16fa7af444844daa18e8451132108, type: 3}
   placementSystem: {fileID: 2054429818}
   unitPlacementSystem: {fileID: 2054429819}
   money: {fileID: 1719425277}
@@ -241,12 +242,7 @@ MonoBehaviour:
   money: {fileID: 0}
   army: {fileID: 0}
   selectionBar: {fileID: 0}
-  backgroundColor: {r: 0.34, g: 0.35, b: 0.38, a: 1}
-  panelColor: {r: 0.07, g: 0.08, b: 0.11, a: 0.95}
-  cardColor: {r: 0.18, g: 0.2, b: 0.26, a: 1}
   foodColor: {r: 0.55, g: 0.9, b: 0.35, a: 1}
-  cardSize: {x: 160, y: 200}
-  columns: 4
 --- !u!1 &466212498
 GameObject:
   m_ObjectHideFlags: 0
@@ -17011,10 +17007,7 @@ MonoBehaviour:
   gameRules: {fileID: 0}
   gameTimers: {fileID: 0}
   match: {fileID: 0}
-  hudSize: {x: 1180, y: 172}
-  panelColor: {r: 0.07, g: 0.08, b: 0.11, a: 0.9}
   urgentColor: {r: 1, g: 0.35, b: 0.3, a: 1}
-  readyColor: {r: 0.25, g: 0.6, b: 0.3, a: 1}
   messageDuration: 3
 --- !u!1 &1360198265
 GameObject:
@@ -17473,7 +17466,7 @@ MonoBehaviour:
   clown: {fileID: 9099583251049317016, guid: 993ac3b96424e5542a44e1c6982ad54e, type: 3}
   doctor: {fileID: 616327341755708386, guid: 319fee52526c8934aac4b86ecf3e6883, type: 3}
   ninja: {fileID: 7826508250468524468, guid: 97dc769e520bb0548930f716081480d2, type: 3}
-  priest: {fileID: 7776196187385451410, guid: 034977dadf9e4e4408ec63ecffaa8ed6, type: 3}
+  priest: {fileID: 7776196187385451410, guid: 04a16fa7af444844daa18e8451132108, type: 3}
   waveDuration: 14
   lastWaveDuration: 24
   aftermathDuration: 4

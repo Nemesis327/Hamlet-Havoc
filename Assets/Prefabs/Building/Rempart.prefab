@@ -152,12 +152,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb0a9e1f842a21d4da874cd215e991a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Buildings::WallBuilding
+  combattantName: 
+  description: "Bloc de pierre solide et bon march\xE9 pour fermer le village. Peut \xEAtre coll\xE9 aux autres b\xE2timents."
+  combattantSprite: {fileID: 21300000, guid: b83db455e2bf93e44bc792ca69d69518, type: 3}
   teamId: 1
   armor: 3
   showHealthBar: 1
-  buildingName: Rempart
-  description: "Bloc de pierre solide et bon march\xE9 pour fermer le village. Peut \xEAtre coll\xE9 aux autres b\xE2timents."
-  buildingSprite: {fileID: 21300000, guid: b83db455e2bf93e44bc792ca69d69518, type: 3}
   price: 10
   size: {x: 1, y: 1}
   exclusionRadius: 0
