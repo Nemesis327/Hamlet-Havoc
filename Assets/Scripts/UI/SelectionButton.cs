@@ -12,7 +12,6 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
 {
     private static readonly Color HoverColor = new Color32(72, 84, 112, 255);
     private static readonly Color SelectedColor = new Color32(104, 82, 34, 255);
-    private static readonly Color Grass = new Color32(106, 140, 46, 255);
 
     private Image background;
     private Image pricePicture;
@@ -47,7 +46,8 @@ public class SelectionButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         uiButton.onClick.AddListener(() => button.Clicked?.Invoke(button));
 
         // Carré d'herbe, comme sur le terrain.
-        Image ground = UIFactory.CreateImage("Ground", background.transform, Grass);
+        Image ground = UIFactory.CreateImage("Ground", background.transform, Color.white);
+        PixelUI.ApplyGrass(ground);
         ground.raycastTarget = false;
         RectTransform groundRect = ground.rectTransform;
         groundRect.anchorMin = groundRect.anchorMax = groundRect.pivot = new Vector2(0.5f, 1f);

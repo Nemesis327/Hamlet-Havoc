@@ -1,0 +1,1180 @@
+fileFormatVersion: 2
+guid: dbc1ef1682d38d346b13b03461e8dce8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2692569529387351153
+    second: PaladinAnimations_0
+  - first:
+      213: 7362983686146928974
+    second: PaladinAnimations_1
+  - first:
+      213: -1701889036079554345
+    second: PaladinAnimations_2
+  - first:
+      213: -5472513689054638666
+    second: PaladinAnimations_3
+  - first:
+      213: 4548398062149382227
+    second: PaladinAnimations_4
+  - first:
+      213: 5193348937407749663
+    second: PaladinAnimations_5
+  - first:
+      213: -3210583429583417329
+    second: PaladinAnimations_6
+  - first:
+      213: 2323428230807803026
+    second: PaladinAnimations_7
+  - first:
+      213: -6328403308084416390
+    second: PaladinAnimations_8
+  - first:
+      213: 5938923873775662466
+    second: PaladinAnimations_9
+  - first:
+      213: -7939834904523629297
+    second: PaladinAnimations_10
+  - first:
+      213: -7070486368841837952
+    second: PaladinAnimations_11
+  - first:
+      213: 6685538155878138664
+    second: PaladinAnimations_12
+  - first:
+      213: 6349050886555869759
+    second: PaladinAnimations_13
+  - first:
+      213: 1765898851858627250
+    second: PaladinAnimations_14
+  - first:
+      213: -823805748641596304
+    second: PaladinAnimations_15
+  - first:
+      213: 2513394982613641356
+    second: PaladinAnimations_16
+  - first:
+      213: -4443587243958924702
+    second: PaladinAnimations_17
+  - first:
+      213: 7369942367996537225
+    second: PaladinAnimations_18
+  - first:
+      213: -3119207187853213746
+    second: PaladinAnimations_19
+  - first:
+      213: 3023722044531183931
+    second: PaladinAnimations_20
+  - first:
+      213: 3830778131545099368
+    second: PaladinAnimations_21
+  - first:
+      213: 2105639143431634776
+    second: PaladinAnimations_22
+  - first:
+      213: 3725220485708955742
+    second: PaladinAnimations_23
+  - first:
+      213: -663539357476212169
+    second: PaladinAnimations_24
+  - first:
+      213: 8282677536970124101
+    second: PaladinAnimations_25
+  - first:
+      213: 5607516484314193789
+    second: PaladinAnimations_26
+  - first:
+      213: 154636886102403570
+    second: PaladinAnimations_27
+  - first:
+      213: -7546476093409051075
+    second: PaladinAnimations_28
+  - first:
+      213: 2755506153307645077
+    second: PaladinAnimations_29
+  - first:
+      213: 3877944516586416803
+    second: PaladinAnimations_30
+  - first:
+      213: 7915184053866921985
+    second: PaladinAnimations_31
+  - first:
+      213: -7648756159622360585
+    second: PaladinAnimations_32
+  - first:
+      213: 3174304459450682301
+    second: PaladinAnimations_33
+  - first:
+      213: -529519759191984871
+    second: PaladinAnimations_34
+  - first:
+      213: -8180949639258943097
+    second: PaladinAnimations_35
+  - first:
+      213: 7403225867221452622
+    second: PaladinAnimations_36
+  - first:
+      213: 6263489020305603073
+    second: PaladinAnimations_37
+  - first:
+      213: 4534643034178995557
+    second: PaladinAnimations_38
+  - first:
+      213: -7534049344320725098
+    second: PaladinAnimations_39
+  - first:
+      213: 6487693378206968305
+    second: PaladinAnimations_40
+  - first:
+      213: 2043399959778502728
+    second: PaladinAnimations_41
+  - first:
+      213: 770639265275246000
+    second: PaladinAnimations_42
+  - first:
+      213: -1593787843441875766
+    second: PaladinAnimations_43
+  - first:
+      213: 2491082439105159465
+    second: PaladinAnimations_44
+  - first:
+      213: 4917916257314540843
+    second: PaladinAnimations_45
+  - first:
+      213: 6833027363121508041
+    second: PaladinAnimations_46
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 58.064514
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Paladin_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78d79546d0231214cb9ea07e256002de
+      internalID: 1589257256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a33a2e590f6057e49b5b20f67a9de8fb
+      internalID: -1404655264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5222ae4f6d9b8ac44a4543b45b42db28
+      internalID: -2061302378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c85567ebb47a0441943ae878a26d1e6
+      internalID: 1542661717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Idle_4
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1527a17bd9832543b08ce1cc161bd02
+      internalID: -734433276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Idle_5
+      rect:
+        serializedVersion: 2
+        x: 1490
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c298309a7a56774faacdfa79a987ea0
+      internalID: 154813717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Idle_6
+      rect:
+        serializedVersion: 2
+        x: 1788
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b261aec0c4028b48850095cfa7cef81
+      internalID: 691990979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Idle_7
+      rect:
+        serializedVersion: 2
+        x: 2086
+        y: 1108
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2cb6d0e8b3fda34ca47b3583b22ee43
+      internalID: -1150451243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91fc0b37797a88a4f96e0bf6ce9a3c5c
+      internalID: 1635608157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_1
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 816b5f6f8bfdcb04cb104ed19d961f5e
+      internalID: -1168015915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_2
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b0c3f930d5be084d955b45db044e8d5
+      internalID: 1289485714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_3
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a84083c95d7562d49a368d2fb6385bb8
+      internalID: 2102382257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_4
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d654eb2d226ba43b9b8c123c915aae
+      internalID: -680349215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_5
+      rect:
+        serializedVersion: 2
+        x: 1490
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7753b90938fb72a41baeb975f2fa2cdf
+      internalID: -673349718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_6
+      rect:
+        serializedVersion: 2
+        x: 1788
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 526f0b9550574e04a9ec34dc6ed12308
+      internalID: 121489104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Marche_7
+      rect:
+        serializedVersion: 2
+        x: 2086
+        y: 831
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d18546f7c4619fe4d8ad473eb37f09d8
+      internalID: 1506411063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfbab8bc702c1774f8fddafe9bc3263b
+      internalID: 1894520460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_1
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 802179c7cc4cf6947a7d02370e2bca4d
+      internalID: 794261815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_2
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57cd097a102c1a048bb786f7e09b960c
+      internalID: -1784777114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_3
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a7696a45c29f59409b88d2147effaf5
+      internalID: 1787014993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_4
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07c6b143b9d7be446a7314026886b723
+      internalID: -1405164941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_5
+      rect:
+        serializedVersion: 2
+        x: 1490
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6a590dc31c17aa4c9ca4e33d805d895
+      internalID: -1560030469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_6
+      rect:
+        serializedVersion: 2
+        x: 1788
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14065630c57e78e4789fc95278a5736b
+      internalID: -478737643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Attaque_7
+      rect:
+        serializedVersion: 2
+        x: 2086
+        y: 554
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 347226693b77e0644838d05b90e73567
+      internalID: 1752205257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5d358ed7e037a842a340402f1d3ce51
+      internalID: -751884650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_1
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 191aacf04915a92498e699c539940706
+      internalID: -2105822433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_2
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cdfd33b83a40084480c8ac52a670e7d
+      internalID: -669290416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_3
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82c726ecdac3fbd47bfb223b67c31504
+      internalID: 1994466088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_4
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c13f91343c55df4c8f3568ff9ab9e36
+      internalID: -1554273018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_5
+      rect:
+        serializedVersion: 2
+        x: 1490
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3192dc94cfa251245affec372bc3b1cc
+      internalID: -1679307376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_6
+      rect:
+        serializedVersion: 2
+        x: 1788
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c81a41b13a8a3e342b288374c1c34ee7
+      internalID: 885565457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Mort_7
+      rect:
+        serializedVersion: 2
+        x: 2086
+        y: 277
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46102780819e192478375dad784c8eea
+      internalID: -1725324968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54e57c5d31195074ebb0bcf7f157c9d9
+      internalID: -1887074469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_1
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e20e77262d788b439bc9dfe02e33a52
+      internalID: 1589539425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_2
+      rect:
+        serializedVersion: 2
+        x: 596
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63dd659f3e030b84786633deb95fc288
+      internalID: 1231105341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_3
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 023c965e43ba2994d8bc0f8bf8874643
+      internalID: 1659183226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_4
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39800415a58b4264ab9f9d9b37005f0c
+      internalID: -1180579164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_5
+      rect:
+        serializedVersion: 2
+        x: 1490
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 931bc00aef6bcbd429b2c30b657c8a67
+      internalID: -783339841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_6
+      rect:
+        serializedVersion: 2
+        x: 1788
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1bdd8b481673e843b0b2c78029de180
+      internalID: 819040459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Reanimation_7
+      rect:
+        serializedVersion: 2
+        x: 2086
+        y: 0
+        width: 298
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5, y: 0.433213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa5c7ed9139be894c8d038e8bcc1b847
+      internalID: 462477989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 81a0f7e891b031d44a4bbb0bec2c478f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Paladin_Attaque_0: 1894520460
+      Paladin_Attaque_1: 794261815
+      Paladin_Attaque_2: -1784777114
+      Paladin_Attaque_3: 1787014993
+      Paladin_Attaque_4: -1405164941
+      Paladin_Attaque_5: -1560030469
+      Paladin_Attaque_6: -478737643
+      Paladin_Attaque_7: 1752205257
+      Paladin_Idle_0: 1589257256
+      Paladin_Idle_1: -1404655264
+      Paladin_Idle_2: -2061302378
+      Paladin_Idle_3: 1542661717
+      Paladin_Idle_4: -734433276
+      Paladin_Idle_5: 154813717
+      Paladin_Idle_6: 691990979
+      Paladin_Idle_7: -1150451243
+      Paladin_Marche_0: 1635608157
+      Paladin_Marche_1: -1168015915
+      Paladin_Marche_2: 1289485714
+      Paladin_Marche_3: 2102382257
+      Paladin_Marche_4: -680349215
+      Paladin_Marche_5: -673349718
+      Paladin_Marche_6: 121489104
+      Paladin_Marche_7: 1506411063
+      Paladin_Mort_0: -751884650
+      Paladin_Mort_1: -2105822433
+      Paladin_Mort_2: -669290416
+      Paladin_Mort_3: 1994466088
+      Paladin_Mort_4: -1554273018
+      Paladin_Mort_5: -1679307376
+      Paladin_Mort_6: 885565457
+      Paladin_Mort_7: -1725324968
+      Paladin_Reanimation_0: -1887074469
+      Paladin_Reanimation_1: 1589539425
+      Paladin_Reanimation_2: 1231105341
+      Paladin_Reanimation_3: 1659183226
+      Paladin_Reanimation_4: -1180579164
+      Paladin_Reanimation_5: -783339841
+      Paladin_Reanimation_6: 819040459
+      Paladin_Reanimation_7: 462477989
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
