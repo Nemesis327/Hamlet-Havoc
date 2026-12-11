@@ -104,4 +104,81 @@ public class PathfindingTest
         var path = new List<Vector2Int>();
         Assert.IsFalse(aStar.FindPath(FullWall, new Vector2Int(0, 0), new Vector2Int(8, 0), new Vector2Int(8, 0), path));
     }
+
+    // ------------------------------------------------------------------
+    // Remparts : cases bloquées mais franchissables avec un coût (HybridPathfinder.WallPenalty)
+    // ------------------------------------------------------------------
+
+    private const int Penalty = 100000;
+
+    /// <summary>Suit le champ depuis start et compte les cases à coût traversées.</summary>
+    private static int CountPenalizedCells(FlowField field, Vector2Int start)
+    {
+        int count = 0;
+        Vector2Int cell = start;
+        for (int step = 0; step < 200; step++)
+        {
+            Assert.IsTrue(field.TryGetNextCell(cell.x, cell.y, out Vector2Int next, out bool reached));
+            if (reached) return count;
+            if (field.GetPenalty(next.x, next.y) > 0) count++;
+            cell = next;
+        }
+        Assert.Fail("Le chemin n'arrive pas à la cible.");
+        return count;
+    }
+
+    [Test]
+    public void FlowField_RempartAvecPassage_LeCheminLeContourne()
+    {
+        var field = new FlowField(10, 10);
+        field.Compute(WallWithGap, new[] { new Vector2Int(8, 0) }, new[] { 0 },
+                      (x, y) => WallWithGap(x, y) ? 0 : Penalty);
+        Assert.Less(field.GetDistance(0, 0), Penalty);
+        Assert.AreEqual(0, CountPenalizedCells(field, new Vector2Int(0, 0)));
+    }
+
+    [Test]
+    public void FlowField_CibleEncerclee_TraverseUnSeulRempart()
+    {
+        // Cible en (5,5) entourée d'un anneau de remparts de (3,3) à (7,7) : double épaisseur à droite.
+        Func<int, int, bool> isWall = (x, y) =>
+            (x >= 3 && x <= 7 && y >= 3 && y <= 7 && (x == 3 || x == 7 || y == 3 || y == 7)) || (x == 8 && y >= 3 && y <= 7);
+        var field = new FlowField(10, 10);
+        field.Compute((x, y) => !isWall(x, y), new[] { new Vector2Int(5, 5) }, new[] { 0 },
+                      (x, y) => isWall(x, y) ? Penalty : 0);
+
+        Assert.That(field.GetDistance(0, 5), Is.InRange(Penalty, 2 * Penalty - 1));
+        Assert.AreEqual(1, CountPenalizedCells(field, new Vector2Int(0, 5)));
+        // Depuis la droite, percer la double épaisseur coûterait deux remparts : un seul suffit en passant ailleurs.
+        Assert.AreEqual(1, CountPenalizedCells(field, new Vector2Int(9, 5)));
+    }
+
+    [Test]
+    public void FlowField_PasDeDiagonaleEntreDeuxRemparts()
+    {
+        // Remparts en diagonale (1,0) et (0,1) : passer de (0,0) à (1,1) sans en détruire un est interdit.
+        Func<int, int, bool> isWall = (x, y) => (x == 1 && y == 0) || (x == 0 && y == 1);
+        var field = new FlowField(3, 3);
+        field.Compute((x, y) => !isWall(x, y), new[] { new Vector2Int(2, 2) }, new[] { 0 },
+                      (x, y) => isWall(x, y) ? Penalty : 0);
+        Assert.GreaterOrEqual(field.GetDistance(0, 0), Penalty);
+    }
+
+    [Test]
+    public void FlowField_SansCoutLeComportementNeChangePas()
+    {
+        var field = new FlowField(10, 10);
+        field.Compute(FullWall, new[] { new Vector2Int(8, 0) }, new[] { 0 }, (x, y) => 0);
+        Assert.AreEqual(FlowField.UNREACHABLE, field.GetDistance(0, 0));
+    }
+
+    [Test]
+    public void DistanceToRect_MesureDepuisLeCentreDeLaCase()
+    {
+        Vector2Int min = new Vector2Int(10, 10), max = new Vector2Int(10, 10);
+        Assert.AreEqual(0.5f, HybridPathfinder.DistanceToRect(9, 10, min, max), 0.001f);
+        Assert.AreEqual(2.5f, HybridPathfinder.DistanceToRect(7, 10, min, max), 0.001f);
+        Assert.AreEqual(0, HybridPathfinder.RangeKey(1f));
+        Assert.AreEqual(10, HybridPathfinder.RangeKey(5f));
+    }
 }

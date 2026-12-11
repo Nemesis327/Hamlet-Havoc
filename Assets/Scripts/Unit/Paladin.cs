@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 public class Paladin : UnitObject
 {
@@ -113,5 +114,13 @@ public class Paladin : UnitObject
     private int GetOffensiveArmorBonus()
     {
         return GetNearbyPaladinCount() * offensiveArmorBonus;
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Shield, "Bouclier levé hors combat", "-" + InfoLine.Percent(defensiveDamageReduction)));
+        passives.Add(InfoLine.Passive(InfoIcon.Armor, "Résiste aux projectiles", "-" + InfoLine.Percent(projectileDamageReduction)));
+        passives.Add(InfoLine.Passive(InfoIcon.Buff, "Par Paladin proche : dégâts", "+" + offensiveAttackBonus));
+        base.FillPassives(passives);
     }
 }

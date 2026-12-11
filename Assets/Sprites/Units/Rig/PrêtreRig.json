@@ -1,0 +1,89 @@
+{
+ "unit": "Pr\u00eatre",
+ "sourceWidth": 284,
+ "sourceHeight": 347,
+ "sourceScale": 1.0,
+ "anim": {
+  "attackStyle": "Cast"
+ },
+ "parts": [
+  {
+   "name": "Pr\u00eatre_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 49,
+   "w": 93,
+   "h": 331,
+   "pivotX": 0.16129032258064516,
+   "pivotY": 0.4259818731117825,
+   "jointX": 58.0,
+   "jointY": -21.5
+  },
+  {
+   "name": "Pr\u00eatre_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 101,
+   "y": 340,
+   "w": 63,
+   "h": 40,
+   "pivotX": 0.47619047619047616,
+   "pivotY": 0.95,
+   "jointX": 8.0,
+   "jointY": -123.5
+  },
+  {
+   "name": "Pr\u00eatre_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 168,
+   "y": 335,
+   "w": 69,
+   "h": 45,
+   "pivotX": 0.5072463768115942,
+   "pivotY": 1.0,
+   "jointX": -57.0,
+   "jointY": -126.5
+  },
+  {
+   "name": "Pr\u00eatre_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 241,
+   "y": 99,
+   "w": 182,
+   "h": 281,
+   "pivotX": 0.7527472527472527,
+   "pivotY": 0.12811387900355872,
+   "jointX": -2.0,
+   "jointY": -116.5
+  },
+  {
+   "name": "Pr\u00eatre_Glow",
+   "role": "SlashEffect",
+   "order": 7,
+   "x": 427,
+   "y": 220,
+   "w": 160,
+   "h": 160,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 63.0,
+   "jointY": 101.5
+  },
+  {
+   "name": "Pr\u00eatre_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 591,
+   "y": 4,
+   "w": 376,
+   "h": 376,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": -2.0,
+   "jointY": -6.5
+  }
+ ]
+}

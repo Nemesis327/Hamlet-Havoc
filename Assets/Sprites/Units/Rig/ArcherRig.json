@@ -1,0 +1,89 @@
+{
+ "unit": "Archer",
+ "sourceWidth": 373,
+ "sourceHeight": 388,
+ "sourceScale": 1.0,
+ "anim": {
+  "attackStyle": "Bow"
+ },
+ "parts": [
+  {
+   "name": "Archer_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 158,
+   "w": 201,
+   "h": 246,
+   "pivotX": 0.5870646766169154,
+   "pivotY": 0.43089430894308944,
+   "jointX": 103.5,
+   "jointY": 14.0
+  },
+  {
+   "name": "Archer_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 209,
+   "y": 299,
+   "w": 118,
+   "h": 105,
+   "pivotX": 0.3389830508474576,
+   "pivotY": 0.9428571428571428,
+   "jointX": 18.5,
+   "jointY": -88.0
+  },
+  {
+   "name": "Archer_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 331,
+   "y": 302,
+   "w": 138,
+   "h": 102,
+   "pivotX": 0.7028985507246377,
+   "pivotY": 0.9411764705882353,
+   "jointX": -64.5,
+   "jointY": -98.0
+  },
+  {
+   "name": "Archer_Cape",
+   "role": "Cape",
+   "order": 0,
+   "x": 473,
+   "y": 275,
+   "w": 117,
+   "h": 129,
+   "pivotX": 0.8547008547008547,
+   "pivotY": 0.8837209302325582,
+   "jointX": -86.5,
+   "jointY": -11.0
+  },
+  {
+   "name": "Archer_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 594,
+   "y": 83,
+   "w": 206,
+   "h": 321,
+   "pivotX": 0.7378640776699029,
+   "pivotY": 0.1277258566978193,
+   "jointX": -16.5,
+   "jointY": -86.0
+  },
+  {
+   "name": "Archer_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 804,
+   "y": 4,
+   "w": 400,
+   "h": 400,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": -6.5,
+   "jointY": -6.0
+  }
+ ]
+}

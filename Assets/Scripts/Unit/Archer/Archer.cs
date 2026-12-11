@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Archer : UnitObject
@@ -50,6 +51,12 @@ public class Archer : UnitObject
 
         if (projectile is Arrow arrow)
             arrow.SetEffect(GetRandomEffect());
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Effect, "Flèche à effet : poison, feu, paralysie", InfoLine.Number(effectChance) + " %"));
+        base.FillPassives(passives);
     }
 
     public override string GetStatsDescription()

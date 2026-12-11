@@ -145,6 +145,10 @@ public class PhaseHud : MonoBehaviour
         messageLabel.fontSizeMax = 19f;
         UIFactory.Stretch(messageLabel.rectTransform, 16f, 16f, 4f, 4f);
         messageBox.SetActive(false);
+
+        // Annonce du début de chaque phase, au milieu de l'écran.
+        RectTransform banner = UIFactory.CreateRect("Phase Banner", root);
+        banner.gameObject.AddComponent<PhaseBanner>().Build(gameRules, gameTimers);
     }
 
     private void BuildClock(RectTransform parent)

@@ -329,6 +329,171 @@ public static class PixelUI
         "..........#",
     };
 
+    public static readonly string[] PlusIcon =
+    {
+        "...........",
+        "....###....",
+        "....###....",
+        "....###....",
+        ".#########.",
+        ".#########.",
+        ".#########.",
+        "....###....",
+        "....###....",
+        "....###....",
+        "...........",
+    };
+
+    public static readonly string[] UpIcon =
+    {
+        ".....#.....",
+        "....###....",
+        "...#####...",
+        "..#######..",
+        ".#########.",
+        "....###....",
+        "....###....",
+        "....###....",
+        "....###....",
+        "....###....",
+        "....###....",
+    };
+
+    public static readonly string[] TauntIcon =
+    {
+        "....###....",
+        "....###....",
+        "....###....",
+        "....###....",
+        "....###....",
+        "....###....",
+        ".....#.....",
+        "...........",
+        "....###....",
+        "....###....",
+        "...........",
+    };
+
+    public static readonly string[] PipeIcon =
+    {
+        "...........",
+        "#########..",
+        "#########..",
+        ".#######...",
+        ".######....",
+        ".#####.....",
+        ".#####.....",
+        ".#####.....",
+        "#######....",
+        "#######....",
+        "...........",
+    };
+
+    public static readonly string[] CrownIcon =
+    {
+        "...........",
+        "#....#....#",
+        "##..###..##",
+        "###.###.###",
+        "###########",
+        "###########",
+        "###########",
+        "###########",
+        "...........",
+        "###########",
+        "###########",
+    };
+
+    public static readonly string[] SizeIcon =
+    {
+        "#####.#####",
+        "#...#.#...#",
+        "#...#.#...#",
+        "#...#.#...#",
+        "#####.#####",
+        "...........",
+        "#####.#####",
+        "#...#.#...#",
+        "#...#.#...#",
+        "#...#.#...#",
+        "#####.#####",
+    };
+
+    public static readonly string[] LimitIcon =
+    {
+        "...#####...",
+        "...#...#...",
+        "...#####...",
+        "...........",
+        ".#########.",
+        ".#.......#.",
+        ".#########.",
+        "...........",
+        "###########",
+        "#.........#",
+        "###########",
+    };
+
+    public static readonly string[] HourglassIcon =
+    {
+        "###########",
+        ".#.......#.",
+        "..#.....#..",
+        "...#####...",
+        "....###....",
+        ".....#.....",
+        "....#.#....",
+        "...#...#...",
+        "..#.###.#..",
+        ".#.#####.#.",
+        "###########",
+    };
+
+    public static readonly string[] HandIcon =
+    {
+        "....#......",
+        "...#.#.....",
+        "...#.#.....",
+        "...#.###...",
+        "...#.#.###.",
+        "##.#.#.#.##",
+        "#.##.....#.",
+        "#.#......#.",
+        ".#.......#.",
+        "..#.....#..",
+        "...#####...",
+    };
+
+    public static readonly string[] AnkhIcon =
+    {
+        "...#####...",
+        "..##...##..",
+        "..#.....#..",
+        "..##...##..",
+        "...##.##...",
+        "###########",
+        "###########",
+        "....###....",
+        "....###....",
+        "....###....",
+        "....###....",
+    };
+
+    public static readonly string[] NoStarIcon =
+    {
+        "#....#....#",
+        ".#..###..#.",
+        "..#.###.#..",
+        "####.#.####",
+        ".####.####.",
+        "..##.#.##..",
+        "...#.#.#...",
+        "..##...##..",
+        "..#.....#..",
+        ".#.......#.",
+        "#.........#",
+    };
+
     // Illustrations en couleurs : chaque lettre renvoie à la palette de <see cref="Art"/>.
     public static readonly string[] CoinsArt =
     {
@@ -428,6 +593,100 @@ public static class PixelUI
             100f / PixelSize, 0, SpriteMeshType.FullRect, new Vector4(slice, slice, slice, slice));
         cache[key] = sprite;
         return sprite;
+    }
+
+    /// <summary>Tons de l'herbe du terrain (Tools/ArtGen/terrain.py), du plus sombre au plus clair.</summary>
+    private static readonly Color32[] GrassTones =
+    {
+        new Color32(68, 118, 60, 255), new Color32(82, 136, 66, 255), new Color32(98, 152, 72, 255),
+        new Color32(116, 168, 80, 255), new Color32(144, 188, 94, 255),
+    };
+
+    /// <summary>Motif d'herbe raccordable, de la couleur du terrain, à afficher en mosaïque (vignettes, cartes).</summary>
+    public static Sprite GrassPattern()
+    {
+        const string key = "grass";
+        if (cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+        const int size = 16;
+        var random = new System.Random(7);
+        var tones = new int[size, size];
+        for (int x = 0; x < size; x++)
+        for (int y = 0; y < size; y++)
+            tones[x, y] = (x * 5 + y * 3) % 7 == 0 ? 2 : 1;
+        // Taches plus claires et touffes : brin clair, pied sombre (motif raccordable).
+        for (int i = 0; i < 9; i++)
+        {
+            int x = random.Next(size), y = random.Next(size);
+            tones[x, y] = 3;
+            tones[x, (y + 1) % size] = 2;
+            tones[(x + 1) % size, (y + 1) % size] = 2;
+            tones[x, (y + size - 1) % size] = 0;
+        }
+        for (int i = 0; i < 3; i++) tones[random.Next(size), random.Next(size)] = 4;
+
+        Texture2D texture = NewTexture(size, size, FilterMode.Point);
+        texture.wrapMode = TextureWrapMode.Repeat;
+        for (int x = 0; x < size; x++)
+        for (int y = 0; y < size; y++)
+            texture.SetPixel(x, y, GrassTones[tones[x, y]]);
+        texture.Apply();
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f),
+            100f / PixelSize, 0, SpriteMeshType.FullRect);
+        cache[key] = sprite;
+        return sprite;
+    }
+
+    /// <summary>Affiche l'herbe du terrain dans une image (mosaïque, gros pixels de la taille de l'interface).</summary>
+    public static void ApplyGrass(Image image)
+    {
+        image.sprite = GrassPattern();
+        image.type = Image.Type.Tiled;
+        image.color = Color.white;
+    }
+
+    /// <summary>Fond des écrans pleins : pierres sombres à peine marquées, à afficher en mosaïque.</summary>
+    public static Sprite Backdrop()
+    {
+        const string key = "backdrop";
+        if (cache.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+        const int width = 32;
+        const int height = 16;
+        Color32 stone = new Color32(27, 30, 40, 255);
+        Color32 dark = new Color32(23, 26, 35, 255);
+        Color32 light = new Color32(34, 38, 50, 255);
+        Color32 mortar = new Color32(17, 19, 26, 255);
+        Texture2D texture = NewTexture(width, height, FilterMode.Point);
+        texture.wrapMode = TextureWrapMode.Repeat;
+        for (int x = 0; x < width; x++)
+        for (int y = 0; y < height; y++)
+        {
+            // Deux rangées de pierres décalées de moitié.
+            int row = y / 8;
+            int localY = y % 8;
+            int localX = (x + row * 8) % 16;
+            int brick = ((x + row * 8) / 16 + row * 3) % 4;
+            Color32 color = brick == 1 ? dark : stone;
+            if (localY == 0 || localX == 0) color = mortar;
+            else if (localY == 7 || localX == 1) color = light;
+            texture.SetPixel(x, y, color);
+        }
+        texture.Apply();
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f),
+            100f / PixelSize, 0, SpriteMeshType.FullRect);
+        cache[key] = sprite;
+        return sprite;
+    }
+
+    /// <summary>Fond plein écran en pierres sombres, qui cache le jeu et bloque les clics.</summary>
+    public static Image CreateBackdrop(string name, Transform parent)
+    {
+        Image image = UIFactory.CreateImage(name, parent, Color.white);
+        image.sprite = Backdrop();
+        image.type = Image.Type.Tiled;
+        UIFactory.Stretch(image.rectTransform);
+        return image;
     }
 
     /// <summary>Icône dessinée en caractères : « # » = pixel plein.</summary>

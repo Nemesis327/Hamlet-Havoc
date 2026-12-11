@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MedecinDePeste : UnitObject
@@ -23,6 +24,15 @@ public class MedecinDePeste : UnitObject
         buffDuration = duration;
     }
 
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Buff, "Renforce un allié", InfoLine.Seconds(buffDuration)));
+        passives.Add(InfoLine.Passive(InfoIcon.AttackUnits, "Dégâts de l'allié renforcé",
+            InfoLine.Percent(atkMultiplierTemp / atkSpeedMultiplierTemp - 1f, true)));
+        passives.Add(InfoLine.Passive(InfoIcon.Health, "PV de l'allié renforcé", InfoLine.Percent(hpMultiplierTemp - 1f, true)));
+        base.FillPassives(passives);
+    }
+
     public override string GetStatsDescription()
     {
         return base.GetStatsDescription()
@@ -40,9 +50,14 @@ public class MedecinDePeste : UnitObject
     protected override Combattant FindTarget()
     {
         return FindClosestAlly(
-            ally => !ally.IsBuffed()
+            ally => !ally.IsBuffed() && !ally.IsSupport
         );
     }
+
+    public override bool IsSupport => true;
+
+    /// <summary>Quand tous les alliés sont renforcés, le Médecin reste avec l'armée.</summary>
+    protected override void OnNoTarget() => FollowClosestAlly(Mathf.Max(1.5f, GetRange() * 0.8f));
 
     /// <summary>
     /// Une cible valide pour le médecin doit être un allié non buffé.
@@ -53,6 +68,7 @@ public class MedecinDePeste : UnitObject
                ally != this &&
                ally.IsAlive &&
                !ally.IsBuffed() &&
+               !ally.IsSupport &&
                ally.TeamId == TeamId;
     }
 
@@ -61,7 +77,7 @@ public class MedecinDePeste : UnitObject
         if (!(attackTarget is UnitObject ally))
             return;
 
-        if (ally.IsDead() || ally.IsBuffed())
+        if (ally.IsDead() || ally.IsBuffed() || ally.IsSupport)
         {
             ClearTarget();
             return;
