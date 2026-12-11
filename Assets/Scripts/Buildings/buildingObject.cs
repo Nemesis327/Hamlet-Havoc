@@ -84,7 +84,8 @@ public abstract class BuildingObject : Combattant
     // (inactif et non ciblable) jusqu'à la fin de la manche, puis redevient neuf.
     // ------------------------------------------------------------------
 
-    private static readonly Color RuinTint = new Color(0.33f, 0.29f, 0.29f, 0.85f);
+    // Une ruine reste opaque. Un bâtiment animé (BuildingVisual) affiche sa propre ruine et n'est pas teinté.
+    private static readonly Color RuinTint = new Color(0.33f, 0.29f, 0.29f, 1f);
 
     private SpriteRenderer[] bodyRenderers = new SpriteRenderer[0];
     private Color[] bodyColors = new Color[0];
@@ -149,6 +150,8 @@ public abstract class BuildingObject : Combattant
 
     private void SetTint(bool ruined)
     {
+        BuildingVisual visual = GetComponent<BuildingVisual>();
+        if (visual != null && visual.HandlesRuin) return;
         for (int i = 0; i < bodyRenderers.Length; i++)
             if (bodyRenderers[i] != null) bodyRenderers[i].color = ruined ? bodyColors[i] * RuinTint : bodyColors[i];
     }

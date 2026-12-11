@@ -23,6 +23,9 @@ public class ArenaBuilding : BuildingObject
     [SerializeField, Min(1)] private int maxAlive = 2;
 
     private readonly List<Combattant> summoned = new List<Combattant>();
+
+    /// <summary>Déclenché à chaque invocation : sert à l'animation (ouverture de la herse).</summary>
+    public event System.Action<ArenaBuilding, Combattant> Summoned;
     private float cooldown;
 
     public override bool IsDefensive => true;
@@ -92,6 +95,7 @@ public class ArenaBuilding : BuildingObject
         summon.SetTeamId(TeamId);
         if (summon is ISummonable summonable) summonable.OnSummoned(this);
         summoned.Add(summon);
+        Summoned?.Invoke(this, summon);
         return summon;
     }
 

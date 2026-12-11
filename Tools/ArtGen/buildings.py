@@ -6,6 +6,7 @@ Chaque pièce est dessinée sur son propre calque puis posée avec son contour (
 
 Sorties : Assets/Sprites/Buildings/<Nom>.png (ou le dossier passé en argument), 64 px par case.
   Maison 4x4, Banque 3x3, Ferme 2x2, Canon / Bombe / Rempart 1x1, Mortier (mystique) 2x2, Arène (colisée) 3x3,
+  Baliste (magique) 2x2, Brasero (de givre) 1x1 ; Canon, Mortier et Baliste = socle + tourelle orientable,
   bâtiments de troupe : Chapiteau 3x3, Laboratoire 2x2, Atelier 2x2, Dojo 3x3, Chapelle 2x2,
   Tuyau_ia (tuyau du Plombier, 192x128 agrandi x8 : même taille de fichier que l'ancien).
 Usage : python Tools/ArtGen/buildings.py [dossier] [Nom ...]
@@ -40,6 +41,19 @@ HAY = [(126, 86, 22), (176, 128, 36), (216, 170, 60), (240, 206, 96), (255, 236,
 DIRT = [(62, 42, 26), (90, 62, 38), (120, 86, 56), (150, 112, 76)]
 TOXIC = [(30, 96, 40), (60, 160, 64), (120, 220, 100), (200, 255, 170)]
 PAPER = [(170, 160, 140), (210, 202, 182), (236, 230, 212), (252, 248, 236)]
+
+
+# ---------------------------------------------------------------- animation
+# Phase de l'animation de repos (0..1, boucle), ouverture de la herse de l'Arène (0 fermée .. 1 ouverte),
+# embrasement du Brasero (0 repos .. 1 allumé). Réglés par building_anim.py ; à 0 on obtient le sprite fixe.
+T = 0.0
+GATE = 0.0
+FLARE = 0.0
+
+
+def wave(phase=0.0, k=1):
+    """Sinus de la phase d'animation : k tours par boucle, décalé de phase (en tours)."""
+    return math.sin(2 * math.pi * (k * T + phase))
 
 
 def pick(pal, tone):
@@ -358,12 +372,14 @@ def maison():
     L = layer(W, H)
     cylinder(L, (62, 4), (62, 64), 2.5, 2.5, WOOD)
     sphere(L, 62, 4, 4, 4, GOLD)
-    flag = [(64, 8), (84, 4), (104, 10), (120, 8), (114, 22), (118, 36), (98, 34), (82, 40), (64, 36)]
-    L.polygon(flag, lambda x, y: pick(RED, 3.2 + 0.8 * math.sin(x * 0.15) - (y - 8) * 0.03))
-    sphere(L, 90, 21, 6, 6, GOLD, spec=False)
+    def fw(x):                                           # ondulation du drapeau, nulle au mât
+        return 3.0 * wave(-(x - 64) / 70.0) * (x - 64) / 56.0
+    flag = [(x, y + fw(x)) for (x, y) in [(64, 8), (84, 4), (104, 10), (120, 8), (114, 22), (118, 36), (98, 34), (82, 40), (64, 36)]]
+    L.polygon(flag, lambda x, y: pick(RED, 3.2 + 0.8 * math.sin(x * 0.15 - 2 * math.pi * T) - (y - 8) * 0.03))
+    sphere(L, 90, 21 + fw(90), 6, 6, GOLD, spec=False)
     for i in range(8):                                   # rayons du soleil brodé
         a = i * math.pi / 4
-        L.set(90 + math.cos(a) * 9, 21 + math.sin(a) * 9, GOLD[3])
+        L.set(90 + math.cos(a) * 9, 21 + fw(90) + math.sin(a) * 9, GOLD[3])
     stamp(cv, L)
     # Toit de tuiles bleues.
     L = layer(W, H)
@@ -427,8 +443,8 @@ def maison():
     L = layer(W, H)
     L.fill(164, 186, 166, 192, IRON[2])
     L.fill(166, 190, 176, 206, IRON[1])
-    L.fill(168, 193, 174, 204, GOLD[3])
-    L.fill(169, 195, 171, 200, GOLD[4])
+    L.fill(168, 193, 174, 204, pick(GOLD, 2.8 + 0.7 * wave(0, 2)))
+    L.fill(169, 195, 171, 200, pick(GOLD, 3.6 + 0.6 * wave(0.3, 3)))
     stamp(cv, L)
     # Soubassement de pierre et marche.
     L = layer(W, H)
@@ -457,6 +473,12 @@ def banque():
     for (dx, dy) in ((-4, -2), (0, -5), (4, -2)):        # couronne frappée
         L.fill(96 + dx - 1, 50 + dy - 2, 96 + dx + 1, 50 + dy + 3, GOLD[0])
     L.hline(91, 101, 52, GOLD[0])
+    if T > 0:                                            # reflet qui traverse la pièce
+        off = -34 + 68 * T
+        for y in range(36, 65):
+            for x in range(82, 111):
+                if (x - 96) ** 2 + (y - 50) ** 2 <= 13.5 ** 2 and abs((x - 96) + (y - 50) - off) < 1.6:
+                    L.set(x, y, (255, 250, 220))
     stamp(cv, L)
     # Corniche dorée et architrave.
     L = layer(W, H)
@@ -562,74 +584,19 @@ def ferme():
     stamp(cv, L)
     # Gerbe de blé.
     L = layer(W, H)
+    sway = 1.6 * wave()
     for i in range(10):                                 # tiges serrées : un seul contour autour de la gerbe
         x = 106 + i * 2
-        L.vline(x, 98, 126, HAY[1 + i % 3])
-        L.vline(x + 1, 98, 126, HAY[2 + i % 2])
+        for y in range(98, 127):
+            dx = sway * (112 - y) / 14 if y < 112 else 0
+            L.set(x + dx, y, HAY[1 + i % 3])
+            L.set(x + 1 + dx, y, HAY[2 + i % 2])
     for i in range(7):
-        L.ellipse(107 + i * 3, 95 + (i % 2) * 2, 2, 4, HAY[4 if i % 2 else 3])
+        L.ellipse(107 + i * 3 + sway * (1 + 0.15 * wave(i / 7.0)), 95 + (i % 2) * 2, 2, 4, HAY[4 if i % 2 else 3])
     L.fill(104, 110, 126, 113, WOOD[2])
     L.hline(104, 126, 110, WOOD[4])
     stamp(cv, L)
     return finish(cv, (64, 125, 62, 3))
-
-
-def canon():
-    W = H = CELL
-    cv = Canvas(W, H)
-    L = layer(W, H)
-    L.ellipse(32, 54, 29, 9, pick(STONE, 0))
-    L.fill(3, 48, 61, 54, pick(STONE, 1))
-    L.ellipse(32, 48, 29, 9, None, lambda nx, ny: pick(STONE, 4) if ny < -0.2 else pick(STONE, 3))
-    for i in range(10):
-        a = math.radians(i * 36 + 10)
-        for t in range(13, 29):
-            L.set(32 + math.cos(a) * t, 48 + math.sin(a) * t * 0.31, pick(STONE, 2))
-    L.ellipse(32, 48, 12, 3.8, None, lambda nx, ny: pick(STONE, 3) if ny < 0 else pick(STONE, 2))
-    for x in range(4, 61, 7):
-        L.vline(x, 50, 54, pick(STONE, 0))
-    stamp(cv, L)
-    L = layer(W, H)
-    L.polygon([(10, 47), (46, 47), (44, 38), (26, 33), (12, 38)], lambda x, y: WOOD[4] if y < 40 else WOOD[3] if y < 44 else WOOD[2])
-    for y in (40, 44):
-        L.hline(11, 45, y, WOOD[1])
-    for x in (16, 28, 40):
-        L.set(x, 42, GOLD[3])
-        L.set(x, 46, GOLD[2])
-    stamp(cv, L)
-    L = layer(W, H)
-    for (bx, by) in ((50, 46), (57, 46), (53.5, 41)):
-        sphere(L, bx, by, 3.6, 3.6, IRON[1:])
-    stamp(cv, L)
-    L = layer(W, H)
-    cylinder(L, (14, 37), (56, 17), 7.5, 5.6, IRON, rings=((0.12, 1.6), (0.45, 1.3), (0.93, 2.0)), bright=2.6)
-    sphere(L, 12.5, 38, 4, 4, IRON[1:])
-    stamp(cv, L)
-    L = layer(W, H)
-    ang = math.atan2(17 - 37, 56 - 14)
-    for y in range(H):
-        for x in range(W):
-            dx, dy = x + 0.5 - 56.5, y + 0.5 - 17
-            u = dx * math.cos(ang) + dy * math.sin(ang)
-            v = -dx * math.sin(ang) + dy * math.cos(ang)
-            e = (u / 2.4) ** 2 + (v / 6.4) ** 2
-            if e <= 1:
-                L.set(x, y, IRON[0] if e < 0.45 else IRON[3])
-    stamp(cv, L)
-    L = layer(W, H)
-    for y in range(H):
-        for x in range(W):
-            d = math.hypot(x + 0.5 - 24, y + 0.5 - 44)
-            if 7.5 < d <= 10:
-                a = math.atan2(y - 44, x - 24)
-                L.set(x, y, WOOD[4] if math.sin(a + 2.3) > 0.3 else WOOD[3] if math.sin(a + 2.3) > -0.4 else WOOD[2])
-    for i in range(8):
-        a = math.radians(i * 45)
-        for t in range(2, 8):
-            L.set(24 + math.cos(a) * t, 44 + math.sin(a) * t, WOOD[3] if i % 2 else WOOD[4])
-    sphere(L, 24, 44, 2.5, 2.5, IRON[2:])
-    stamp(cv, L)
-    return finish(cv)
 
 
 def bombe():
@@ -655,8 +622,8 @@ def bombe():
     L = layer(W, H)                                    # étincelle
     sx, sy = 52, 3
     for a in range(8):
-        ang = a * math.pi / 4
-        for t in range(1, 5 if a % 2 == 0 else 3):
+        ang = a * math.pi / 4 + (math.pi / 8 if wave(0, 2) > 0 else 0)   # l'étincelle crépite
+        for t in range(1, (5 if a % 2 == 0 else 3) + (1 if wave(0.1, 3) > 0.3 else 0)):
             L.set(sx + math.cos(ang) * t, sy + math.sin(ang) * t, GOLD[3] if t < 3 else RED[3])
     L.fill(sx - 1, sy - 1, sx + 1, sy + 1, (255, 255, 230))
     stamp(cv, L, outline=False)
@@ -738,14 +705,18 @@ def chapiteau():
     # Mât, fanion, étoiles.
     L = layer(W, H)
     cylinder(L, (96, 0), (96, 18), 2, 2, WOOD)
-    L.polygon([(98, 1), (122, 7), (116, 10), (122, 14), (98, 16)], lambda x, y: pick(GOLD, 3 - (y - 1) * 0.08))
+    def fw(x):
+        return 2.2 * wave(-(x - 98) / 40.0) * (x - 98) / 24.0
+    L.polygon([(x, y + fw(x)) for (x, y) in [(98, 1), (122, 7), (116, 10), (122, 14), (98, 16)]],
+              lambda x, y: pick(GOLD, 3 - (y - 1) * 0.08))
     stamp(cv, L)
     L = layer(W, H)
-    for (x, y) in ((50, 80), (142, 74), (96, 52)):
-        for t in range(-4, 5):
+    for i, (x, y) in enumerate(((50, 80), (142, 74), (96, 52))):
+        big = 4 if wave(i / 3.0) > -0.3 else 2              # les étoiles scintillent à tour de rôle
+        for t in range(-big, big + 1):
             L.set(x + t, y, GOLD[3])
             L.set(x, y + t, GOLD[3])
-        for t in range(-2, 3):
+        for t in range(-big // 2, big // 2 + 1):
             L.set(x + t, y + t, GOLD[4])
             L.set(x + t, y - t, GOLD[4])
     stamp(cv, L)
@@ -779,7 +750,7 @@ def laboratoire():
     # Fenêtre ronde luisante.
     L = layer(W, H)
     L.ellipse(38, 86, 15, 15, None, lambda nx, ny: pick(WOOD, 3.4 - (nx + ny)))
-    L.ellipse(38, 86, 11, 11, None, lambda nx, ny: pick(TOXIC, 2.4 - (nx + ny) * 0.9 - (nx * nx + ny * ny)))
+    L.ellipse(38, 86, 11, 11, None, lambda nx, ny: pick(TOXIC, 2.4 + 0.5 * wave() - (nx + ny) * 0.9 - (nx * nx + ny * ny)))
     L.fill(37, 75, 38, 97, pick(WOOD, 2))
     L.fill(27, 85, 49, 86, pick(WOOD, 2))
     stamp(cv, L)
@@ -788,17 +759,19 @@ def laboratoire():
     door(L, 72, 84, 28, 38)
     stamp(cv, L)
     L = layer(W, H)
-    L.fill(82, 66, 89, 81, TOXIC[1])
-    L.fill(77, 70, 94, 77, TOXIC[1])
-    L.fill(83, 67, 85, 80, TOXIC[3])
-    L.fill(78, 71, 93, 72, TOXIC[3])
+    glow = 0.5 + 0.5 * wave(0.25)
+    L.fill(82, 66, 89, 81, pick(TOXIC, 1 + glow))
+    L.fill(77, 70, 94, 77, pick(TOXIC, 1 + glow))
+    L.fill(83, 67, 85, 80, pick(TOXIC, 2.4 + glow))
+    L.fill(78, 71, 93, 72, pick(TOXIC, 2.4 + glow))
     stamp(cv, L)
     # Chaudron bouillonnant et fioles.
     L = layer(W, H)
     sphere(L, 18, 114, 13, 9, IRON[1:])
     L.ellipse(18, 106, 11, 3, None, lambda nx, ny: TOXIC[2] if nx + ny < 0 else TOXIC[1])
-    for (x, y, r) in ((14, 103, 2), (21, 101, 1.6)):
-        L.ellipse(x, y, r, r, TOXIC[3])
+    for i, (x, r) in enumerate(((14, 2), (21, 1.6), (17, 1.3))):  # bulles qui montent et éclatent
+        ph = (T + i / 3.0) % 1.0
+        L.ellipse(x, 105 - ph * 6, r * (0.6 + ph * 0.6), r * (0.6 + ph * 0.6), TOXIC[3])
     stamp(cv, L)
     for (x, col) in ((104, TOXIC), (114, [(70, 36, 110), (120, 70, 180), (180, 130, 240), (230, 200, 255)])):
         L = layer(W, H)
@@ -808,7 +781,9 @@ def laboratoire():
         stamp(cv, L)
     finish(cv, (64, 124, 62, 3))
     # Fumée verte, semi-transparente, après le contour.
-    for (x, y, r, a) in ((92, 3, 6, 150), (100, -2, 5, 120), (86, -1, 4, 110)):
+    puffs = [(92 + 4 * wave(i / 3.0), 9 - 12 * ((T + i / 3.0) % 1.0), 3 + 4 * ((T + i / 3.0) % 1.0),
+              int(160 - 110 * ((T + i / 3.0) % 1.0))) for i in range(3)]
+    for (x, y, r, a) in puffs:
         for yy in range(int(y - r), int(y + r) + 1):
             for xx in range(int(x - r), int(x + r) + 1):
                 if (xx - x) ** 2 + (yy - y) ** 2 <= r * r and cv.get(xx, yy) is None:
@@ -857,7 +832,7 @@ def atelier():
             if 6 <= d <= 9:
                 L.set(x, y, pick(RED, 3.4 - (x - 106) / 6 - (y - 80) / 6))
     for a in range(4):
-        ang = a * math.pi / 2 + 0.4
+        ang = a * math.pi / 2 + 0.4 + T * math.pi / 2       # la vanne tourne (un quart de tour par boucle)
         for t in range(1, 7):
             L.set(106 + math.cos(ang) * t, 80 + math.sin(ang) * t, RED[2])
     sphere(L, 106, 80, 2.4, 2.4, IRON[2:])
@@ -945,10 +920,11 @@ def dojo():
         column(L, x0, 110, x0 + 11, 166, RED, flutes=False)
         stamp(cv, L)
     # Lanternes de papier.
-    for lx in (56, 136):
+    for i, lx0 in enumerate((56, 136)):
+        lx = lx0 + 1.4 * wave(i * 0.5)                      # les lanternes se balancent
         L = layer(W, H)
-        L.vline(lx, 112, 118, IRON[1])
-        sphere(L, lx, 126, 7, 9, RED, base=2.8, spec=False)
+        L.vline(lx0, 112, 118, IRON[1])
+        sphere(L, lx, 126, 7, 9, RED, base=2.8 + 0.5 * wave(i * 0.5 + 0.25, 2), spec=False)
         for y in (120, 126, 132):
             L.hline(lx - 6, lx + 6, y, RED[1])
         L.fill(lx - 3, 134, lx + 3, 136, IRON[2])
@@ -988,7 +964,7 @@ def chapelle():
         for x in range(57, 71):
             if (x - 63.5) ** 2 + (y - 52) ** 2 > 7 ** 2:
                 L.px[y][x] = None
-    sphere(L, 63.5, 55, 4.5, 4.5, GOLD)
+    sphere(L, 63.5 + 1.5 * wave(), 55, 4.5, 4.5, GOLD)
     stamp(cv, L)
     # Toit de la nef.
     L = layer(W, H)
@@ -1012,7 +988,7 @@ def chapelle():
             return pick(STONE, 4)
         if d < 0.22:
             return GOLD[3]
-        seg = int((math.atan2(ny, nx) + math.pi) / (2 * math.pi) * 6) % 6
+        seg = int((math.atan2(ny, nx) + math.pi) / (2 * math.pi) * 6 + T * 6) % 6
         return glass[seg]
     L.ellipse(64, 92, 11, 11, None, rose)
     stamp(cv, L)
@@ -1108,121 +1084,6 @@ def glyph(L, x, y, kind, col):
         L.set(x + dx, y + dy, col)
 
 
-def mortier():
-    """Mortier mystique : pierre sombre, cercle runique, fût d'améthyste à runes lumineuses, orbes arcaniques."""
-    W = H = 2 * CELL
-    cv = Canvas(W, H)
-    # Plateforme d'obsidienne.
-    L = layer(W, H)
-    L.ellipse(64, 100, 58, 18, pick(OBSIDIAN, 0))
-    blocks(L, 6, 84, 121, 100, OBSIDIAN, bw=14, bh=8, seed=4, base=2.6, cracks=False)
-    L.ellipse(64, 84, 58, 18, None, lambda nx, ny: pick(OBSIDIAN, 4) if ny < -0.25 else pick(OBSIDIAN, 3))
-    for y in range(84, 118):
-        for x in range(6, 122):
-            nx, ny = (x - 64) / 58, (y - 100) / 18
-            if L.get(x, y) and nx * nx + ny * ny > 1 and y > 100:
-                L.px[y][x] = None
-    # Cercle runique lumineux gravé dans la dalle.
-    for y in range(64, 104):
-        for x in range(4, 124):
-            nx, ny = (x + 0.5 - 64) / 50, (y + 0.5 - 85) / 15
-            d = math.hypot(nx, ny)
-            if 0.93 < d < 1.0 or 0.70 < d < 0.75:
-                L.set(x, y, GLOW[1] if ny < 0 else GLOW[0])
-    rnd = random.Random(11)
-    for i in range(12):
-        a = i * math.pi / 6 + 0.2
-        glyph(L, 64 + math.cos(a) * 42 - 1, 85 + math.sin(a) * 12.5 - 1, rnd.randint(0, 4), GLOW[2])
-    # Branches de l'étoile du cercle.
-    for i in range(5):
-        a1, a2 = i * 2 * math.pi / 5 - math.pi / 2, (i + 2) * 2 * math.pi / 5 - math.pi / 2
-        for t in range(41):
-            k = t / 40
-            x = 64 + (math.cos(a1) * (1 - k) + math.cos(a2) * k) * 36
-            y = 85 + (math.sin(a1) * (1 - k) + math.sin(a2) * k) * 10.8
-            L.set(x, y, GLOW[0])
-    stamp(cv, L)
-    # Grappe de cristaux d'améthyste (gauche).
-    L = layer(W, H)
-    for (x0, w, top, lean) in ((14, 8, 58, -3), (22, 9, 50, 1), (30, 7, 64, 4), (19, 6, 70, -5)):
-        L.polygon([(x0, 86), (x0 + w, 86), (x0 + w + lean * 0.5, top + 6), (x0 + w / 2 + lean, top), (x0 + lean * 0.5, top + 6)],
-                  lambda x, y, x0=x0, w=w: pick(ARCANE, 5.2 - (x - x0) / w * 2.4 - (y - 50) / 40))
-    stamp(cv, L)
-    L = layer(W, H)
-    for (x, y) in ((24, 56), (25, 57), (16, 64), (32, 68)):
-        L.set(x, y, GLOW[3])
-    stamp(cv, L, outline=False)
-    # Orbes arcaniques en réserve (droite).
-    L = layer(W, H)
-    for (bx, by) in ((96, 88), (110, 88), (103, 78)):
-        sphere(L, bx, by, 7, 7, ARCANE[1:])
-    stamp(cv, L)
-    L = layer(W, H)
-    for (bx, by) in ((96, 88), (110, 88), (103, 78)):
-        L.fill(bx - 1, by - 1, bx, by, GLOW[2])
-    stamp(cv, L, outline=False)
-    # Socle d'obsidienne à liserés dorés.
-    L = layer(W, H)
-    L.polygon([(38, 92), (88, 92), (86, 72), (66, 64), (42, 70)],
-              lambda x, y: OBSIDIAN[4] if y < 74 else OBSIDIAN[3] if y < 84 else OBSIDIAN[2])
-    for y in (78, 86):
-        L.hline(40, 87, y, GOLD[2])
-    for x in (46, 62, 78):
-        L.set(x, 82, GLOW[2]); L.set(x, 90, GLOW[1])
-    stamp(cv, L)
-    # Fût d'améthyste.
-    a, b = (60, 78), (74, 34)
-    L = layer(W, H)
-    cylinder(L, a, b, 14, 18, ARCANE, rings=((0.18, 2.4), (0.55, 1.8), (0.9, 2.6)), bright=3.4)
-    sphere(L, 58.5, 80, 13, 11, ARCANE[1:])
-    stamp(cv, L)
-    # Bagues dorées et runes lumineuses sur le fût.
-    ang = math.atan2(b[1] - a[1], b[0] - a[0])
-    L = layer(W, H)
-    ux, uy = math.cos(ang), math.sin(ang)
-    nx_, ny_ = -uy, ux
-    Lb = math.hypot(b[0] - a[0], b[1] - a[1])
-    for (t, w) in ((0.18, 1.2), (0.55, 1.0), (0.9, 1.4)):
-        r = 14 + 4 * t
-        for d10 in range(int(-r * 10), int(r * 10) + 1):
-            d = d10 / 10
-            for k in (-w, 0, w):
-                x = a[0] + ux * (t * Lb + k) + nx_ * d
-                y = a[1] + uy * (t * Lb + k) + ny_ * d
-                L.set(x, y, GOLD[3] if d < 0 else GOLD[1])
-    stamp(cv, L, outline=False)
-    L = layer(W, H)
-    for i, (t, d) in enumerate(((0.33, -8), (0.38, 1), (0.42, 9), (0.70, -6), (0.74, 4), (0.78, 12))):
-        x = a[0] + ux * t * Lb + nx_ * d
-        y = a[1] + uy * t * Lb + ny_ * d
-        glyph(L, x - 1, y - 1, i, GLOW[3] if d < 0 else GLOW[2])
-    stamp(cv, L, outline=False)
-    # Bouche : tourbillon d'énergie.
-    L = layer(W, H)
-    muzzle(L, b[0] + 0.5, b[1], ang, 4.2, 17.5, ARCANE[0], GOLD[3])
-    stamp(cv, L)
-    L = layer(W, H)
-    muzzle(L, b[0] + 1.0, b[1] + 0.5, ang, 3, 13, GLOW[3], GLOW[1])
-    stamp(cv, L, outline=False)
-    # Gemme du tourillon.
-    L = layer(W, H)
-    sphere(L, 54, 66, 6, 6, [(90, 10, 90), (160, 30, 170), (220, 80, 230), (255, 160, 255), (255, 230, 255)])
-    stamp(cv, L)
-    # Volutes d'énergie violette et étincelles.
-    L = layer(W, H)
-    wisp = [GLOW[0], GLOW[1], GLOW[2]]
-    for (sx, sy, r) in ((92, 4, 2.6), (89, 9, 3.6), (84, 15, 4.6), (79, 22, 5.6)):
-        L.ellipse(sx, sy, r, r * 0.85, None, lambda nx, ny: pick(wisp, 2 - (nx + ny + 1)))
-    stamp(cv, L)
-    L = layer(W, H)
-    for (sx, sy, n) in ((66, 12, 3), (100, 18, 2), (58, 24, 2), (104, 6, 2)):
-        for k in range(-n, n + 1):
-            L.set(sx + k, sy, GLOW[3] if abs(k) < 2 else GLOW[2])
-            L.set(sx, sy + k, GLOW[3] if abs(k) < 2 else GLOW[2])
-    stamp(cv, L, outline=False)
-    return finish(cv, (64, 104, 60, 6))
-
-
 def arene():
     W = H = 3 * CELL
     cv = Canvas(W, H)
@@ -1238,9 +1099,11 @@ def arene():
         sphere(L, px + 0.5, base_y - 28, 2.2, 2.2, GOLD)
         stamp(cv, L)
         L = layer(W, H)
-        L.polygon([(px + 2, base_y - 25), (px + 22, base_y - 21), (px + 16, base_y - 17), (px + 22, base_y - 13), (px + 2, base_y - 12)],
-                  lambda x, y: RED[3] if y < base_y - 19 else RED[2])
-        L.fill(px + 6, base_y - 21, px + 9, base_y - 17, GOLD[3])
+        def fw(x, px=px):
+            return 2.0 * wave(-(x - px) / 30.0 + px / 100.0) * (x - px) / 20.0
+        L.polygon([(x, y + fw(x)) for (x, y) in [(px + 2, base_y - 25), (px + 22, base_y - 21), (px + 16, base_y - 17), (px + 22, base_y - 13), (px + 2, base_y - 12)]],
+                  lambda x, y, by=base_y: RED[3] if y < by - 19 else RED[2])
+        L.fill(px + 6, base_y - 21 + fw(px + 7), px + 9, base_y - 17 + fw(px + 7), GOLD[3])
         stamp(cv, L)
     # Dessus : corniche, gradins, sable.
     L = layer(W, H)
@@ -1316,8 +1179,12 @@ def arene():
                 yc = t0 + half
                 if v >= yc or (loc ** 2 + (v - yc) ** 2) <= half * half:
                     if gate:
-                        inside = (int(loc + 40) % 5 == 0) or (int(v) % 6 == 0)
-                        O.set(x, y, IRON[4] if inside else (24, 18, 26))
+                        lift = GATE * 42                     # la herse remonte dans le mur
+                        if v > 94 - lift:
+                            O.set(x, y, (38, 28, 30) if v > 88 else (24, 18, 26))
+                        else:
+                            inside = (int(loc + 40) % 5 == 0) or (int(v + lift) % 6 == 0)
+                            O.set(x, y, IRON[4] if inside else (24, 18, 26))
                     else:
                         depth = 1.0 - (v - t0) / (t1 - t0)
                         O.set(x, y, (40 + int(20 * depth), 30 + int(14 * depth), 40) if loc < half * 0.5 else (24, 18, 30))
@@ -1356,9 +1223,473 @@ def arene():
         L.fill(tx - 2, ty - 1, tx + 2, ty, IRON[3])
         stamp(cv, L)
         L = layer(W, H)
-        L.ellipse(tx, ty - 5, 3, 5, None, lambda nx, ny: (255, 240, 150) if ny > 0.1 and abs(nx) < 0.5 else (255, 150, 50) if ny > -0.4 else (220, 70, 30))
+        fl = 5 + 1.3 * wave(tx / 37.0, 2)
+        L.ellipse(tx + 0.6 * wave(tx / 50.0, 3), ty - fl, 3, fl, None, lambda nx, ny: (255, 240, 150) if ny > 0.1 and abs(nx) < 0.5 else (255, 150, 50) if ny > -0.4 else (220, 70, 30))
         stamp(cv, L)
     return finish(cv, (96, top_cy + height + ry - 2, 92, 8))
+
+
+# ---------------------------------------------------------------- défenses orientables (socle fixe + tourelle)
+# La tourelle est dessinée pour une direction à l'écran (degrés, 0 = droite, 90 = haut) : building_anim.py
+# en tire 16 orientations. Le sprite fixe est le socle et la tourelle tournée vers le haut à droite (AIM_DEFAULT).
+AIM_DEFAULT = 30.0
+DEPTH = 0.5                                              # écrasement du sol (vue de trois quarts)
+ICE = [(18, 36, 86), (36, 82, 150), (70, 140, 206), (130, 192, 238), (196, 232, 255), (244, 252, 255)]
+PWOOD = [(28, 14, 40), (48, 24, 66), (72, 38, 96), (100, 56, 128), (134, 82, 164), (170, 116, 200)]
+GEM = [(90, 10, 90), (160, 30, 170), (220, 80, 230), (255, 160, 255), (255, 230, 255)]
+
+
+def aim_axis(theta, elev):
+    """Axe 3D (x droite, y vers le fond, z haut) dont la projection pointe vers theta à l'écran."""
+    th, e = math.radians(theta), math.radians(elev)
+    phi = math.atan2(math.sin(th) / DEPTH, math.cos(th))
+    return (math.cos(e) * math.cos(phi), math.cos(e) * math.sin(phi), math.sin(e))
+
+
+def pvec(v):
+    """Projection d'un vecteur 3D à l'écran (y vers le bas)."""
+    return (v[0], -(v[1] * DEPTH + v[2]))
+
+
+def side_axes(ax):
+    """Deux axes perpendiculaires à ax : U horizontal, V « vers le haut »."""
+    ux, uy = -ax[1], ax[0]
+    n = math.hypot(ux, uy) or 1.0
+    U = (ux / n, uy / n, 0.0)
+    V = (ax[1] * U[2] - ax[2] * U[1], ax[2] * U[0] - ax[0] * U[2], ax[0] * U[1] - ax[1] * U[0])
+    if V[2] < 0:
+        V = (-V[0], -V[1], -V[2])
+    return U, V
+
+
+def faces_camera(ax):
+    return -ax[1] + DEPTH * ax[2] > 0
+
+
+def add(p, v, k=1.0):
+    return (p[0] + v[0] * k, p[1] + v[1] * k)
+
+
+def ring(center, U, V, r, n=28):
+    pu, pv = pvec(U), pvec(V)
+    return [(center[0] + r * (math.cos(t) * pu[0] + math.sin(t) * pv[0]),
+             center[1] + r * (math.cos(t) * pu[1] + math.sin(t) * pv[1])) for t in [i * 2 * math.pi / n for i in range(n)]]
+
+
+def bore(L, center, ax, r, rim, inside, back):
+    """Bouche d'un fût : anneau et âme sombre si elle regarde la caméra, sinon fond plein."""
+    U, V = side_axes(ax)
+    if faces_camera(ax):
+        L.polygon(ring(center, U, V, r), rim)
+        L.polygon(ring(center, U, V, r * 0.62), inside)
+    else:
+        L.polygon(ring(center, U, V, r), back)
+
+
+def platform(W, cx, cy, rx, ry, depth, pal, runes, seed):
+    """Plateforme ronde de pierre (appareil sur la tranche), cercle runique pulsant en option."""
+    L = layer(W, W)
+    L.ellipse(cx, cy + depth, rx, ry, pick(pal, 0))
+    blocks(L, int(cx - rx), int(cy), int(cx + rx), int(cy + depth), pal, bw=14, bh=max(5, depth // 2), seed=seed, base=2.6, cracks=False)
+    L.ellipse(cx, cy, rx, ry, None, lambda nx, ny: pick(pal, 4) if ny < -0.25 else pick(pal, 3))
+    for y in range(int(cy), int(cy + depth + ry) + 2):
+        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+            nx, ny = (x - cx) / rx, (y - cy - depth) / ry
+            if L.get(x, y) and nx * nx + ny * ny > 1 and y > cy + depth:
+                L.px[y][x] = None
+    if runes:
+        pulse = 0.5 + 0.5 * wave()
+        rr = rx * 0.86
+        for y in range(int(cy - ry), int(cy + ry) + 1):
+            for x in range(int(cx - rr) - 1, int(cx + rr) + 2):
+                d = math.hypot((x + 0.5 - cx) / rr, (y + 0.5 - cy) / (ry * 0.84))
+                if 0.93 < d < 1.0 or (runes > 1 and 0.70 < d < 0.75):
+                    L.set(x, y, pick(GLOW, (1.2 if y < cy else 0.4) + pulse))
+        rnd = random.Random(seed)
+        for i in range(12):
+            a = i * math.pi / 6 + 0.2
+            glyph(L, cx + math.cos(a) * rr * 0.84 - 1, cy + math.sin(a) * ry * 0.7 - 1, rnd.randint(0, 4),
+                  pick(GLOW, 1.6 + pulse * 1.4 if (i + int(T * 12)) % 3 == 0 else 1.8))
+    return L
+
+
+def twinkles(L, spots):
+    for i, (sx, sy, n) in enumerate(spots):
+        k = n if wave(i / len(spots)) > -0.2 else max(1, n - 2)
+        for d in range(-k, k + 1):
+            L.set(sx + d, sy, GLOW[3] if abs(d) < 2 else GLOW[2])
+            L.set(sx, sy + d, GLOW[3] if abs(d) < 2 else GLOW[2])
+
+
+# ---- Canon
+CANON_PIVOT = (31, 41)
+
+
+def canon_base():
+    W = CELL
+    cv = Canvas(W, W)
+    stamp(cv, platform(W, 32, 48, 29, 9, 6, STONE, 0, 8))
+    L = layer(W, W)                                    # plaque tournante en bois cerclée de fer
+    L.ellipse(32, 47, 17, 5.6, IRON[2])
+    L.ellipse(32, 46, 15.5, 4.8, None, lambda nx, ny: pick(WOOD, 3.6 - nx - ny))
+    for i in range(8):
+        a = i * math.pi / 4 + 0.3
+        for t in range(3, 15):
+            L.set(32 + math.cos(a) * t, 46 + math.sin(a) * t * 0.31, WOOD[2])
+    sphere(L, 32, 46, 2.4, 1.6, IRON[2:])
+    stamp(cv, L)
+    L = layer(W, W)
+    for (bx, by) in ((53, 49), (59, 49), (56, 45)):
+        sphere(L, bx, by, 3.2, 3.2, IRON[1:])
+    stamp(cv, L)
+    return cv
+
+
+def canon_turret(theta, loaded=True):
+    """Fût de fer sur son affût à flasques : rendu (calque, bouche en pixels)."""
+    W = CELL
+    cv = Canvas(W, W)
+    P = CANON_PIVOT
+    ax = aim_axis(theta, 7)
+    d = pvec(ax)
+    U, _ = side_axes(ax)
+    pu = pvec(U)
+    B, M = add(P, d, -13), add(P, d, 23)
+    cheeks = sorted([add(P, pu, 7), add(P, pu, -7)], key=lambda c: c[1])
+    toward = d[1] > 0.12
+
+    def cheek(c):
+        L = layer(W, W)
+        L.polygon([(c[0] - 3, c[1] + 4), (c[0] + 3, c[1] + 4), (c[0] + 3, c[1] - 3), (c[0], c[1] - 5), (c[0] - 3, c[1] - 3)],
+                  lambda x, y: WOOD[4] if y < c[1] - 1 else WOOD[3] if x < c[0] else WOOD[2])
+        L.set(c[0], c[1] - 1, GOLD[3])
+        stamp(cv, L)
+
+    L = layer(W, W)                                    # bloc de l'affût
+    L.polygon([(P[0] - 8, P[1] + 3), (P[0] + 8, P[1] + 3), (P[0] + 7, P[1] - 2), (P[0] - 7, P[1] - 2)],
+              lambda x, y: WOOD[4] if y < P[1] else WOOD[2])
+    stamp(cv, L)
+    cheek(cheeks[0])
+    if toward:
+        cheek(cheeks[1])
+
+    L = layer(W, W)
+    cylinder(L, B, M, 6.4, 4.8, IRON, rings=((0.1, 1.5), (0.45, 1.2), (0.92, 1.8)), bright=2.6)
+    sphere(L, B[0], B[1], 4.2, 4.2, IRON[1:])
+    stamp(cv, L)
+    L = layer(W, W)
+    bore(L, M, ax, 5.2, IRON[3], IRON[0], IRON[4])
+    stamp(cv, L)
+    if not toward:
+        cheek(cheeks[1])
+    return cv, add(M, d, 2)
+
+
+def canon():
+    cv = canon_base()
+    t, _ = canon_turret(AIM_DEFAULT)
+    stamp(cv, t, outline=False)
+    return finish(cv)
+
+
+# ---- Mortier mystique
+MORTIER_PIVOT = (62, 70)
+
+
+def mortier_base():
+    W = 2 * CELL
+    cv = Canvas(W, W)
+    stamp(cv, platform(W, 64, 84, 58, 18, 16, OBSIDIAN, 2, 11))
+    L = layer(W, W)                                    # étoile du cercle runique
+    for i in range(5):
+        a1, a2 = i * 2 * math.pi / 5 - math.pi / 2, (i + 2) * 2 * math.pi / 5 - math.pi / 2
+        for t in range(41):
+            k = t / 40
+            L.set(64 + (math.cos(a1) * (1 - k) + math.cos(a2) * k) * 36, 85 + (math.sin(a1) * (1 - k) + math.sin(a2) * k) * 10.8,
+                  pick(GLOW, 0.3 + 0.5 * (0.5 + 0.5 * wave())))
+    stamp(cv, L, outline=False)
+    L = layer(W, W)                                    # cristaux d'améthyste
+    for (x0, w, top, lean) in ((10, 8, 58, -3), (18, 9, 50, 1), (26, 7, 64, 4), (15, 6, 70, -5)):
+        L.polygon([(x0, 86), (x0 + w, 86), (x0 + w + lean * 0.5, top + 6), (x0 + w / 2 + lean, top), (x0 + lean * 0.5, top + 6)],
+                  lambda x, y, x0=x0, w=w: pick(ARCANE, 5.2 - (x - x0) / w * 2.4 - (y - 50) / 40))
+    stamp(cv, L)
+    L = layer(W, W)
+    for i, (x, y) in enumerate(((20, 56), (21, 57), (12, 64), (28, 68))):
+        if (i + int(T * 6)) % 3:
+            L.set(x, y, GLOW[3])
+    stamp(cv, L, outline=False)
+    L = layer(W, W)                                    # orbes en réserve
+    for (bx, by) in ((100, 90), (114, 90), (107, 80)):
+        sphere(L, bx, by, 7, 7, ARCANE[1:])
+    stamp(cv, L)
+    L = layer(W, W)
+    for i, (bx, by) in enumerate(((100, 90), (114, 90), (107, 80))):
+        L.fill(bx - 1, by - 1, bx, by, pick(GLOW, 2 + wave(i / 3.0)))
+    stamp(cv, L, outline=False)
+    L = layer(W, W)                                    # socle rond d'obsidienne
+    for y in range(70, 89):
+        for x in range(46, 79):
+            k = (x + 0.5 - 62) / 16
+            L.set(x, y, pick(OBSIDIAN, 3.8 - k * 1.8))
+    L.ellipse(62, 89, 16, 5, None, lambda nx, ny: pick(OBSIDIAN, 2.4 - nx))
+    L.ellipse(62, 70, 16, 5, None, lambda nx, ny: pick(OBSIDIAN, 4.6 - nx))
+    stamp(cv, L)
+    L = layer(W, W)
+    for x in range(46, 79):
+        yy = 80 + 5 * math.sqrt(max(0, 1 - ((x + 0.5 - 62) / 16) ** 2))
+        L.set(x, yy, GOLD[3] if x < 64 else GOLD[1])
+        L.set(x, yy + 1, GOLD[2] if x < 64 else GOLD[0])
+        L.set(x, yy + 4, pick(GLOW, 1 + 0.8 * (0.5 + 0.5 * wave(x / 40.0))))
+    stamp(cv, L, outline=False)
+    return cv
+
+
+def mortier_turret(theta, loaded=True):
+    W = 2 * CELL
+    cv = Canvas(W, W)
+    P = MORTIER_PIVOT
+    ax = aim_axis(theta, 58)
+    d = pvec(ax)
+    U, _ = side_axes(ax)
+    pu = pvec(U)
+    B, M = add(P, d, -6), add(P, d, 38)
+    gems = sorted([add(P, pu, 15), add(P, pu, -15)], key=lambda c: c[1])
+
+    def gem(c):
+        L = layer(W, W)
+        sphere(L, c[0], c[1], 5.5, 5.5, GEM)
+        stamp(cv, L)
+
+    gem(gems[0])
+    L = layer(W, W)
+    cylinder(L, B, M, 14, 17, ARCANE, rings=((0.18, 2.4), (0.55, 1.8), (0.9, 2.6)), bright=3.4)
+    sphere(L, B[0], B[1], 13, 11, ARCANE[1:])
+    stamp(cv, L)
+    L = layer(W, W)                                    # bagues dorées et runes
+    lb = math.hypot(M[0] - B[0], M[1] - B[1]) or 1.0
+    ux, uy = (M[0] - B[0]) / lb, (M[1] - B[1]) / lb
+    nx_, ny_ = -uy, ux
+    for (t, w) in ((0.22, 1.2), (0.58, 1.0), (0.9, 1.4)):
+        r = 14 + 3 * t
+        for d10 in range(int(-r * 10), int(r * 10) + 1):
+            dd = d10 / 10
+            for k in (-w, 0, w):
+                L.set(B[0] + ux * (t * lb + k) + nx_ * dd, B[1] + uy * (t * lb + k) + ny_ * dd, GOLD[3] if dd * (1 if nx_ < 0 else -1) > 0 else GOLD[1])
+    stamp(cv, L, outline=False)
+    L = layer(W, W)
+    for i, (t, dd) in enumerate(((0.36, -8), (0.40, 1), (0.44, 9), (0.70, -6), (0.74, 4), (0.78, 11))):
+        glyph(L, B[0] + ux * t * lb + nx_ * dd - 1, B[1] + uy * t * lb + ny_ * dd - 1, i, GLOW[3] if i % 2 else GLOW[2])
+    stamp(cv, L, outline=False)
+    L = layer(W, W)
+    bore(L, M, ax, 17.5, GOLD[3], GLOW[3] if loaded else ARCANE[0], ARCANE[3])
+    stamp(cv, L)
+    if loaded and faces_camera(ax):
+        L = layer(W, W)
+        Uu, Vv = side_axes(ax)
+        L.polygon(ring(M, Uu, Vv, 7), GLOW[1])
+        stamp(cv, L, outline=False)
+    gem(gems[1])
+    return cv, add(M, d, 3)
+
+
+def mortier():
+    """Mortier mystique : sprite fixe (socle et fût tourné vers le haut à droite)."""
+    cv = mortier_base()
+    t, m = mortier_turret(AIM_DEFAULT)
+    stamp(cv, t, outline=False)
+    L = layer(2 * CELL, 2 * CELL)                      # volutes d'énergie au-dessus de la bouche
+    for (sx, sy, r) in ((10, -24, 2.6), (7, -19, 3.6), (3, -13, 4.6), (-1, -7, 5.6)):
+        L.ellipse(m[0] + sx, m[1] + sy, r, r * 0.85, None, lambda nx, ny: pick(GLOW, 2 - (nx + ny + 1)))
+    stamp(cv, L)
+    return finish(cv, (64, 104, 60, 6))
+
+
+# ---- Baliste magique
+BALISTE_PIVOT = (64, 60)
+
+
+def baliste_base():
+    W = 2 * CELL
+    cv = Canvas(W, W)
+    stamp(cv, platform(W, 64, 90, 56, 16, 14, OBSIDIAN, 1, 5))
+    L = layer(W, W)                                    # pivot tournant
+    for x in range(50, 79):
+        k = (x - 50) / 28 * 2 - 1
+        L.vline(x, 78, 92, pick(OBSIDIAN, 3.6 - k * 1.6))
+    L.ellipse(64, 92, 14, 4, None, lambda nx, ny: pick(OBSIDIAN, 2.5 - nx))
+    L.ellipse(64, 78, 14, 4, None, lambda nx, ny: pick(OBSIDIAN, 4.6 - nx))
+    stamp(cv, L)
+    L = layer(W, W)
+    for x in range(50, 79):
+        yy = 85 + 4 * math.sqrt(max(0, 1 - ((x - 64) / 14) ** 2)) * 0.6
+        L.set(x, yy, GOLD[3] if x < 66 else GOLD[1])
+        L.set(x, yy + 1, GOLD[2] if x < 66 else GOLD[0])
+    twinkles(L, ((14, 60, 2), (116, 64, 2)))
+    stamp(cv, L, outline=False)
+    return cv
+
+
+def baliste_turret(theta, loaded=True):
+    W = 2 * CELL
+    cv = Canvas(W, W)
+    P = BALISTE_PIVOT
+    ax = aim_axis(theta, 6)
+    d = pvec(ax)
+    U, _ = side_axes(ax)
+    B, F = add(P, d, -30), add(P, d, 40)
+    C = add(P, d, 26)
+    nock = add(P, d, -10) if loaded else add(C, d, -3)
+
+    def limb(sign):
+        pts = []
+        for i in range(25):
+            t = i / 24
+            v3 = (U[0] * sign * 32 * t - ax[0] * 12 * t * t, U[1] * sign * 32 * t - ax[1] * 12 * t * t, -ax[2] * 12 * t * t)
+            pts.append(add(C, pvec(v3)))
+        return pts
+
+    limbs = sorted([limb(1), limb(-1)], key=lambda pts: pts[-1][1])
+
+    def draw_limb(pts):
+        L = layer(W, W)
+        for i in range(len(pts) - 1):
+            r0, r1 = 5.4 - 2.8 * i / 24, 5.4 - 2.8 * (i + 1) / 24
+            cylinder(L, pts[i], pts[i + 1], r0 + 0.01, r1 + 0.01, ARCANE, bright=3.5)
+        for i, p in enumerate(pts):
+            r = 5.4 - 2.8 * i / 24
+            L.ellipse(p[0], p[1], r, r, None, lambda nx, ny: pick(ARCANE, 3.5 + (-nx - ny) * 1.1))
+        stamp(cv, L)
+
+    def string(pts):
+        L = layer(W, W)
+        a, b = pts[-1], nock
+        n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
+        for i in range(n + 1):
+            L.set(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, GLOW[2])
+        stamp(cv, L, outline=False)
+
+    L = layer(W, W)                                    # fourche de support
+    for dx in (-6, 6):
+        cylinder(L, (64 + dx, 79), (P[0] + dx * 0.6, P[1] + 2), 2.6, 2.2, OBSIDIAN, bright=3.4)
+    stamp(cv, L)
+    draw_limb(limbs[0])
+    string(limbs[0])
+    L = layer(W, W)                                    # affût
+    cylinder(L, B, F, 5.5, 4.5, PWOOD, rings=((0.08, 1.6), (0.5, 1.4), (0.95, 1.6)), bright=3.0)
+    stamp(cv, L)
+    if loaded:                                         # carreau lumineux
+        L = layer(W, W)
+        tip = add(F, d, 8)
+        n = int(max(abs(tip[0] - nock[0]), abs(tip[1] - nock[1]))) + 1
+        for i in range(n + 1):
+            x, y = nock[0] + (tip[0] - nock[0]) * i / n, nock[1] + (tip[1] - nock[1]) * i / n - 3
+            L.fill(x, y, x + 1, y + 1, GLOW[3])
+        dl = math.hypot(d[0], d[1]) or 1.0
+        hx, hy = tip[0], tip[1] - 3
+        ux, uy = d[0] / dl, d[1] / dl
+        L.polygon([(hx + ux * 7, hy + uy * 7), (hx - uy * 3.5, hy + ux * 3.5), (hx + uy * 3.5, hy - ux * 3.5)], GLOW[2])
+        stamp(cv, L)
+    draw_limb(limbs[1])
+    string(limbs[1])
+    L = layer(W, W)
+    for pts in limbs:
+        sphere(L, pts[-1][0], pts[-1][1], 2.6, 2.6, GOLD)
+    sphere(L, C[0], C[1], 4.5, 4.5, GEM)
+    sphere(L, P[0], P[1] + 2, 3.2, 3.2, GOLD)
+    stamp(cv, L)
+    L = layer(W, W)                                    # treuil doré à l'arrière
+    wx, wy = B[0], B[1] + 2
+    for y in range(W):
+        for x in range(W):
+            dd = math.hypot(x + 0.5 - wx, y + 0.5 - wy)
+            if 4.5 < dd <= 7:
+                ang = math.atan2(y - wy, x - wx)
+                L.set(x, y, GOLD[3] if math.sin(ang + 2.3) > 0.3 else GOLD[2] if math.sin(ang + 2.3) > -0.4 else GOLD[1])
+    sphere(L, wx, wy, 2, 2, ARCANE[2:])
+    stamp(cv, L)
+    return cv, add(F, d, 10)
+
+
+def baliste():
+    cv = baliste_base()
+    t, _ = baliste_turret(AIM_DEFAULT)
+    stamp(cv, t, outline=False)
+    return finish(cv, (64, 108, 58, 6))
+
+
+# ---- Brasero de givre
+def snowflake(L, x, y, r, col, core):
+    for a in range(6):
+        ang = a * math.pi / 3
+        for t in range(1, r + 1):
+            L.set(x + math.cos(ang) * t, y + math.sin(ang) * t, col)
+    L.set(x, y, core)
+
+
+def brasero():
+    """Brasero de givre : vasque de fer sur trépied, flammes de glace (plus hautes quand FLARE = 1)."""
+    W = H = CELL
+    cv = Canvas(W, H)
+    L = layer(W, H)
+    L.ellipse(32, 56, 27 + 3 * FLARE, 7 + FLARE, None, lambda nx, ny: pick(ICE, 3.6 - (ny + 1) * 0.9 - nx * 0.4))
+    stamp(cv, L)
+    L = layer(W, H)
+    for (x, y, h) in ((9, 56, 5), (12, 58, 3), (53, 55, 6), (50, 58, 3), (44, 60, 3)):
+        L.polygon([(x - 1.5, y), (x + 1.5, y), (x, y - h)], lambda px, py, x=x: ICE[5] if px < x else ICE[3])
+    stamp(cv, L)
+    L = layer(W, H)
+    for (top, foot) in (((22, 38), (12, 57)), ((42, 38), (52, 57)), ((32, 40), (32, 60))):
+        cylinder(L, top, foot, 2.0, 1.7, IRON, bright=3.0)
+    stamp(cv, L)
+    L = layer(W, H)
+    top_y, bot_y = 29, 42
+    for y in range(top_y, bot_y + 1):
+        t = (y - top_y) / (bot_y - top_y)
+        half = 19 - 8 * t * t
+        for x in range(int(32 - half), int(32 + half) + 1):
+            k = (x + 0.5 - 32) / half
+            L.set(x, y, pick(IRON, 3.8 - k * 2.2 - t * 0.8 + (1 if -0.75 < k < -0.45 else 0)))
+    stamp(cv, L)
+    L = layer(W, H)
+    for x in range(14, 51):
+        k = (x + 0.5 - 32) / 18
+        L.fill(x, 34, x, 35, GOLD[3] if k < -0.2 else GOLD[2] if k < 0.4 else GOLD[1])
+    for i, gx in enumerate((20, 32, 44)):
+        L.fill(gx - 1, 33, gx + 1, 36, pick(ICE, 3.5 + 1.2 * wave(i / 3.0) + FLARE))
+    stamp(cv, L, outline=False)
+    L = layer(W, H)
+    L.ellipse(32, 29, 20, 5, None, lambda nx, ny: pick(IRON, 5 - nx * 1.2 if ny < 0 else 3.4))
+    stamp(cv, L)
+    L = layer(W, H)
+    L.ellipse(32, 29, 16.5, 3.2, None, lambda nx, ny: pick(ICE, 2.2 + ny * 0.8))
+    stamp(cv, L, outline=False)
+    L = layer(W, H)
+    for (x, h) in ((24, 4), (29, 6), (35, 5), (40, 3)):
+        L.polygon([(x - 1.6, 42), (x + 1.6, 42), (x, 42 + h)], lambda px, py, x=x: ICE[5] if px < x else ICE[3])
+    stamp(cv, L)
+    # Flammes de givre : langues séparées qui ondulent ; plus hautes et plus claires une fois allumé.
+    L = layer(W, H)
+    grow = 1 + 0.55 * FLARE
+    tongues = ((32, 2, 6.5, 1.5), (22, 11, 4.5, -3), (42, 10, 4.5, 3), (27, 7, 4, -1.5), (37, 6, 4, 2))
+    base = 28
+    for i, (tx, ty, w, lean) in enumerate(sorted(tongues, key=lambda g: g[1])):
+        ty = max(0, base - (base - ty) * grow - 2.2 * wave(i * 0.27, 2))
+        lean = lean * grow + 1.4 * wave(i * 0.31)
+        for y in range(int(ty), base + 1):
+            t = max(0.0, (y - ty) / max(1, base - ty))
+            half = w * (1 + 0.25 * FLARE) * (t ** 0.7) * (1.05 - 0.25 * t)
+            cx = tx + lean * (1 - t) ** 1.5 + math.sin(t * 6 + tx + 2 * math.pi * T) * 0.7
+            for x in range(int(math.floor(cx - half)), int(math.ceil(cx + half)) + 1):
+                if abs(x + 0.5 - cx) > half + 0.3:
+                    continue
+                edge = abs(x + 0.5 - cx) / max(0.6, half)
+                L.set(x, y, pick(ICE, 1.4 + FLARE * 0.6 + t * 3.6 - edge * 1.5))
+    stamp(cv, L)
+    L = layer(W, H)
+    for i, (x, y, r) in enumerate(((12, 8, 2), (52, 5, 2), (47, 20, 1), (16, 22, 1), (56, 30, 1))):
+        snowflake(L, x + 1.5 * wave(i / 5.0), (y + 10 * ((T + i / 5.0) % 1.0)) % 34, r, ICE[4], ICE[5])
+    stamp(cv, L, outline=False)
+    return finish(cv)
 
 
 BUILDINGS = {
@@ -1366,7 +1697,7 @@ BUILDINGS = {
     "Canon": (canon, 1), "Bombe": (bombe, 1), "Rempart": (rempart, 1),
     "Chapiteau": (chapiteau, 1), "Laboratoire": (laboratoire, 1), "Atelier": (atelier, 1),
     "Dojo": (dojo, 1), "Chapelle": (chapelle, 1), "Tuyau_ia": (tuyau, 8),
-    "Mortier": (mortier, 1), "Arene": (arene, 1),
+    "Mortier": (mortier, 1), "Arene": (arene, 1), "Baliste": (baliste, 1), "Brasero": (brasero, 1),
 }
 
 

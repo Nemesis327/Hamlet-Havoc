@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Équilibrage des unités et des défenses (Canon, Mortier, Arène, Rempart, Bombe) : toutes les valeurs sont ci-dessous.
+/// Équilibrage des unités et des défenses (Canon, Mortier, Baliste, Arène, Rempart, Bombe, Brasero) : toutes les valeurs sont ci-dessous.
 /// Modifiez-les puis relancez le menu pour les appliquer aux prefabs.
 /// (La Maison, la Ferme, la Banque et les bâtiments de troupe sont dans <see cref="BuildingSetupTool"/>, l'économie dans <see cref="EconomySettings"/>.)
 /// </summary>
@@ -15,6 +15,8 @@ public static class BalanceTool
     private const string BombePath = "Assets/Prefabs/Building/Bombe.prefab";
     private const string MortierPath = BuildingSetupTool.MortierPath;
     private const string ArenePath = BuildingSetupTool.ArenePath;
+    private const string BalistePath = BuildingSetupTool.BalistePath;
+    private const string BraseroPath = BuildingSetupTool.BraseroPath;
 
     private struct UnitStats
     {
@@ -84,6 +86,27 @@ public static class BalanceTool
     private const int ArenaMaxAlive = 2;
     private const int ArenaMaxCount = 1;
 
+    // Baliste magique : très longue portée, tir lent, le carreau transperce toutes les troupes alignées.
+    private const int BallistaPrice = 350;
+    private const int BallistaHp = 550;
+    private const int BallistaArmor = 2;
+    private const int BallistaDamage = 55;
+    private const float BallistaRange = 9f;
+    private const float BallistaCooldown = 3f;
+    private const float BallistaBoltSpeed = 14f;
+    private const float BallistaBoltRadius = 0.45f;
+    private const int BallistaMaxCount = 2;
+
+    // Brasero de givre (piège) : petits dégâts puis zone qui ralentit (déplacement x0,5, attaques 50 % plus lentes).
+    private const int BrazierPrice = 150;
+    private const int BrazierDamage = 15;
+    private const float BrazierDelay = 0.4f;
+    private const float BrazierRadius = 2.5f;
+    private const float BrazierDuration = 6f;
+    private const float BrazierMoveFactor = 0.5f;
+    private const float BrazierAttackDelayFactor = 1.5f;
+    private const int BrazierMaxCount = 2;
+
     [MenuItem("SAE/Appliquer l'équilibrage (unités et défenses)")]
     public static void Apply()
     {
@@ -147,9 +170,33 @@ public static class BalanceTool
             arena.SetMaxAlive(ArenaMaxAlive);
             arena.SetMaxCount(ArenaMaxCount);
         });
+        Edit(BalistePath, root =>
+        {
+            BallistaBuilding ballista = root.GetComponent<BallistaBuilding>();
+            ballista.SetPrice(BallistaPrice);
+            ballista.SetHpMax(BallistaHp);
+            ballista.SetArmor(BallistaArmor);
+            ballista.SetAttackDamage(BallistaDamage);
+            ballista.SetAttackRange(BallistaRange);
+            ballista.SetAttackCooldown(BallistaCooldown);
+            ballista.SetProjectile(null, BallistaBoltSpeed);
+            ballista.SetBoltRadius(BallistaBoltRadius);
+            ballista.SetMaxCount(BallistaMaxCount);
+        });
+        Edit(BraseroPath, root =>
+        {
+            FrostBrazierBuilding brazier = root.GetComponent<FrostBrazierBuilding>();
+            brazier.SetPrice(BrazierPrice);
+            brazier.SetExplosionDamage(BrazierDamage);
+            brazier.SetExplosionDelay(BrazierDelay);
+            brazier.SetFrostRadius(BrazierRadius);
+            brazier.SetBurnDuration(BrazierDuration);
+            brazier.SetSlow(BrazierMoveFactor, BrazierAttackDelayFactor);
+            brazier.SetMaxCount(BrazierMaxCount);
+        });
 
         AssetDatabase.SaveAssets();
-        Debug.Log("Équilibrage appliqué : " + updated + " unité(s) sur " + Units.Length + ", Canon, Mortier, Arène, Rempart et Bombe.");
+        Debug.Log("Équilibrage appliqué : " + updated + " unité(s) sur " + Units.Length + ", Canon, Mortier, Baliste, Arène, Rempart, Bombe et Brasero.");
     }
 
     private const string ScenePath = "Assets/Scenes/SampleScene.unity";

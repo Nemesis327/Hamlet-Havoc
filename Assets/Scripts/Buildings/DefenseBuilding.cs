@@ -21,6 +21,12 @@ public class DefenseBuilding : BuildingObject
     private float cooldown;
     private Combattant currentTarget;
 
+    /// <summary>Déclenché à chaque tir, avec la cible visée : sert à l'animation (recul, éclair, rechargement).</summary>
+    public event System.Action<DefenseBuilding, Combattant> Fired;
+
+    /// <summary>Point de départ des tirs vers une cible (bouche de la tourelle animée) ; null : centre du bâtiment.</summary>
+    public System.Func<Combattant, Vector3> MuzzleResolver { get; set; }
+
     /// <summary>Distance minimale de tir (angle mort), mesurée comme la portée. 0 : aucun angle mort.</summary>
     protected virtual float MinRange => 0f;
     /// <summary>Rayon des dégâts de zone à l'impact. 0 : le tir ne blesse que sa cible.</summary>
@@ -73,11 +79,21 @@ public class DefenseBuilding : BuildingObject
 
         if (currentTarget == null || cooldown > 0f) return;
 
-        // Rayon de zone nul : le tir ne blesse que sa cible.
-        Projectile projectile = Projectile.Spawn(projectilePrefab, origin, currentTarget, attackDamage, projectileSpeed, SplashRadius, TeamId);
-        if (projectile != null) OnProjectileSpawned(projectile);
+        Vector2 muzzle = MuzzleResolver != null ? (Vector2)MuzzleResolver(currentTarget) : origin;
+        Shoot(muzzle, currentTarget);
         cooldown = attackCooldown;
+        Fired?.Invoke(this, currentTarget);
     }
+
+    /// <summary>Tire sur la cible. Par défaut : un projectile qui la suit (zone si <see cref="SplashRadius"/> &gt; 0).</summary>
+    protected virtual void Shoot(Vector2 origin, Combattant target)
+    {
+        // Rayon de zone nul : le tir ne blesse que sa cible.
+        Projectile projectile = Projectile.Spawn(projectilePrefab, origin, target, attackDamage, projectileSpeed, SplashRadius, TeamId);
+        if (projectile != null) OnProjectileSpawned(projectile);
+    }
+
+    public float GetProjectileSpeed() => projectileSpeed;
 
     /// <summary>Appelé à chaque tir, pour régler l'apparence du projectile.</summary>
     protected virtual void OnProjectileSpawned(Projectile projectile) { }
@@ -91,10 +107,16 @@ public class DefenseBuilding : BuildingObject
     public override void FillPassives(List<InfoLine> passives)
     {
         passives.Add(InfoLine.Passive(InfoIcon.Timer, "Un tir toutes les", InfoLine.Seconds(attackCooldown)));
+        FillAttackPassives(passives);
+        base.FillPassives(passives);
+    }
+
+    /// <summary>Passifs propres au tir : zone ou cible unique, angle mort.</summary>
+    protected virtual void FillAttackPassives(List<InfoLine> passives)
+    {
         if (SplashRadius > 0f) passives.Add(InfoLine.Passive(InfoIcon.Bomb, "Dégâts de zone à l'impact", InfoLine.Number(SplashRadius)));
         else passives.Add(InfoLine.Passive(InfoIcon.Target, "Vise une seule troupe à la fois"));
         if (MinRange > 0f) passives.Add(InfoLine.Passive(InfoIcon.Hidden, "Angle mort : ne tire pas à moins de", InfoLine.Number(MinRange)));
-        base.FillPassives(passives);
     }
 
     public override string GetStatsDescription()
