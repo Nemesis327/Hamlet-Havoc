@@ -3,7 +3,9 @@ using UnityEngine;
 
 /// <summary>
 /// Réglages d'import des sprites de bâtiments (Assets/Sprites/Buildings) :
-/// pixel art à 64 px par case, sans filtrage ni compression, pivot en bas à gauche
+/// 64 px par case, sans compression, pivot en bas à gauche. Filtrage bilinéaire avec mipmaps (comme les unités) :
+/// les sprites sont presque toujours affichés plus petits que leur taille réelle, un filtrage « Point » y ferait
+/// disparaître des traits fins
 /// (le pivot d'un bâtiment est le coin bas-gauche de son emprise).
 /// </summary>
 public class BuildingSpriteImporter : AssetPostprocessor
@@ -13,7 +15,8 @@ public class BuildingSpriteImporter : AssetPostprocessor
 
     private void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith(Folder)) return;
+        // Les planches d'animation (sous-dossier Anim) sont découpées par BuildingAnimationTool.
+        if (!assetPath.StartsWith(Folder) || assetPath.StartsWith(Folder + "Anim/")) return;
         Apply((TextureImporter)assetImporter);
     }
 
@@ -22,9 +25,10 @@ public class BuildingSpriteImporter : AssetPostprocessor
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = PixelsPerCell;
-        importer.filterMode = FilterMode.Point;
+        importer.filterMode = FilterMode.Bilinear;
         importer.textureCompression = TextureImporterCompression.Uncompressed;
-        importer.mipmapEnabled = false;
+        importer.mipmapEnabled = true;
+        importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
         importer.alphaIsTransparency = true;
 
         TextureImporterSettings settings = new TextureImporterSettings();

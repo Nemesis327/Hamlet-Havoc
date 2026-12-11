@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9117353500972383301}
   - component: {fileID: -3542167968887440110}
   - component: {fileID: -2775527499273696697}
+  - component: {fileID: 6609672864418480164}
   m_Layer: 0
   m_Name: Banque
   m_TagString: Building
@@ -107,12 +108,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21877ed844d384945bbf278493fa94f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
+  combattantName: Banque
+  description: "Produit de l'argent au d\xE9but de chaque manche suivante."
+  combattantSprite: {fileID: 21300000, guid: bfa6e3eabf00b794dba4be0cf48ef28e, type: 3}
   teamId: 1
   armor: 0
   showHealthBar: 1
-  buildingName: Banque
-  description: "Produit de l'argent au d\xE9but de chaque manche suivante."
-  buildingSprite: {fileID: 21300000, guid: bfa6e3eabf00b794dba4be0cf48ef28e, type: 3}
   price: 150
   size: {x: 3, y: 3}
   exclusionRadius: 0
@@ -195,3 +196,69 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &6609672864418480164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8737345129114136152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f61467e914bcab140826ebffaf4835df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Buildings::BuildingVisual
+  idleFrames:
+  - {fileID: -1080277911, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -719002342, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -1894650814, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -1940377066, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 707521565, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -412700879, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -1118408003, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 1175784142, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 918408227, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -723608922, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 1372978514, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -217426888, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -1721817336, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 943035690, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: -1710114062, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 1161299148, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 947462541, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  - {fileID: 1695421867, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  idleFrameCount: 6
+  idleFps: 6
+  attackFrames: []
+  attackFrameCount: 0
+  attackFps: 8
+  rubble: {fileID: -53746453, guid: e38fa840b79cc1348a3f5473b0e38075, type: 3}
+  explodes: 0
+  debrisColor: {r: 0.705, g: 0.665, b: 0.626, a: 1}
+  turretFrames: []
+  turretDirections: 0
+  turretVariants: 1
+  muzzlePoints: []
+  defaultAimAngle: 30
+  recoilDistance: 0.08
+  flashColor: {r: 1, g: 0.85, b: 0.55, a: 1}
+  effects:
+  - {fileID: 462036429, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1395677160, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -384125993, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1770956249, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -961984935, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 74101113, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -583832327, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -413254280, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 2141876943, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1824587436, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 619853063, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1388494700, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 924315216, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 421801277, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -18699002, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -1747872085, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 250611773, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: 1226078842, guid: 7129374dd55b7664994e1c71af58608e, type: 3}
+  - {fileID: -473111508, guid: 7129374dd55b7664994e1c71af58608e, type: 3}

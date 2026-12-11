@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Bandeau « NOUVEAU : » suivi du sprite et du nom d'unités (aperçu des recrues d'une arène).</summary>
+/// <summary>Bandeau de titre suivi du sprite et du nom d'unités (troupes débloquées par un bâtiment de troupe).</summary>
 public class UnitPreviewStrip : MonoBehaviour
 {
     public const float Height = 112f;

@@ -1,0 +1,78 @@
+{
+ "unit": "Ninja",
+ "sourceWidth": 471,
+ "sourceHeight": 530,
+ "sourceScale": 1.0,
+ "anim": {
+  "attackStyle": "Throw",
+  "throwWindup": 50,
+  "throwSwing": -30
+ },
+ "parts": [
+  {
+   "name": "Ninja_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 329,
+   "w": 133,
+   "h": 205,
+   "pivotX": 0.03007518796992481,
+   "pivotY": 0.9317073170731708,
+   "jointX": 106.5,
+   "jointY": -7.0
+  },
+  {
+   "name": "Ninja_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 141,
+   "y": 344,
+   "w": 130,
+   "h": 190,
+   "pivotX": 0.3230769230769231,
+   "pivotY": 0.9473684210526315,
+   "jointX": 86.5,
+   "jointY": -85.0
+  },
+  {
+   "name": "Ninja_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 275,
+   "y": 343,
+   "w": 243,
+   "h": 191,
+   "pivotX": 0.823045267489712,
+   "pivotY": 0.9633507853403142,
+   "jointX": -35.5,
+   "jointY": -80.0
+  },
+  {
+   "name": "Ninja_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 522,
+   "y": 4,
+   "w": 363,
+   "h": 530,
+   "pivotX": 0.5289256198347108,
+   "pivotY": 0.3584905660377358,
+   "jointX": 24.5,
+   "jointY": -75.0
+  },
+  {
+   "name": "Ninja_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 889,
+   "y": 14,
+   "w": 520,
+   "h": 520,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 4.5,
+   "jointY": 5.0
+  }
+ ]
+}
