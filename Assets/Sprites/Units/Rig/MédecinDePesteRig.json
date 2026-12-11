@@ -1,0 +1,90 @@
+{
+ "unit": "M\u00e9decinDePeste",
+ "sourceWidth": 614,
+ "sourceHeight": 640,
+ "sourceScale": 0.5,
+ "anim": {
+  "attackStyle": "Thrust",
+  "thrustReach": 0.045
+ },
+ "parts": [
+  {
+   "name": "M\u00e9decinDePeste_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 375,
+   "w": 143,
+   "h": 245,
+   "pivotX": 0.21678321678321677,
+   "pivotY": 0.2,
+   "jointX": 133.0,
+   "jointY": -50.0
+  },
+  {
+   "name": "M\u00e9decinDePeste_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 151,
+   "y": 532,
+   "w": 144,
+   "h": 88,
+   "pivotX": 0.3715277777777778,
+   "pivotY": 0.9431818181818182,
+   "jointX": 55.5,
+   "jointY": -205.0
+  },
+  {
+   "name": "M\u00e9decinDePeste_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 299,
+   "y": 527,
+   "w": 113,
+   "h": 93,
+   "pivotX": 0.5309734513274337,
+   "pivotY": 0.946236559139785,
+   "jointX": -107.0,
+   "jointY": -205.0
+  },
+  {
+   "name": "M\u00e9decinDePeste_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 416,
+   "y": 68,
+   "w": 379,
+   "h": 552,
+   "pivotX": 0.40633245382585753,
+   "pivotY": 0.21739130434782608,
+   "jointX": -27.0,
+   "jointY": -180.0
+  },
+  {
+   "name": "M\u00e9decinDePeste_Glow",
+   "role": "SlashEffect",
+   "order": 7,
+   "x": 799,
+   "y": 510,
+   "w": 110,
+   "h": 110,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 240.5,
+   "jointY": 135.0
+  },
+  {
+   "name": "M\u00e9decinDePeste_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 913,
+   "y": 4,
+   "w": 616,
+   "h": 616,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": -7.0,
+   "jointY": -5.0
+  }
+ ]
+}

@@ -80,15 +80,13 @@ public class SelectionBar : MonoBehaviour
     private const float InfoWidth = 320f;
     private const float InfoHeight = 272f;
 
-    /// <summary>Arènes du joueur actif.</summary>
-    public int OwnedArenas => army != null && army.TryGetComponent(out PlayerEconomy economy) ? economy.ArenaCount : 0;
-
-    /// <summary>Unités dont le nombre d'arènes requis est entre <paramref name="from"/> et <paramref name="to"/> compris.</summary>
-    public List<UnitObject> UnitsUnlockedByArenas(int from, int to)
+    /// <summary>Unités que ce bâtiment de troupe débloque (celles qui demandent un bâtiment de son nom).</summary>
+    public List<UnitObject> UnitsTrainedBy(TrainingBuilding building)
     {
         List<UnitObject> units = new List<UnitObject>();
+        if (building == null) return units;
         foreach (UnitObject unit in unitPrefabs)
-            if (unit != null && unit.RequiredArenas >= from && unit.RequiredArenas <= to) units.Add(unit);
+            if (unit != null && unit.NeedsBuilding && unit.RequiredBuilding == building.GetName()) units.Add(unit);
         return units;
     }
 
@@ -106,7 +104,7 @@ public class SelectionBar : MonoBehaviour
         gameRules = rulesObject != null ? rulesObject.GetComponent<GameRules>() : FindAnyObjectByType<GameRules>();
 
         Build();
-        ArenaHoverPreview.Create(this, placementSystem);
+        TrainingHoverPreview.Create(this, placementSystem);
         shownTurn = CurrentTurn();
         RefreshTabs();
         PlacementCoordinator.SelectionChanged += RefreshSelection;
@@ -205,6 +203,7 @@ public class SelectionBar : MonoBehaviour
             case SelectionCategory.Defense: return PixelUI.ShieldIcon;
             case SelectionCategory.Trap: return PixelUI.BombIcon;
             case SelectionCategory.Utility: return PixelUI.HouseIcon;
+            case SelectionCategory.Training: return PixelUI.HelmetIcon;
             default: return PixelUI.SwordIcon;
         }
     }
@@ -436,7 +435,7 @@ public class SelectionBar : MonoBehaviour
         }
         if (button.Item is UnitObject locked && !IsUnlocked(locked))
         {
-            Feedback.Refuse("Troupe verrouillée : il vous faut " + locked.ArenaRequirement + ".");
+            Feedback.Refuse("Troupe verrouillée : il vous faut le bâtiment « " + locked.RequiredBuilding + " ».");
             return;
         }
         if (button.Item is UnitObject troop && TroopsLeft(troop) <= 0)
@@ -505,10 +504,10 @@ public class SelectionBar : MonoBehaviour
             if (button.Item is UnitObject unit)
             {
                 // Pendant l'attaque, la carte montre le nombre de troupes à placer au lieu du prix.
-                // Une troupe verrouillée montre le nombre d'arènes nécessaires.
+                // Une troupe verrouillée montre le bâtiment qui la débloque.
                 int left = TroopsLeft(unit);
                 bool unlocked = IsUnlocked(unit);
-                button.SetPriceText(!unlocked ? unit.ArenaRequirement : attacking ? "x" + left : unit.GetPrice().ToString());
+                button.SetPriceText(!unlocked ? unit.RequiredBuilding : attacking ? "x" + left : unit.GetPrice().ToString());
                 button.SetPricePicture(!unlocked ? PixelUI.Icon(PixelUI.LockIcon)
                     : PixelUI.Art(attacking ? PixelUI.HelmetArt : PixelUI.BreadArt));
                 button.SetAffordable(unlocked && IsAvailableNow(button) && left > 0);
@@ -533,13 +532,13 @@ public class SelectionBar : MonoBehaviour
             UnitObject unit = (UnitObject)button.Item;
             title = Display(unit.GetName(), unit.name);
             body = "<color=#8CE659>Unité  •  " + unit.GetPrice() + " nourriture</color>\n";
-            if (unit.RequiredArenas > 0) body += "Nécessite " + unit.ArenaRequirement + "\n";
+            if (unit.NeedsBuilding) body += "Nécessite : " + unit.RequiredBuilding + "\n";
             body += Describe(unit.GetDescription()) + unit.GetStatsDescription();
         }
 
         infoTitle.text = title;
         infoBody.text = body;
-        ShowArenaPreview(button.Item as ArenaBuilding);
+        ShowTrainingPreview(button.Item as TrainingBuilding);
         infoPanel.gameObject.SetActive(true);
 
         // Panneau centré au-dessus de la carte survolée, sans sortir de l'écran.
@@ -552,18 +551,17 @@ public class SelectionBar : MonoBehaviour
         infoPanel.anchoredPosition = new Vector2(x, 8f);
     }
 
-    /// <summary>Sous les caractéristiques de l'arène : les troupes que la prochaine arène débloquera.</summary>
-    private void ShowArenaPreview(ArenaBuilding arena)
+    /// <summary>Sous les caractéristiques d'un bâtiment de troupe : la troupe qu'il débloque.</summary>
+    private void ShowTrainingPreview(TrainingBuilding training)
     {
-        bool visible = arena != null;
+        bool visible = training != null;
         infoPreview.gameObject.SetActive(visible);
         infoPanel.sizeDelta = new Vector2(InfoWidth, visible ? InfoHeight + UnitPreviewStrip.Height : InfoHeight);
         UIFactory.Stretch(infoBody.rectTransform, 18f, 18f, 46f, visible ? UnitPreviewStrip.Height + 16f : 14f);
         if (!visible) return;
 
-        int next = OwnedArenas + 1;
-        List<UnitObject> units = UnitsUnlockedByArenas(next, next);
-        infoPreview.Show(units.Count > 0 ? "NOUVEAU :" : "Toutes les troupes sont débloquées.", units);
+        List<UnitObject> units = UnitsTrainedBy(training);
+        infoPreview.Show(units.Count > 0 ? "DÉBLOQUE :" : "Aucune troupe à débloquer.", units);
     }
 
     private void HideInfo()

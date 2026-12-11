@@ -11,7 +11,8 @@ using Object = UnityEngine.Object;
 /// Met les bâtiments à jour sans éditer les fichiers à la main :
 /// - nouveaux sprites (Assets/Sprites/Buildings) sur les prefabs ;
 /// - l'Extracteur d'élixir devient la Ferme (nourriture), création de la Banque (argent) ;
-/// - création de l'Arène (débloque des troupes) ;
+/// - bâtiments de troupe : Chapiteau (Clown), Laboratoire (Médecin de peste), Atelier (Plombier), Dojo (Ninja),
+///   Chapelle (Prêtre) ; chacun débloque sa troupe. L'ancienne Arène est retirée du jeu ;
 /// - la Maison devient le bâtiment principal (posé automatiquement, 1 par joueur) ;
 /// - scène ouverte : BO5, durées des phases, affichage de la phase, barre de sélection,
 ///   bâtiment principal, économie par manche.
@@ -24,12 +25,44 @@ public static class BuildingSetupTool
     private const string FermePath = BuildingFolder + "Ferme.prefab";
     private const string OldElixirPath = BuildingFolder + "Elexir.prefab";
     private const string BanquePath = BuildingFolder + "Banque.prefab";
-    private const string ArenePath = BuildingFolder + "Arene.prefab";
+    private const string OldArenePath = BuildingFolder + "Arene.prefab";
     private const string CanonPath = BuildingFolder + "Canon.prefab";
     private const string RempartPath = "Assets/Prefabs/Building/Rempart.prefab";
     private const string BombePath = "Assets/Prefabs/Building/Bombe.prefab";
 
-    private static readonly string[] SpriteNames = { "Maison", "Banque", "Ferme", "Arene", "Canon", "Rempart", "Bombe" };
+    // Noms des bâtiments de troupe : nom affiché, nom du sprite et du prefab, et clé de déblocage des unités.
+    public const string Chapiteau = "Chapiteau";
+    public const string Laboratoire = "Laboratoire";
+    public const string Atelier = "Atelier";
+    public const string Dojo = "Dojo";
+    public const string Chapelle = "Chapelle";
+
+    private struct Training
+    {
+        public string Name, Unit, Description;
+        public Vector2Int Size;
+        public int Price, Hp;
+    }
+
+    /// <summary>Bâtiments de troupe : 1 par joueur, chacun débloque sa troupe (voir BalanceTool pour le lien côté unité).</summary>
+    private static readonly Training[] Trainings =
+    {
+        new Training { Name = Chapiteau, Unit = "Clown", Size = new Vector2Int(3, 3), Price = 250, Hp = 600,
+            Description = "Débloque le Clown au recrutement." },
+        new Training { Name = Laboratoire, Unit = "Médecin de peste", Size = new Vector2Int(2, 2), Price = 250, Hp = 500,
+            Description = "Débloque le Médecin de peste au recrutement." },
+        new Training { Name = Atelier, Unit = "Plombier", Size = new Vector2Int(2, 2), Price = 250, Hp = 500,
+            Description = "Débloque le Plombier au recrutement." },
+        new Training { Name = Dojo, Unit = "Ninja", Size = new Vector2Int(3, 3), Price = 350, Hp = 650,
+            Description = "Débloque le Ninja au recrutement." },
+        new Training { Name = Chapelle, Unit = "Prêtre", Size = new Vector2Int(2, 2), Price = 350, Hp = 550,
+            Description = "Débloque le Prêtre au recrutement." },
+    };
+
+    private static string TrainingPath(string name) => BuildingFolder + name + ".prefab";
+
+    private static readonly string[] SpriteNames =
+        { "Maison", "Banque", "Ferme", "Canon", "Rempart", "Bombe", Chapiteau, Laboratoire, Atelier, Dojo, Chapelle };
 
     [MenuItem("SAE/Mettre à jour la scène (bâtiments, économie, phases)")]
     public static void Run()
@@ -43,11 +76,13 @@ public static class BuildingSetupTool
         if (ConfigurePrefabs()) UpdateOpenScene();
     }
 
-    /// <summary>Met à jour les prefabs (sprites, Maison, Ferme, Banque, Arène, puis équilibrage), sans toucher à la scène.</summary>
+    /// <summary>Met à jour les prefabs (sprites, Maison, Ferme, Banque, bâtiments de troupe, puis équilibrage), sans toucher à la scène.</summary>
     public static bool ConfigurePrefabs()
     {
         ImportSprites();
-        if (!PrepareFermeAndBanque() || !PrepareArene()) return false;
+        if (!PrepareFermeAndBanque()) return false;
+        foreach (Training training in Trainings)
+            if (!PrepareTraining(TrainingPath(training.Name))) return false;
 
         EditPrefab(MaisonPath, root => Configure(root, "Maison",
             "Bâtiment principal du village, posé automatiquement au centre. Le détruire donne un badge à l'attaquant.",
@@ -61,9 +96,17 @@ public static class BuildingSetupTool
             "Produit de l'argent au début de chaque manche suivante.",
             "Banque", new Vector2Int(3, 3), price: 150, hp: 600, score: 2, maxCount: 3, central: false, money: 120, food: 0));
 
-        EditPrefab(ArenePath, root => Configure(root, "Arène",
-            "Débloque de nouvelles troupes : la 1re arène le Clown, le Médecin de peste et le Plombier, la 2e le Ninja et le Prêtre.",
-            "Arene", new Vector2Int(4, 3), price: 300, hp: 800, score: 2, maxCount: 2, central: false, money: 0, food: 0));
+        foreach (Training training in Trainings)
+        {
+            Training t = training;
+            EditPrefab(TrainingPath(t.Name), root =>
+            {
+                Configure(root, t.Name, t.Description, t.Name, t.Size, price: t.Price, hp: t.Hp, score: 2, maxCount: 1,
+                    central: false, money: 0, food: 0);
+                root.GetComponent<TrainingBuilding>().SetTrainedUnit(t.Unit);
+            });
+        }
+        RemoveOldArena();
 
         EditPrefab(CanonPath, root => ApplySprite(root, "Canon"));
         EditPrefab(RempartPath, root => ApplySprite(root, "Rempart"));
@@ -129,21 +172,29 @@ public static class BuildingSetupTool
         return true;
     }
 
-    /// <summary>Crée le prefab de l'Arène à partir de la Banque, avec le script <see cref="ArenaBuilding"/>.</summary>
-    private static bool PrepareArene()
+    /// <summary>L'Arène ne débloque plus rien : son prefab et son sprite sont retirés du jeu.</summary>
+    private static void RemoveOldArena()
     {
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(ArenePath) != null) return true;
-        if (!AssetDatabase.CopyAsset(BanquePath, ArenePath))
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(OldArenePath) != null) AssetDatabase.DeleteAsset(OldArenePath);
+        string sprite = BuildingSpriteImporter.Folder + "Arene.png";
+        if (AssetDatabase.LoadAssetAtPath<Texture2D>(sprite) != null) AssetDatabase.DeleteAsset(sprite);
+    }
+
+    /// <summary>Crée le prefab d'un bâtiment de troupe à partir de la Banque, avec le script <see cref="TrainingBuilding"/>.</summary>
+    private static bool PrepareTraining(string path)
+    {
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return true;
+        if (!AssetDatabase.CopyAsset(BanquePath, path))
         {
-            Debug.LogError("Création de " + ArenePath + " impossible.");
+            Debug.LogError("Création de " + path + " impossible.");
             return false;
         }
 
-        EditPrefab(ArenePath, root =>
+        EditPrefab(path, root =>
         {
             // Changer le script du composant garde ses réglages communs aux bâtiments.
             GameObject probe = new GameObject("Probe") { hideFlags = HideFlags.HideAndDontSave };
-            MonoScript script = MonoScript.FromMonoBehaviour(probe.AddComponent<ArenaBuilding>());
+            MonoScript script = MonoScript.FromMonoBehaviour(probe.AddComponent<TrainingBuilding>());
             Object.DestroyImmediate(probe);
 
             SerializedObject serialized = new SerializedObject(root.GetComponent<BaseBuilding>());
@@ -286,14 +337,15 @@ public static class BuildingSetupTool
         SelectionBar bar = Object.FindAnyObjectByType<SelectionBar>(FindObjectsInactive.Include);
         if (bar != null)
         {
-            string[] order = { CanonPath, BombePath, RempartPath, FermePath, BanquePath, ArenePath };
+            var order = new List<string> { CanonPath, BombePath, RempartPath, FermePath, BanquePath };
+            foreach (Training training in Trainings) order.Add(TrainingPath(training.Name));
             SerializedObject serialized = new SerializedObject(bar);
             SerializedProperty list = serialized.FindProperty("buildingPrefabs");
-            list.arraySize = order.Length;
-            for (int i = 0; i < order.Length; i++)
+            list.arraySize = order.Count;
+            for (int i = 0; i < order.Count; i++)
                 list.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<BuildingObject>(order[i]);
             serialized.ApplyModifiedProperties();
-            done.Add("barre : Canon, Bombe, Rempart, Ferme, Banque, Arène");
+            done.Add("barre : Canon, Bombe, Rempart, Ferme, Banque et les 5 bâtiments de troupe");
         }
 
         Money money = Object.FindAnyObjectByType<Money>(FindObjectsInactive.Include);

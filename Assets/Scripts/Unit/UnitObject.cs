@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -13,16 +14,17 @@ public abstract class UnitObject : Combattant
     [SerializeField] private TargetType targetType;
     [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
     [SerializeField, Min(1)] private int housingSpace = 1;
-    [Tooltip("Nombre d'arènes à posséder pour recruter cette unité (0 = disponible d'office).")]
-    [SerializeField, Min(0)] private int requiredArenas;
+    [Tooltip("Nom du bâtiment de troupe à posséder pour recruter cette unité (vide = disponible d'office).")]
+    [SerializeField] private string requiredBuilding;
 
-    /// <summary>Nombre d'arènes nécessaires pour recruter cette unité.</summary>
-    public int RequiredArenas => requiredArenas;
-    public void SetRequiredArenas(int value) { if (value >= 0) requiredArenas = value; }
-    /// <summary>Vrai si un joueur qui possède <paramref name="arenas"/> arènes peut recruter cette unité.</summary>
-    public bool IsUnlockedWith(int arenas) => arenas >= requiredArenas;
-    /// <summary>« 1 arène », « 2 arènes ».</summary>
-    public string ArenaRequirement => requiredArenas + (requiredArenas > 1 ? " arènes" : " arène");
+    /// <summary>Nom du bâtiment de troupe qui débloque cette unité (vide : disponible d'office).</summary>
+    public string RequiredBuilding => requiredBuilding ?? string.Empty;
+    public void SetRequiredBuilding(string buildingName) => requiredBuilding = buildingName ?? string.Empty;
+    /// <summary>Vrai si l'unité demande un bâtiment de troupe.</summary>
+    public bool NeedsBuilding => !string.IsNullOrEmpty(requiredBuilding);
+    /// <summary>Vrai si un joueur qui possède ces bâtiments de troupe peut recruter cette unité.</summary>
+    public bool IsUnlockedBy(ICollection<string> ownedBuildings) =>
+        !NeedsBuilding || (ownedBuildings != null && ownedBuildings.Contains(requiredBuilding));
 
     [Header("Stats")]
     [SerializeField] private int unitHpMax;

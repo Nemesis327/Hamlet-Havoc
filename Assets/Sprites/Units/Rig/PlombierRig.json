@@ -1,0 +1,97 @@
+{
+ "unit": "Plombier",
+ "sourceWidth": 640,
+ "sourceHeight": 614,
+ "sourceScale": 0.5,
+ "anim": {
+  "attackStyle": "Swing",
+  "arcCenter": [
+   0.02,
+   0.05
+  ],
+  "arcRadius": 0.06,
+  "arcStart": 100,
+  "arcEnd": -40,
+  "bladeAngle": 57
+ },
+ "parts": [
+  {
+   "name": "Plombier_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 383,
+   "w": 180,
+   "h": 237,
+   "pivotX": 0.25555555555555554,
+   "pivotY": 0.26582278481012656,
+   "jointX": 120.0,
+   "jointY": -83.0
+  },
+  {
+   "name": "Plombier_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 188,
+   "y": 462,
+   "w": 134,
+   "h": 158,
+   "pivotX": 0.31343283582089554,
+   "pivotY": 0.9683544303797469,
+   "jointX": 41.0,
+   "jointY": -138.0
+  },
+  {
+   "name": "Plombier_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 326,
+   "y": 477,
+   "w": 118,
+   "h": 143,
+   "pivotX": 0.5423728813559322,
+   "pivotY": 0.965034965034965,
+   "jointX": -70.0,
+   "jointY": -138.0
+  },
+  {
+   "name": "Plombier_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 448,
+   "y": 61,
+   "w": 517,
+   "h": 559,
+   "pivotX": 0.48936170212765956,
+   "pivotY": 0.2880143112701252,
+   "jointX": -10.0,
+   "jointY": -133.0
+  },
+  {
+   "name": "Plombier_Slash",
+   "role": "SlashEffect",
+   "order": 7,
+   "x": 969,
+   "y": 172,
+   "w": 448,
+   "h": 448,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 132.5,
+   "jointY": -53.0
+  },
+  {
+   "name": "Plombier_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 1421,
+   "y": 4,
+   "w": 616,
+   "h": 616,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 0.0,
+   "jointY": -3.0
+  }
+ ]
+}

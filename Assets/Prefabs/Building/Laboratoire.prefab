@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: -3542167968887440110}
   - component: {fileID: -2775527499273696697}
   m_Layer: 0
-  m_Name: Arene
+  m_Name: Laboratoire
   m_TagString: Building
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 5213acf1c925f5e4896f4a0e8e4f0571, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c249b5af3b16b6b409d1841ebd511ace, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -107,21 +107,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f8a85c4b012a384fb951ca1759b6f50, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
-  combattantName: "Ar\xE8ne"
-  description: "D\xE9bloque de nouvelles troupes : la 1re ar\xE8ne le Clown, le M\xE9decin de peste et le Plombier, la 2e le Ninja et le Pr\xEAtre."
-  combattantSprite: {fileID: 21300000, guid: 5213acf1c925f5e4896f4a0e8e4f0571, type: 3}
+  combattantName: Laboratoire
+  description: "D\xE9bloque le M\xE9decin de peste au recrutement."
+  combattantSprite: {fileID: 21300000, guid: c249b5af3b16b6b409d1841ebd511ace, type: 3}
   teamId: 1
   armor: 0
   showHealthBar: 1
-  price: 300
-  size: {x: 4, y: 3}
+  price: 250
+  size: {x: 2, y: 2}
   exclusionRadius: 0
-  maxCount: 2
-  buildingHpMax: 800
+  maxCount: 1
+  buildingHpMax: 500
   scoreValue: 2
   isCentral: 0
   moneyPerRound: 0
   foodPerRound: 0
+  trainedUnit: "M\xE9decin de peste"
 --- !u!61 &-3542167968887440110
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -156,17 +157,17 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 2, y: 1.5}
+  m_Offset: {x: 1, y: 1}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
-    oldSize: {x: 4, y: 3}
+    oldSize: {x: 2, y: 2}
     newSize: {x: 1.875, y: 2}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 4, y: 3}
+  m_Size: {x: 2, y: 2}
   m_EdgeRadius: 0
 --- !u!50 &-2775527499273696697
 Rigidbody2D:
