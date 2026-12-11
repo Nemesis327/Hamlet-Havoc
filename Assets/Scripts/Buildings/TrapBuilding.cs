@@ -26,6 +26,18 @@ public class TrapBuilding : BuildingObject
     private float fuseTimer = -1f;
 
     private float disabledTimer;
+    private float activeTimer = -1f;
+
+    /// <summary>Déclenché quand le piège agit (explosion de la bombe, embrasement du brasero) : sert aux effets visuels.</summary>
+    public event System.Action<TrapBuilding> Detonated;
+
+    /// <summary>
+    /// Durée pendant laquelle le piège reste actif après son déclenchement (0 : effet instantané, comme la bombe).
+    /// Pendant ce temps il reste visible et <see cref="UpdateActive"/> est appelé à chaque image.
+    /// </summary>
+    protected virtual float ActiveDuration => 0f;
+    /// <summary>Vrai pendant la durée d'action d'un piège qui agit dans le temps (brasero allumé).</summary>
+    public bool IsActive => activeTimer > 0f && !IsSpent;
 
     public override bool CountsForScore => false;
 
@@ -47,7 +59,7 @@ public class TrapBuilding : BuildingObject
     public void SetExplosionDelay(float value) { if (value >= 0f) explosionDelay = value; }
 
     /// <summary>Vrai une fois qu'une unité ennemie a déclenché le piège.</summary>
-    public bool IsTriggered => fuseTimer >= 0f && !IsSpent;
+    public bool IsTriggered => fuseTimer >= 0f && !IsSpent && !IsActive;
     /// <summary>Vrai après l'explosion, jusqu'à la restauration en fin de manche.</summary>
     public bool IsSpent { get; private set; }
     /// <summary>Vrai si le piège est visible à l'écran.</summary>
@@ -58,6 +70,7 @@ public class TrapBuilding : BuildingObject
     {
         disabledTimer = Mathf.Max(disabledTimer, duration);
         fuseTimer = -1f;
+        activeTimer = -1f;
     }
 
     protected override void Awake()
@@ -89,6 +102,14 @@ public class TrapBuilding : BuildingObject
         if (IsSpent) return;
 
         Vector2 center = AimPoint;
+        if (IsActive)
+        {
+            activeTimer -= Time.deltaTime;
+            UpdateActive(center);
+            if (activeTimer <= 0f) Spend();
+            return;
+        }
+
         if (fuseTimer < 0f)
         {
             if (FindClosestEnemy(TeamId, center, triggerRadius, c => !c.IsBuilding) != null)
@@ -99,13 +120,37 @@ public class TrapBuilding : BuildingObject
         fuseTimer -= Time.deltaTime;
         if (fuseTimer > 0f) return;
 
+        Detonate(center);
+        Detonated?.Invoke(this);
+        if (ActiveDuration > 0f)
+        {
+            fuseTimer = -1f;
+            activeTimer = ActiveDuration;
+            RefreshVisibility();
+            return;
+        }
+        Spend();
+    }
+
+    /// <summary>Effet du piège à la fin de la mèche. Par défaut : explosion, dégâts de zone.</summary>
+    protected virtual void Detonate(Vector2 center)
+    {
         FindEnemiesInRadius(TeamId, center, explosionRadius, hits, c => !c.IsBuilding);
         foreach (Combattant hit in hits)
             hit.TakeDamage(explosionDamage);
 
         ImpactEffect.Play(center, explosionRadius, new Color(1f, 0.55f, 0.1f, 0.8f));
+    }
+
+    /// <summary>Appelé à chaque image pendant <see cref="ActiveDuration"/> (pièges qui agissent dans le temps).</summary>
+    protected virtual void UpdateActive(Vector2 center) { }
+
+    /// <summary>Le piège a servi : caché et inutilisable jusqu'à la fin de la manche.</summary>
+    private void Spend()
+    {
         // Un piège qui explose n'est pas "détruit par l'ennemi" : pas de score.
         IsSpent = true;
+        activeTimer = -1f;
         RefreshVisibility();
     }
 
@@ -113,6 +158,7 @@ public class TrapBuilding : BuildingObject
     {
         IsSpent = false;
         fuseTimer = -1f;
+        activeTimer = -1f;
         disabledTimer = 0f;
 
         base.Restore();
@@ -127,6 +173,7 @@ public class TrapBuilding : BuildingObject
             (
                 IsDisabled ||
                 IsTriggered ||
+                IsActive ||
                 (!CombatState.IsActive &&
                  (HiddenTeam == 0 || TeamId != HiddenTeam))
             );
@@ -147,6 +194,22 @@ public class TrapBuilding : BuildingObject
                 blink
             );
         }
+    }
+
+    // Un piège n'est pas ciblable : ses PV ne servent pas, on montre ses dégâts et sa zone.
+    protected override bool ShowsHealth => false;
+
+    protected override void FillBuildingStats(List<InfoLine> stats)
+    {
+        stats.Add(InfoLine.Stat(InfoIcon.AttackUnits, explosionDamage));
+        stats.Add(InfoLine.Stat(InfoIcon.Range, explosionRadius));
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Hidden, "Invisible pendant l'attaque"));
+        passives.Add(InfoLine.Passive(InfoIcon.Bomb, "Explose après son apparition", InfoLine.Seconds(explosionDelay)));
+        passives.Add(InfoLine.Passive(InfoIcon.NoScore, "Usage unique, ne compte pas pour la victoire"));
     }
 
     public override string GetStatsDescription()

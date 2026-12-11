@@ -30,9 +30,8 @@ public class RecruitmentScreen : MonoBehaviour
 
     private const int Columns = 4;
     private const float CardWidth = 180f, CardHeight = 232f, Spacing = 14f, Margin = 36f;
-    private const float HeaderHeight = 132f, DetailsWidth = 340f;
+    private const float HeaderHeight = 132f, DetailsWidth = InfoTooltip.Width;
 
-    private static readonly Color Backdrop = new Color32(52, 56, 66, 255);
     private static readonly Color Missing = new Color32(255, 104, 90, 255);
 
     [Header("Références (trouvées automatiquement si vides)")]
@@ -52,6 +51,7 @@ public class RecruitmentScreen : MonoBehaviour
     private TextMeshProUGUI armyLabel;
     private RectTransform detailsPanel;
     private GameObject detailsContent;
+    private InfoTooltip detailsTooltip;
 
     private void Start()
     {
@@ -86,19 +86,23 @@ public class RecruitmentScreen : MonoBehaviour
         UIFactory.Stretch(root);
 
         // Fond plein écran : il cache le terrain et bloque les clics.
-        Image background = UIFactory.CreateImage("Background", root, Backdrop);
-        UIFactory.Stretch(background.rectTransform);
+        Image background = PixelUI.CreateBackdrop("Background", root);
         content = background.gameObject;
 
         int unitCount = selectionBar != null ? selectionBar.UnitPrefabs.Count : 0;
         int rows = Mathf.Max(1, Mathf.CeilToInt(unitCount / (float)Columns));
         float gridWidth = Columns * CardWidth + (Columns - 1) * Spacing;
         float gridHeight = rows * CardHeight + (rows - 1) * Spacing;
+        // La fiche de la troupe survolée peut être plus haute que la grille de cartes.
+        float bodyHeight = gridHeight;
+        if (selectionBar != null)
+            foreach (UnitObject unit in selectionBar.UnitPrefabs)
+                if (unit != null) bodyHeight = Mathf.Max(bodyHeight, InfoTooltip.MeasureHeight(unit));
 
         Image panel = PixelUI.CreateFrame("Panel", background.transform, PixelUI.PanelFill, PixelUI.GoldBorder);
         RectTransform panelRect = panel.rectTransform;
         panelRect.anchorMin = panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-        panelRect.sizeDelta = new Vector2(Margin * 2f + gridWidth + 24f + DetailsWidth, HeaderHeight + gridHeight + Margin);
+        panelRect.sizeDelta = new Vector2(Margin * 2f + gridWidth + 24f + DetailsWidth, HeaderHeight + bodyHeight + Margin);
         panelRect.anchoredPosition = new Vector2(0f, -50f); // laisse la place du bandeau
 
         Image helmet = PixelUI.CreatePicture("Helmet", panelRect, PixelUI.Art(PixelUI.HelmetArt), Color.white);
@@ -127,7 +131,11 @@ public class RecruitmentScreen : MonoBehaviour
         Image details = PixelUI.CreateFrame("Details", panelRect, PixelUI.CardFill, PixelUI.WoodBorder, false);
         details.raycastTarget = false;
         detailsPanel = details.rectTransform;
-        PlaceRight(detailsPanel, Margin, HeaderHeight, DetailsWidth, gridHeight);
+        PlaceRight(detailsPanel, Margin, HeaderHeight, DetailsWidth, bodyHeight);
+        detailsTooltip = InfoTooltip.Create(panelRect, DetailsWidth);
+        RectTransform tooltipRect = (RectTransform)detailsTooltip.transform;
+        tooltipRect.anchorMin = tooltipRect.anchorMax = tooltipRect.pivot = Vector2.one;
+        tooltipRect.anchoredPosition = new Vector2(-Margin, -HeaderHeight);
         ShowDetails(null);
 
         content.SetActive(false);
@@ -160,7 +168,8 @@ public class RecruitmentScreen : MonoBehaviour
         AddTrigger(trigger, EventTriggerType.PointerEnter, () => ShowDetails(unit));
         AddTrigger(trigger, EventTriggerType.PointerExit, () => ShowDetails(null));
 
-        Image ground = UIFactory.CreateImage("Ground", background.transform, Grass);
+        Image ground = UIFactory.CreateImage("Ground", background.transform, Color.white);
+        PixelUI.ApplyGrass(ground);
         ground.raycastTarget = false;
         Place(ground.rectTransform, 11f, 11f, CardWidth - 22f, 110f);
         Image icon = PixelUI.CreatePicture("Icon", ground.transform, Icon(unit), Color.white);
@@ -256,7 +265,7 @@ public class RecruitmentScreen : MonoBehaviour
     {
         if (!IsOpen || army == null || PlacementCoordinator.InputLocked) return;
         if (!army.IsUnlocked(unit))
-            Feedback.Refuse("Troupe verrouillée : il vous faut " + unit.ArenaRequirement + ".");
+            Feedback.Refuse("Troupe verrouillée : il vous faut le bâtiment « " + unit.RequiredBuilding + " ».");
         else if (!army.TryRecruit(unit, money))
             Feedback.Refuse("Pas assez de nourriture : " + unit.GetPrice() + " requis.");
     }
@@ -286,7 +295,7 @@ public class RecruitmentScreen : MonoBehaviour
             card.Count.text = "x" + count;
             card.CountBadge.SetActive(count > 0);
             card.Group.alpha = affordable || count > 0 ? 1f : 0.6f;
-            card.Price.text = unlocked ? card.Unit.GetPrice().ToString() : card.Unit.ArenaRequirement;
+            card.Price.text = unlocked ? card.Unit.GetPrice().ToString() : card.Unit.RequiredBuilding;
             card.Price.color = affordable ? foodColor : Missing;
             card.PricePicture.sprite = unlocked ? PixelUI.Art(PixelUI.BreadArt) : PixelUI.Icon(PixelUI.LockIcon);
             card.Plus.interactable = affordable;
@@ -294,94 +303,28 @@ public class RecruitmentScreen : MonoBehaviour
         }
     }
 
-    /// <summary>Fiche de la troupe survolée : image, description et jauges comparées aux autres troupes.</summary>
+    /// <summary>Fiche illustrée de la troupe survolée (<see cref="InfoTooltip"/>), sinon une invitation à survoler.</summary>
     private void ShowDetails(UnitObject unit)
     {
         if (detailsPanel == null) return;
-        if (detailsContent != null)
+        if (unit != null && detailsTooltip != null)
         {
-            detailsContent.SetActive(false);
-            Destroy(detailsContent);
-        }
-        RectTransform box = UIFactory.CreateRect("Content", detailsPanel);
-        UIFactory.Stretch(box, 22f, 22f, 20f, 20f);
-        detailsContent = box.gameObject;
-        VerticalLayoutGroup column = AddColumn(detailsContent, 8f, new RectOffset());
-
-        if (unit == null)
-        {
-            RectTransform row = Row(box, 0f);
-            Image helmet = PixelUI.CreatePicture("Helmet", row, PixelUI.Art(PixelUI.HelmetArt), new Color(1f, 1f, 1f, 0.45f));
-            UIFactory.SetSize(helmet, 130f, 124f);
-            Label(box, "Survolez une troupe", 22f, PixelUI.Muted, -1f);
+            detailsTooltip.Show(unit, Icon(unit), DisplayName(unit), null);
+            detailsPanel.gameObject.SetActive(false);
             return;
         }
 
-        column.childAlignment = TextAnchor.UpperCenter;
-        Label(box, DisplayName(unit), 28f, PixelUI.Gold, -1f);
-
-        string description = unit.GetDescription();
-        if (!string.IsNullOrWhiteSpace(description))
-        {
-            TextMeshProUGUI text = UIFactory.CreateText("Description", box, description, 17f, PixelUI.Parchment,
-                TextAlignmentOptions.Center, FontStyles.Italic);
-            text.textWrappingMode = TextWrappingModes.Normal;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 11f;
-            text.fontSizeMax = 17f;
-            UIFactory.SetSize(text, -1f, 84f);
-        }
-
-        AddGauge(box, PixelUI.HeartIcon, new Color32(236, 86, 92, 255), "Vie", unit, u => u.GetHpMax());
-        AddGauge(box, PixelUI.SwordIcon, PixelUI.Parchment, "Dégâts aux troupes", unit, u => u.GetDpsOnEnemy());
-        AddGauge(box, PixelUI.HouseIcon, PixelUI.Fire, "Dégâts aux bâtiments", unit, u => u.GetDpsOnBuilding());
-        AddGauge(box, PixelUI.BootIcon, new Color32(120, 190, 255, 255), "Vitesse", unit, u => u.GetMoveSpeed());
-        AddGauge(box, PixelUI.RangeIcon, PixelUI.Gold, "Portée", unit, u => u.GetRange());
-
-        Label(box, "Cible : " + TargetName(unit.GetTargetType()), 18f, PixelUI.Muted, -1f);
-        if (unit.RequiredArenas > 0) Label(box, "Nécessite " + unit.ArenaRequirement, 18f, PixelUI.Gold, -1f);
-    }
-
-    private void AddGauge(Transform parent, string[] icon, Color color, string caption, UnitObject unit,
-        System.Func<UnitObject, float> stat)
-    {
-        float best = 0f;
-        foreach (Card card in cards) best = Mathf.Max(best, stat(card.Unit));
-        float value = stat(unit);
-
-        RectTransform row = UIFactory.CreateRect(caption, parent);
-        UIFactory.SetSize(row, -1f, 38f);
-        Image picture = PixelUI.CreatePicture("Icon", row, PixelUI.Icon(icon), color);
-        Place(picture.rectTransform, 0f, 5f, 28f, 28f);
-        TextMeshProUGUI label = UIFactory.CreateText("Caption", row, caption, 15f, PixelUI.Muted, TextAlignmentOptions.Left);
-        Place(label.rectTransform, 40f, 0f, 190f, 18f);
-
-        Image bar = UIFactory.CreateImage("Bar", row, new Color32(18, 18, 26, 255));
-        bar.raycastTarget = false;
-        Place(bar.rectTransform, 40f, 21f, 190f, 14f);
-        if (best > 0f && value > 0f)
-        {
-            Image fill = UIFactory.CreateImage("Fill", bar.transform, color);
-            fill.raycastTarget = false;
-            UIFactory.Stretch(fill.rectTransform, 2f, 2f, 2f, 2f);
-            fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(value / best), 1f);
-        }
-
-        TextMeshProUGUI number = PixelUI.CreateTitle("Value", row, value.ToString("0.#"), 20f, PixelUI.Parchment,
-            TextAlignmentOptions.Right);
-        number.characterSpacing = 0f;
-        PlaceRight(number.rectTransform, 0f, 9f, 56f, 26f);
-    }
-
-    private static string TargetName(TargetType type)
-    {
-        switch (type)
-        {
-            case TargetType.Unit: return "troupes";
-            case TargetType.Building: return "bâtiments";
-            case TargetType.Defense: return "défenses";
-            default: return "tout";
-        }
+        if (detailsTooltip != null) detailsTooltip.Hide();
+        detailsPanel.gameObject.SetActive(true);
+        if (detailsContent != null) return;
+        RectTransform box = UIFactory.CreateRect("Content", detailsPanel);
+        UIFactory.Stretch(box, 22f, 22f, 20f, 20f);
+        detailsContent = box.gameObject;
+        AddColumn(detailsContent, 8f, new RectOffset());
+        RectTransform row = Row(box, 0f);
+        Image helmet = PixelUI.CreatePicture("Helmet", row, PixelUI.Art(PixelUI.HelmetArt), new Color(1f, 1f, 1f, 0.45f));
+        UIFactory.SetSize(helmet, 130f, 124f);
+        Label(box, "Survolez une troupe", 22f, PixelUI.Muted, -1f);
     }
 
     private static string DisplayName(UnitObject unit)

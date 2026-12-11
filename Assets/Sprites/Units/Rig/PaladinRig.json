@@ -1,0 +1,115 @@
+{
+ "unit": "Paladin",
+ "sourceWidth": 337,
+ "sourceHeight": 403,
+ "sourceScale": 1.0,
+ "anim": {
+  "attackStyle": "Swing"
+ },
+ "parts": [
+  {
+   "name": "Paladin_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 307,
+   "w": 111,
+   "h": 257,
+   "pivotX": 0.2972972972972973,
+   "pivotY": 0.22957198443579765,
+   "jointX": -134.5,
+   "jointY": 3.5
+  },
+  {
+   "name": "Paladin_Shield",
+   "role": "Shield",
+   "order": 5,
+   "x": 119,
+   "y": 398,
+   "w": 94,
+   "h": 166,
+   "pivotX": 0.09574468085106383,
+   "pivotY": 0.6867469879518072,
+   "jointX": 83.5,
+   "jointY": -30.5
+  },
+  {
+   "name": "Paladin_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 217,
+   "y": 399,
+   "w": 142,
+   "h": 165,
+   "pivotX": 0.8380281690140845,
+   "pivotY": 0.8787878787878788,
+   "jointX": -8.5,
+   "jointY": -56.5
+  },
+  {
+   "name": "Paladin_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 363,
+   "y": 440,
+   "w": 101,
+   "h": 124,
+   "pivotX": 0.19801980198019803,
+   "pivotY": 0.9354838709677419,
+   "jointX": 63.5,
+   "jointY": -84.5
+  },
+  {
+   "name": "Paladin_Cape",
+   "role": "Cape",
+   "order": 0,
+   "x": 468,
+   "y": 394,
+   "w": 143,
+   "h": 170,
+   "pivotX": 0.9230769230769231,
+   "pivotY": 0.9058823529411765,
+   "jointX": -36.5,
+   "jointY": -12.5
+  },
+  {
+   "name": "Paladin_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 615,
+   "y": 179,
+   "w": 259,
+   "h": 385,
+   "pivotX": 0.5096525096525096,
+   "pivotY": 0.2883116883116883,
+   "jointX": 26.5,
+   "jointY": -88.5
+  },
+  {
+   "name": "Paladin_Slash",
+   "role": "SlashEffect",
+   "order": 7,
+   "x": 878,
+   "y": 4,
+   "w": 560,
+   "h": 560,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 121.5,
+   "jointY": 36.5
+  },
+  {
+   "name": "Paladin_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 1442,
+   "y": 148,
+   "w": 416,
+   "h": 416,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 11.5,
+   "jointY": 1.5
+  }
+ ]
+}

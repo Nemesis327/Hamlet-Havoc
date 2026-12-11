@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -40,6 +41,19 @@ public class BaseBuilding : BuildingObject
     public override void Behaviour()
     {
         // Passif : aucun comportement en combat.
+    }
+
+    protected override void FillBuildingStats(List<InfoLine> stats)
+    {
+        if (moneyPerRound > 0) stats.Add(InfoLine.Stat(InfoIcon.Money, "+" + moneyPerRound));
+        if (foodPerRound > 0) stats.Add(InfoLine.Stat(InfoIcon.Food, "+" + foodPerRound));
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        base.FillPassives(passives);
+        if (moneyPerRound > 0 || foodPerRound > 0)
+            passives.Add(InfoLine.Passive(InfoIcon.Timer, "Détruit : moitié du versement suivant", "50 %"));
     }
 
     public override string GetStatsDescription()

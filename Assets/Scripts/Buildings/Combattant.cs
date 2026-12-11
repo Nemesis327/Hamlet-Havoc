@@ -25,6 +25,9 @@ public abstract class Combattant : MonoBehaviour
     /// <summary>Déclenché quand ce combattant meurt (PV à 0).</summary>
     public event Action<Combattant> Died;
 
+    /// <summary>Déclenché à chaque coup reçu, avec les dégâts réellement infligés (avant l'éventuelle mort). Sert aux effets visuels.</summary>
+    public event Action<int> Damaged;
+
     [Header("Combat")]
     [Tooltip("Équipe du combattant. Deux combattants de la même équipe ne s'attaquent pas.")]
     [SerializeField, Min(0)] private int teamId = 1;
@@ -171,6 +174,7 @@ public abstract class Combattant : MonoBehaviour
         int finalDamage = Mathf.Max(1, damage - armor);
         currentHp = Mathf.Max(0, currentHp - finalDamage);
         if (healthBar != null) healthBar.Refresh(currentHp, MaxHealth);
+        Damaged?.Invoke(finalDamage);
 
         if (currentHp == 0)
         {
@@ -247,6 +251,18 @@ public abstract class Combattant : MonoBehaviour
     }
 
     /// <summary>Lignes de caractéristiques affichées dans l'interface.</summary>
+    /// <summary>Caractéristiques de la fiche de survol (pictogramme + valeur) : PV, armure si elle existe.</summary>
+    public virtual void FillStats(List<InfoLine> stats)
+    {
+        stats.Add(InfoLine.Stat(InfoIcon.Health, MaxHealth));
+        if (armor > 0) stats.Add(InfoLine.Stat(InfoIcon.Armor, armor));
+    }
+
+    /// <summary>Passifs de la fiche de survol (pictogramme + texte court + valeur). Aucun par défaut.</summary>
+    public virtual void FillPassives(List<InfoLine> passives)
+    {
+    }
+
     public virtual string GetStatsDescription()
     {
         string text = "PV : " + MaxHealth;

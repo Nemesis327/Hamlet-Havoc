@@ -601,4 +601,11 @@ public class Plombier : UnitObject
         constructionController = null;
         builders.Clear();
     }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        passives.Add(InfoLine.Passive(InfoIcon.Pipe, "Creuse un tuyau sous les remparts", InfoLine.Seconds(baseConstructionTime)));
+        passives.Add(InfoLine.Passive(InfoIcon.Hidden, "Passe sous terre par son tuyau"));
+        base.FillPassives(passives);
+    }
 }

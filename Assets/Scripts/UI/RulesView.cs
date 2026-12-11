@@ -30,7 +30,7 @@ public static class RulesView
         RectTransform bottom = CardRow(rect);
         BuildRound(Card(top, "DÉROULEMENT D'UNE MANCHE"), art);
         BuildVictory(Card(top, "GAGNER UNE MANCHE"), art);
-        BuildTroops(Card(bottom, "TROUPES ET ARÈNES"), art);
+        BuildTroops(Card(bottom, "TROUPES ET CASERNES"), art);
         BuildEconomy(Card(bottom, "ÉCONOMIE"), art);
 
         RectTransform footer = UIFactory.CreateRect("Footer", rect);
@@ -91,13 +91,14 @@ public static class RulesView
         RectTransform row = Row(card, 12f);
         Transform free = Step(row, "Disponibles");
         foreach (UnitObject unit in Troops(art, false)) Picture(free, unit, 82f);
-        Transform arena = Step(row, "Arène");
-        Picture(arena, art?.Arena, 100f);
+        Transform training = Step(row, "Son bâtiment");
+        Picture(training, art?.Training, 100f);
         Icon(row, PixelUI.ArrowIcon, PixelUI.Gold, 30f);
         Transform locked = Step(row, "À débloquer");
         foreach (UnitObject unit in Troops(art, true)) Picture(locked, unit, 76f);
 
-        Sentence(card, "Plusieurs troupes sont disponibles, et d'autres se débloquent en achetant des arènes. "
+        Sentence(card, "L'Archer et le Paladin sont disponibles d'office. Chaque autre troupe se débloque en achetant "
+                       + "son bâtiment : Chapiteau, Laboratoire, Atelier, Dojo ou Chapelle. "
                        + "Posez-les autour du village ennemi : elles attaquent seules.");
     }
 
@@ -111,7 +112,7 @@ public static class RulesView
         Transform buildings = Vignette(money, 100f);
         Picture(buildings, art?.Cannon, 56f);
         Picture(buildings, art?.Wall, 48f);
-        Picture(buildings, art?.Arena, 78f);
+        Picture(buildings, art?.Training, 78f);
 
         RectTransform food = Row(card, 14f);
         Picture(Vignette(food, 100f), art?.Farm, 68f);
