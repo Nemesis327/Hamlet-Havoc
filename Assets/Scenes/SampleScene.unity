@@ -370,7 +370,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0.14901961, g: 0.27450982, b: 0.18039216, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -621,6 +621,201 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 668893704}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &793026016
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 793026018}
+  - component: {fileID: 793026017}
+  m_Layer: 0
+  m_Name: Forest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &793026017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 793026016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5ddfa67c496d6c4ea31b9f88a25f2ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Decor::ForestBorder
+  sprites:
+    floor: {fileID: 21300000, guid: 488448fdca0a4ee448902406beb2216e, type: 3}
+    trees:
+    - frames:
+      - {fileID: 387513623, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1707459867, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 128882934, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 1334634641, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1.3
+      conifer: 1
+    - frames:
+      - {fileID: -1218319870, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1744682219, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 653482945, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -2042115096, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 0.8
+      conifer: 1
+    - frames:
+      - {fileID: 1513728700, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1659382841, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 1849247808, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1268171872, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 0.3
+      conifer: 1
+    - frames:
+      - {fileID: 2009135502, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1416240959, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 724804590, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1438601647, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1.3
+      conifer: 0
+    - frames:
+      - {fileID: 1593374299, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -95556236, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1821551643, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1158899837, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 0.7
+      conifer: 0
+    - frames:
+      - {fileID: 884830330, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 1924014257, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 516889989, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 1403060774, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 0.25
+      conifer: 0
+    - frames:
+      - {fileID: 242176938, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1425542184, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 1572613336, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 408704596, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 0.6
+      conifer: 0
+    bushes:
+    - frames:
+      - {fileID: 1086849977, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 357987557, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 2050686319, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 872936323, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1
+      conifer: 0
+    - frames:
+      - {fileID: 1701745163, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -2113459694, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 869317216, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1195547319, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1
+      conifer: 0
+    - frames:
+      - {fileID: -379945747, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1637497621, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1863709617, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 1679066634, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 0.6
+      conifer: 0
+    standing:
+    - {fileID: 328944480, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 261540065, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -618081221, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 412148469, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -599616313, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -1935239902, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -849308065, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 1453969522, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    ground:
+    - {fileID: 756271108, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -2031860891, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 788801371, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 438429363, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -641145020, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -1467806584, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 2113450298, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 2108077788, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 980035628, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -2030832659, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    ponds:
+    - frames:
+      - {fileID: -647550658, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -244713687, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -1845817404, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1
+      conifer: 0
+    - frames:
+      - {fileID: -1113753749, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 1697007607, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -608980366, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1
+      conifer: 0
+    path:
+    - {fileID: 895646949, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -1021493447, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 1094311464, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    pathEdge:
+    - {fileID: 764714344, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: -1164489064, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 476999601, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    signpost: {fileID: -519090339, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    lantern:
+    - {fileID: -265433107, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 511596358, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    glow: {fileID: 238386206, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    butterflies:
+    - frames:
+      - {fileID: 367900225, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -797095317, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1
+      conifer: 0
+    - frames:
+      - {fileID: 2137956709, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: 744895540, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1
+      conifer: 0
+    - frames:
+      - {fileID: 3471218, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      - {fileID: -712951736, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+      weight: 1
+      conifer: 0
+    shadow: {fileID: 1541877155, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    firefly:
+    - {fileID: -361313669, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    - {fileID: 2138012004, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+    edge: {fileID: -1531653754, guid: da6e25ea2da49bf4183a92195ec37aa9, type: 3}
+  seed: 1234
+  spacing: 2.9
+  pondCount: 6
+  farTint: {r: 0.42, g: 0.48, b: 0.6, a: 1}
+  darkenFrom: 6
+  darknessWidth: 10
+  swayFps: 4
+  waterFps: 2.5
+  butterflyCount: 16
+  fireflyCount: 40
+--- !u!4 &793026018
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 793026016}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -17553,3 +17748,4 @@ SceneRoots:
   - {fileID: 668893707}
   - {fileID: 1506050626}
   - {fileID: 466212500}
+  - {fileID: 793026018}
