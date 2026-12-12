@@ -1,10 +1,110 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>SAE BUT3 — proxy</title>
-<style>body{font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;color:#222}
-code{background:#eee;padding:.1rem .3rem;border-radius:4px}</style></head>
-<body><h1>Reverse proxy SAE BUT3 : OK</h1>
-<p>TLS terminé sur VM1 (10.1.136.46:443), certificat signé par la CA interne du groupe.</p>
-<ul><li><code>/api/auth/</code> → API comptes (limité à 5 req/min/IP)</li>
-<li><code>/api/</code> → API REST</li>
-<li><code>/ws/</code> → matchmaking WebSocket (WSS)</li></ul>
-<p>Cette page sera retirée quand l'API sera en ligne.</p></body></html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hamlet Havoc</title>
+  <meta name="description" content="Jeu de stratégie en un contre un : bâtissez votre village, puis détruisez celui de l'adversaire.">
+  <meta name="theme-color" content="#161921">
+  <link rel="icon" href="/site/icone.png">
+  <link rel="stylesheet" href="/site/base.css">
+  <link rel="stylesheet" href="/site/accueil.css">
+  <script src="/site/accueil.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="hero">
+      <div class="large">
+        <div class="panneau cadre">
+          <h1>Hamlet Havoc</h1>
+          <p class="accroche">Bâtissez votre village. Rasez celui d'en face. Un duel de stratégie en ligne, en trois manches gagnantes.</p>
+          <div class="actions">
+            <a class="bouton principal" href="https://github.com/Nemesis327/Hamlet-Havoc/releases/latest" rel="noopener">Télécharger le jeu</a>
+            <a class="bouton" href="#jouer">Comment jouer</a>
+          </div>
+          <small>Windows et Linux. Le téléchargement demande un accès au dépôt GitHub du projet.</small>
+          <p id="etat" role="status">Connexion au serveur…</p>
+        </div>
+      </div>
+    </div>
+
+    <section class="large" id="jouer">
+      <h2>Une manche, trois phases</h2>
+      <ol class="phases">
+        <li>
+          <h3>Construisez</h3>
+          <p>Placez défenses, pièges et remparts avec votre argent. Banques et fermes préparent les manches suivantes.</p>
+        </li>
+        <li>
+          <h3>Recrutez</h3>
+          <p>Dépensez la nourriture de la manche en troupes. Ce qui n'est pas dépensé est perdu.</p>
+        </li>
+        <li>
+          <h3>Attaquez</h3>
+          <p>Vous avez 90 secondes. Choisissez où poser vos troupes, elles se battent ensuite toutes seules.</p>
+        </li>
+      </ol>
+      <p class="victoire">Chaque attaque rapporte jusqu'à trois badges : un pour la moitié du village détruite, un pour la Maison, un pour tout raser. Le plus de badges gagne la manche.</p>
+    </section>
+
+    <section class="large" id="troupes">
+      <h2>Sept troupes à envoyer au combat</h2>
+      <p class="intro">L'Archer et le Paladin sont toujours disponibles. Les autres se débloquent en construisant leur bâtiment.</p>
+      <ul class="troupes">
+        <li>
+          <img class="portrait" src="/site/archer.webp" alt="" width="185" height="192" loading="lazy">
+          <div><h3>Archer</h3><p>Tire de loin, même par-dessus les remparts.</p></div>
+        </li>
+        <li>
+          <img class="portrait" src="/site/paladin.webp" alt="" width="161" height="192" loading="lazy">
+          <div><h3>Paladin</h3><p>Solide et en armure, il tient la première ligne.</p></div>
+        </li>
+        <li>
+          <img class="portrait" src="/site/clown.webp" alt="" width="157" height="192" loading="lazy">
+          <div><h3>Clown</h3><p>Lance ses bombes sur les troupes et les bâtiments.</p>
+            <p class="caserne"><img src="/site/chapiteau.webp" alt="" width="32" height="32" loading="lazy">Chapiteau</p></div>
+        </li>
+        <li>
+          <img class="portrait" src="/site/medecin.webp" alt="" width="148" height="192" loading="lazy">
+          <div><h3>Médecin de peste</h3><p>Rend ses alliés plus forts, plus rapides et plus résistants.</p>
+            <p class="caserne"><img src="/site/laboratoire.webp" alt="" width="32" height="32" loading="lazy">Laboratoire</p></div>
+        </li>
+        <li>
+          <img class="portrait" src="/site/plombier.webp" alt="" width="193" height="192" loading="lazy">
+          <div><h3>Plombier</h3><p>Creuse un tuyau pour passer sous les remparts.</p>
+            <p class="caserne"><img src="/site/atelier.webp" alt="" width="32" height="32" loading="lazy">Atelier</p></div>
+        </li>
+        <li>
+          <img class="portrait" src="/site/ninja.webp" alt="" width="171" height="192" loading="lazy">
+          <div><h3>Ninja</h3><p>Le plus rapide, redoutable contre les autres troupes.</p>
+            <p class="caserne"><img src="/site/dojo.webp" alt="" width="32" height="32" loading="lazy">Dojo</p></div>
+        </li>
+        <li>
+          <img class="portrait" src="/site/pretre.webp" alt="" width="155" height="192" loading="lazy">
+          <div><h3>Prêtre</h3><p>Soigne ses alliés et relève ceux qui tombent.</p>
+            <p class="caserne"><img src="/site/chapelle.webp" alt="" width="32" height="32" loading="lazy">Chapelle</p></div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="large" id="classement">
+      <h2>Les dix meilleurs joueurs</h2>
+      <div class="classement cadre">
+        <p id="etatClassement" role="status">Chargement du classement…</p>
+        <table id="tableau" hidden>
+          <caption class="cache">Classement des joueurs par MMR</caption>
+          <thead><tr><th scope="col">Rang</th><th scope="col">Joueur</th><th scope="col" class="nombre">MMR</th></tr></thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="large">
+      <p>Hamlet Havoc, projet de BUT 3 informatique</p>
+      <a href="/admin/">Administration</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -3,63 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hamlet Havoc : administration</title>
+  <title>Administration, Hamlet Havoc</title>
+  <meta name="theme-color" content="#161921">
+  <link rel="icon" href="/site/icone.png">
+  <link rel="stylesheet" href="/site/base.css">
   <link rel="stylesheet" href="admin.css">
   <script src="admin.js" defer></script>
 </head>
 <body>
   <header>
-    <h1>Hamlet Havoc <span>Administration</span></h1>
-    <button id="quitter" type="button" hidden>Se déconnecter</button>
+    <a class="marque" href="/"><img src="/site/icone.png" alt="" width="40" height="40">Hamlet Havoc</a>
+    <div id="session" hidden>
+      <span id="fin"></span>
+      <button id="quitter" class="bouton" type="button">Se déconnecter</button>
+    </div>
   </header>
-  <main>
-    <p id="message" role="status" hidden></p>
 
-    <form id="connexion">
-      <h2>Connexion</h2>
+  <main>
+    <form id="connexion" class="cadre">
+      <h1>Administration</h1>
+      <p class="aide">Connectez-vous avec votre compte de jeu. La session dure 15 minutes.</p>
+      <p id="messageConnexion" class="message" role="status" hidden></p>
       <label>Pseudo ou email <input name="identifiant" autocomplete="username" required maxlength="255"></label>
       <label>Mot de passe <input name="motDePasse" type="password" autocomplete="current-password" required maxlength="128"></label>
-      <button class="principal">Se connecter</button>
+      <button class="bouton principal">Se connecter</button>
     </form>
 
     <section id="comptes" hidden>
-      <form id="recherche" role="search">
-        <label>Rechercher un pseudo ou un email <input name="recherche" type="search" maxlength="255"></label>
-        <button>Rechercher</button>
-      </form>
-      <div class="defile">
+      <div class="entete">
+        <h1>Comptes des joueurs</h1>
+        <form id="recherche" role="search">
+          <label>Pseudo ou email <input name="recherche" type="search" maxlength="255"></label>
+          <button class="bouton">Rechercher</button>
+        </form>
+      </div>
+      <p id="message" class="message" role="status" hidden></p>
+      <div id="liste" class="cadre">
         <table>
           <caption id="total"></caption>
-          <thead><tr><th>Id</th><th>Pseudo</th><th>Email</th><th>MMR</th><th>Créé le</th><th><span class="cache">Action</span></th></tr></thead>
+          <thead><tr>
+            <th scope="col" class="large nombre">Id</th><th scope="col">Pseudo</th><th scope="col" class="large">Email</th>
+            <th scope="col" class="nombre">MMR</th><th scope="col" class="large">Créé le</th><th scope="col"><span class="cache">Action</span></th>
+          </tr></thead>
           <tbody id="lignes"></tbody>
         </table>
       </div>
-      <nav aria-label="Pages">
-        <button id="precedent" type="button">Précédent</button>
-        <span id="page"></span>
-        <button id="suivant" type="button">Suivant</button>
+      <nav id="pages" aria-label="Pages">
+        <button id="precedent" class="bouton" type="button">Précédent</button>
+        <span id="page" role="status"></span>
+        <button id="suivant" class="bouton" type="button">Suivant</button>
       </nav>
     </section>
   </main>
 
-  <dialog id="fiche" aria-labelledby="titre">
+  <dialog id="fiche" class="cadre" aria-labelledby="titre">
     <form id="edition">
-      <h2 id="titre"></h2>
-      <p id="messageFiche" role="status" hidden></p>
-      <label>Pseudo <input name="pseudo" required minlength="3" maxlength="32"></label>
-      <label>Email <input name="email" type="email" required maxlength="255"></label>
-      <label>MMR <input name="mmr" type="number" required min="0" max="2147483647" step="1"></label>
-      <div class="actions">
-        <button class="principal">Enregistrer</button>
-        <button id="fermer" type="button">Fermer</button>
+      <div class="entete">
+        <h2 id="titre"></h2>
+        <button id="fermer" class="bouton" type="button">Fermer</button>
       </div>
-      <fieldset>
-        <legend>Accès au compte</legend>
-        <button type="button" data-action="deblocage">Débloquer la connexion</button>
-        <button type="button" data-action="deconnexion">Déconnecter partout</button>
-        <button type="button" data-action="mot-de-passe">Nouveau mot de passe</button>
-        <button type="button" data-action="supprimer" class="danger">Supprimer le compte</button>
-      </fieldset>
+      <p id="messageFiche" class="message" role="status" hidden></p>
+      <div id="nouveauMdp" hidden>
+        <p>Nouveau mot de passe, à transmettre au joueur. Il ne sera plus affiché ensuite.</p>
+        <div><code id="mdp"></code><button id="copier" class="bouton" type="button">Copier</button></div>
+      </div>
+      <label>Pseudo <input name="pseudo" required minlength="3" maxlength="32" autocomplete="off"></label>
+      <label>Email <input name="email" type="email" required maxlength="255" autocomplete="off"></label>
+      <label>MMR <input name="mmr" type="number" inputmode="numeric" required min="0" max="2147483647" step="1"></label>
+      <button class="bouton principal">Enregistrer</button>
+    </form>
+    <h3>Accès au compte</h3>
+    <ul>
+      <li><p>Lève le blocage après 5 échecs de connexion.</p><button type="button" class="bouton" data-action="deblocage">Débloquer</button></li>
+      <li><p>Ferme la session sur tous ses appareils.</p><button type="button" class="bouton" data-action="deconnexion">Déconnecter</button></li>
+      <li><p>Remplace le mot de passe par un nouveau, au hasard.</p><button type="button" class="bouton" data-action="mot-de-passe">Réinitialiser</button></li>
+      <li><p>Efface le pseudo, l'email et le mot de passe. Définitif.</p><button type="button" class="bouton danger" data-action="supprimer">Supprimer</button></li>
+    </ul>
+  </dialog>
+
+  <dialog id="confirmation" class="cadre" aria-labelledby="question" aria-describedby="detail">
+    <form method="dialog">
+      <h2 id="question"></h2>
+      <p id="detail"></p>
+      <div class="choix">
+        <button class="bouton" value="non" autofocus>Annuler</button>
+        <button id="accord" class="bouton danger" value="oui"></button>
+      </div>
     </form>
   </dialog>
 </body>
