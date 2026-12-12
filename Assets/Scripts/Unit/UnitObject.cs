@@ -1,28 +1,30 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// Base de toutes les unités : choix de la cible, déplacement, cadence d'attaque et mort.
 /// Une unité n'implémente que Attack() et, si nécessaire, sa priorité de cible.
 /// </summary>
-public abstract class UnitObject : Combattant
+public abstract class UnitObject : Combattant, ISummonable, ISlowable
 {
     [Header("Identity")]
     [SerializeField] private int price;
     [SerializeField] private TargetType targetType;
     [Tooltip("Place occupée dans l'armée pendant la phase de préparation.")]
     [SerializeField, Min(1)] private int housingSpace = 1;
-    [Tooltip("Nombre d'arènes à posséder pour recruter cette unité (0 = disponible d'office).")]
-    [SerializeField, Min(0)] private int requiredArenas;
+    [Tooltip("Nom du bâtiment de troupe à posséder pour recruter cette unité (vide = disponible d'office).")]
+    [SerializeField] private string requiredBuilding;
 
-    /// <summary>Nombre d'arènes nécessaires pour recruter cette unité.</summary>
-    public int RequiredArenas => requiredArenas;
-    public void SetRequiredArenas(int value) { if (value >= 0) requiredArenas = value; }
-    /// <summary>Vrai si un joueur qui possède <paramref name="arenas"/> arènes peut recruter cette unité.</summary>
-    public bool IsUnlockedWith(int arenas) => arenas >= requiredArenas;
-    /// <summary>« 1 arène », « 2 arènes ».</summary>
-    public string ArenaRequirement => requiredArenas + (requiredArenas > 1 ? " arènes" : " arène");
+    /// <summary>Nom du bâtiment de troupe qui débloque cette unité (vide : disponible d'office).</summary>
+    public string RequiredBuilding => requiredBuilding ?? string.Empty;
+    public void SetRequiredBuilding(string buildingName) => requiredBuilding = buildingName ?? string.Empty;
+    /// <summary>Vrai si l'unité demande un bâtiment de troupe.</summary>
+    public bool NeedsBuilding => !string.IsNullOrEmpty(requiredBuilding);
+    /// <summary>Vrai si un joueur qui possède ces bâtiments de troupe peut recruter cette unité.</summary>
+    public bool IsUnlockedBy(ICollection<string> ownedBuildings) =>
+        !NeedsBuilding || (ownedBuildings != null && ownedBuildings.Contains(requiredBuilding));
 
     [Header("Stats")]
     [SerializeField] private int unitHpMax;
@@ -48,6 +50,7 @@ public abstract class UnitObject : Combattant
     private bool isDead = false;
 
     private Coroutine deathCoroutine;
+    private float corpseExpireTime;
 
     private Combattant target;
     private float attackTimer;
@@ -69,6 +72,12 @@ public abstract class UnitObject : Combattant
     public Combattant Target => target;
 
     // AFFICHAGE
+
+    /// <summary>Déclenché à chaque action de l'unité sur sa cible (pour l'animation).</summary>
+    public event Action Attacked;
+
+    /// <summary>Déclenché quand l'unité est ressuscitée.</summary>
+    public event Action Revived;
 
     public const int UnitSortingOrder = 10;
     public const int ProjectileSortingOrder = 40;
@@ -158,6 +167,51 @@ public abstract class UnitObject : Combattant
     public bool IsDead()
     {
         return isDead;
+    }
+
+    // INVOCATION (Arène)
+
+    /// <summary>Vrai pour une unité invoquée par un bâtiment (Paladin de l'Arène), et non posée par un joueur.</summary>
+    public bool IsSummoned { get; private set; }
+
+    /// <summary>Unité invoquée en défense : elle ne s'en prend qu'aux troupes ennemies.</summary>
+    public void OnSummoned(BuildingObject summoner)
+    {
+        IsSummoned = true;
+        targetType = TargetType.Unit;
+    }
+
+    // GIVRE (Brasero de givre)
+
+    private float slowTimer;
+    private float slowMoveFactor = 1f;
+    private float slowAttackDelayFactor = 1f;
+
+    /// <summary>Vrai tant que l'unité est ralentie par le givre.</summary>
+    public bool IsSlowed => slowTimer > 0f;
+
+    /// <summary>Ralentit l'unité ; un nouvel appel prolonge le ralentissement sans le cumuler.</summary>
+    public void ApplySlow(float moveFactor, float attackDelayFactor, float duration)
+    {
+        if (moveFactor <= 0f || attackDelayFactor <= 0f || duration <= 0f) return;
+        if (!IsSlowed)
+        {
+            slowMoveFactor = moveFactor;
+            slowAttackDelayFactor = attackDelayFactor;
+            AddMoveSpeedMultiplier(slowMoveFactor);
+            AddAtkSpeedMultiplier(slowAttackDelayFactor);
+        }
+        slowTimer = Mathf.Max(slowTimer, duration);
+    }
+
+    private void UpdateSlow()
+    {
+        if (slowTimer <= 0f) return;
+        slowTimer -= Time.deltaTime;
+        if (slowTimer > 0f) return;
+        slowTimer = 0f;
+        RemoveMoveSpeedMultiplier(slowMoveFactor);
+        RemoveAtkSpeedMultiplier(slowAttackDelayFactor);
     }
 
     // TAUNT
@@ -426,58 +480,54 @@ public abstract class UnitObject : Combattant
                     !c.IsBuilding);
 
             case TargetType.Building:
-            {
-                // Le plus proche EN MARCHE ; sinon le rempart qui bloque ; sinon à vol d'oiseau.
-                Combattant byPath = ClosestBuildingByPath(false);
-                if (byPath != null)
-                    return byPath;
+                return FindBuildingTarget(false);
 
-                Combattant wall = WallToBreak();
-                return wall != null ? wall : FindClosestEnemy(IsMainTarget);
-            }
             case TargetType.Defense:
             {
-                Combattant defense = ClosestBuildingByPath(true);
-                if (defense != null)
-                    return defense;
-
-                Combattant any = ClosestBuildingByPath(false);
-                if (any != null)
-                    return any;
-
-                Combattant wall = WallToBreak();
-                if (wall != null)
-                    return wall;
-
-                defense = FindClosestEnemy(c => IsMainTarget(c) && c is BuildingObject building && building.IsDefensive);
-                return defense != null ? defense : FindClosestEnemy(IsMainTarget);
+                Combattant defense = FindBuildingTarget(true);
+                return defense != null ? defense : FindBuildingTarget(false);
             }
 
             default:
-                return FindClosestEnemy(c =>
-                    !(c is TrapBuilding) &&
-                    !(c is WallBuilding));
+            {
+                // L'unité ennemie la plus proche à vol d'oiseau, ou le bâtiment donné par le trajet s'il est plus près.
+                Combattant unit = FindClosestEnemy(c => !c.IsBuilding);
+                Combattant building = FindBuildingTarget(false);
+                if (unit == null) return building;
+                if (building == null) return unit;
+                return unit.DistanceFrom(AimPoint) <= building.DistanceFrom(AimPoint) ? unit : building;
+            }
         }
     }
 
-    /// <summary>Bâtiment visé normalement : ni piège (invisible), ni rempart (on le contourne).</summary>
-    private static bool IsMainTarget(Combattant c)
-    {
-        return c.IsBuilding && !(c is TrapBuilding) && !(c is WallBuilding);
-    }
-
-    /// <summary>Rempart à casser quand aucun bâtiment n'est accessible (null sans calcul de trajet).</summary>
-    private Combattant WallToBreak()
-    {
-        IPathfinder pathfinder = PathfinderLocator.Current;
-        return pathfinder != null ? pathfinder.FindWallToBreak(this) : null;
-    }
-
-    /// <summary>Bâtiment ennemi le plus proche en distance de marche (null sans calcul de trajet).</summary>
-    private Combattant ClosestBuildingByPath(bool defensesOnly)
+    /// <summary>
+    /// Bâtiment à attaquer (jamais un piège ; un rempart seulement pour ouvrir un passage).
+    /// Avec le calcul de trajet : le bâtiment le plus proche en marche en contournant les remparts ;
+    /// s'il est encerclé, le rempart à percer sur le chemin le plus court. Une unité à distance vise
+    /// directement un bâtiment qu'elle peut toucher par-dessus les remparts.
+    /// Sans calcul de trajet (ou hors de la grille) : le plus proche à vol d'oiseau, remparts exclus,
+    /// puisque rien ne bloque alors la marche.
+    /// </summary>
+    protected Combattant FindBuildingTarget(bool defensesOnly)
     {
         IPathfinder pathfinder = PathfinderLocator.Current;
-        return pathfinder != null ? pathfinder.FindClosestBuildingByPath(this, defensesOnly) : null;
+        if (pathfinder != null)
+        {
+            BuildingObject goal = pathfinder.FindBuildingRoute(this, defensesOnly, out WallBuilding wall);
+            if (goal != null)
+                return wall != null ? wall : (Combattant)goal;
+        }
+
+        return FindClosestEnemy(c => IsBuildingGoal(c, defensesOnly));
+    }
+
+    /// <summary>Bâtiment qu'une unité vise pour lui-même : ni piège, ni rempart.</summary>
+    public static bool IsBuildingGoal(Combattant candidate, bool defensesOnly)
+    {
+        return candidate is BuildingObject building &&
+               !(building is TrapBuilding) &&
+               !(building is WallBuilding) &&
+               (!defensesOnly || building.IsDefensive);
     }
 
     /// <summary>
@@ -570,6 +620,27 @@ public abstract class UnitObject : Combattant
         target = null;
     }
 
+    /// <summary>Unité de soutien (soigne ou renforce) : elle n'a pas besoin d'être soutenue elle-même.</summary>
+    public virtual bool IsSupport => false;
+
+    /// <summary>Appelé à chaque image où l'unité n'a aucune cible.</summary>
+    protected virtual void OnNoTarget() { }
+
+    /// <summary>
+    /// Suit l'allié le plus proche (de préférence une unité de combat) jusqu'à <paramref name="distance"/>.
+    /// Sert aux unités de soutien sans cible, pour qu'elles restent avec l'armée.
+    /// </summary>
+    protected void FollowClosestAlly(float distance)
+    {
+        UnitObject ally = FindClosestAlly(candidate => !candidate.IsSupport);
+        if (ally == null)
+            ally = FindClosestAlly(null);
+        if (ally == null || Vector2.Distance(AimPoint, ally.AimPoint) <= distance)
+            return;
+
+        MoveTowards(ally);
+    }
+
     // COMBAT
 
     /// <summary>
@@ -597,6 +668,7 @@ public abstract class UnitObject : Combattant
             return;
 
         isDead = true;
+        corpseExpireTime = Time.time + corpseDuration;
 
         deathCoroutine =
             StartCoroutine(DeathCoroutine());
@@ -604,9 +676,17 @@ public abstract class UnitObject : Combattant
 
     private IEnumerator DeathCoroutine()
     {
-        yield return new WaitForSeconds(corpseDuration);
+        while (Time.time < corpseExpireTime)
+            yield return null;
 
         Destroy(gameObject);
+    }
+
+    /// <summary>Garde le cadavre au moins <paramref name="seconds"/> secondes de plus (résurrection en cours).</summary>
+    public void ExtendCorpse(float seconds)
+    {
+        if (isDead)
+            corpseExpireTime = Mathf.Max(corpseExpireTime, Time.time + seconds);
     }
 
     public void Revive(int health)
@@ -636,12 +716,15 @@ public abstract class UnitObject : Combattant
             CurrentHealth +
             " PV !"
         );
+
+        Revived?.Invoke();
     }
 
     // COMPORTEMENT
 
     protected virtual void Update()
     {
+        UpdateSlow();
         // Hors de la phase d'attaque, l'unité attend sans bouger.
         if (!isDead && CombatState.IsActive)
             Behaviour();
@@ -669,7 +752,10 @@ public abstract class UnitObject : Combattant
             }
         }
 
-        if (!IsValidTarget(target) ||
+        // Sans cible, on ne cherche qu'à intervalle régulier (pas à chaque image).
+        bool waitingForTarget = target == null && retargetTimer > 0f;
+
+        if ((!IsValidTarget(target) && !waitingForTarget) ||
             (retargetTimer <= 0f &&
              !IsInRange(target)))
         {
@@ -678,7 +764,10 @@ public abstract class UnitObject : Combattant
         }
 
         if (target == null)
+        {
+            OnNoTarget();
             return;
+        }
 
         if (!IsInRange(target))
         {
@@ -695,9 +784,40 @@ public abstract class UnitObject : Combattant
         attackTimer = GetAtkSpeed();
 
         Attack(target);
+        Attacked?.Invoke();
     }
 
     // INTERFACE
+
+    public override void FillStats(List<InfoLine> stats)
+    {
+        base.FillStats(stats);
+        if (GetAtkOnEnemy() > 0) stats.Add(InfoLine.Stat(InfoIcon.AttackUnits, GetAtkOnEnemy()));
+        if (GetAtkOnBuilding() > 0) stats.Add(InfoLine.Stat(InfoIcon.AttackBuildings, GetAtkOnBuilding()));
+        stats.Add(InfoLine.Stat(InfoIcon.Speed, GetMoveSpeed()));
+        stats.Add(InfoLine.Stat(InfoIcon.Range, GetRange()));
+        if (housingSpace > 1) stats.Add(InfoLine.Stat(InfoIcon.Housing, housingSpace));
+    }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        base.FillPassives(passives);
+        string target = TargetPassive();
+        if (!string.IsNullOrEmpty(target)) passives.Add(InfoLine.Passive(InfoIcon.Target, target));
+    }
+
+    /// <summary>Phrase courte sur la cible préférée (vide pour les soutiens, qui suivent leurs alliés).</summary>
+    protected virtual string TargetPassive()
+    {
+        if (IsSupport) return string.Empty;
+        switch (targetType)
+        {
+            case TargetType.Unit: return "N'attaque que les troupes";
+            case TargetType.Building: return "N'attaque que les bâtiments";
+            case TargetType.Defense: return "Vise les défenses en priorité";
+            default: return "Attaque l'ennemi le plus proche";
+        }
+    }
 
     public override string GetStatsDescription()
     {

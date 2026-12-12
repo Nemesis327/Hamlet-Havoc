@@ -1,0 +1,333 @@
+fileFormatVersion: 2
+guid: ca795877c8153db4ab2c6fa9a72ef366
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -480123049613105712
+    second: PaladinRig_0
+  - first:
+      213: 4605865830432647721
+    second: PaladinRig_1
+  - first:
+      213: 6267962060529628112
+    second: PaladinRig_2
+  - first:
+      213: -2699148415643710400
+    second: PaladinRig_3
+  - first:
+      213: 2248082577780911086
+    second: PaladinRig_4
+  - first:
+      213: -4315196910833966224
+    second: PaladinRig_5
+  - first:
+      213: -5431716209993776817
+    second: PaladinRig_6
+  - first:
+      213: -575524622575878885
+    second: PaladinRig_7
+  - first:
+      213: -7366084723248223012
+    second: PaladinRig_8
+  - first:
+      213: 4858403820073972047
+    second: PaladinRig_9
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Paladin_Weapon
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 307
+        width: 111
+        height: 257
+      alignment: 9
+      pivot: {x: 0.2972973, y: 0.22957198}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40b7a87651394a545b69040ae7825a2b
+      internalID: 1899359942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Shield
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 398
+        width: 94
+        height: 166
+      alignment: 9
+      pivot: {x: 0.095744684, y: 0.686747}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73152baab50e5f5489b2092d2db5da39
+      internalID: 462643066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_FrontLeg
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 399
+        width: 142
+        height: 165
+      alignment: 9
+      pivot: {x: 0.8380282, y: 0.8787879}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd0f0e32d80165443b0e279cf089104b
+      internalID: -2028123126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_BackLeg
+      rect:
+        serializedVersion: 2
+        x: 363
+        y: 440
+        width: 101
+        height: 124
+      alignment: 9
+      pivot: {x: 0.1980198, y: 0.9354839}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c6a1cea2c3ff34479aea2a48f5c8582
+      internalID: -1749063864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Cape
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 394
+        width: 143
+        height: 170
+      alignment: 9
+      pivot: {x: 0.9230769, y: 0.90588236}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af188e067e990bc4a8daadd5c1796484
+      internalID: 410077443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Body
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 179
+        width: 259
+        height: 385
+      alignment: 9
+      pivot: {x: 0.5096525, y: 0.2883117}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fc11d4a2cf46cc4aab2716a896a3097
+      internalID: -58269246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Slash
+      rect:
+        serializedVersion: 2
+        x: 878
+        y: 4
+        width: 560
+        height: 560
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dd6144e6942afc40afb11caa1bea838
+      internalID: -1911765134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Paladin_Halo
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 148
+        width: 416
+        height: 416
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d7b2d2d780e9b14d8b4408bae1c2f71
+      internalID: -1757775870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 1ef09990d19ec4b4b819ce6aa83716cb
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Paladin_BackLeg: -1749063864
+      Paladin_Body: -58269246
+      Paladin_Cape: 410077443
+      Paladin_FrontLeg: -2028123126
+      Paladin_Halo: -1757775870
+      Paladin_Shield: 462643066
+      Paladin_Slash: -1911765134
+      Paladin_Weapon: 1899359942
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

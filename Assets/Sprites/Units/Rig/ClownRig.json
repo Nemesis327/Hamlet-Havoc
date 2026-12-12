@@ -1,0 +1,91 @@
+{
+ "unit": "Clown",
+ "sourceWidth": 500,
+ "sourceHeight": 500,
+ "sourceScale": 1.0,
+ "anim": {
+  "attackStyle": "Throw",
+  "throwWindup": 40,
+  "throwSwing": -60
+ },
+ "parts": [
+  {
+   "name": "Clown_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 292,
+   "w": 124,
+   "h": 168,
+   "pivotX": 0.0,
+   "pivotY": 0.4226190476190476,
+   "jointX": 55.0,
+   "jointY": -42.0
+  },
+  {
+   "name": "Clown_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 132,
+   "y": 339,
+   "w": 148,
+   "h": 121,
+   "pivotX": 0.8581081081081081,
+   "pivotY": 0.8842975206611571,
+   "jointX": -12.0,
+   "jointY": -86.0
+  },
+  {
+   "name": "Clown_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 284,
+   "y": 347,
+   "w": 122,
+   "h": 113,
+   "pivotX": 0.3114754098360656,
+   "pivotY": 0.9469026548672567,
+   "jointX": 42.0,
+   "jointY": -86.0
+  },
+  {
+   "name": "Clown_Cape",
+   "role": "Cape",
+   "order": 7,
+   "x": 410,
+   "y": 367,
+   "w": 157,
+   "h": 93,
+   "pivotX": 0.8471337579617835,
+   "pivotY": 0.24731182795698925,
+   "jointX": 12.0,
+   "jointY": 122.0
+  },
+  {
+   "name": "Clown_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 571,
+   "y": 119,
+   "w": 266,
+   "h": 341,
+   "pivotX": 0.5939849624060151,
+   "pivotY": 0.34310850439882695,
+   "jointX": 20.0,
+   "jointY": -80.0
+  },
+  {
+   "name": "Clown_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 841,
+   "y": 4,
+   "w": 456,
+   "h": 456,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 20.0,
+   "jointY": -10.0
+  }
+ ]
+}

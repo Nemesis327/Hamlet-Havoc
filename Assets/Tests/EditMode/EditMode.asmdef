@@ -12,7 +12,8 @@
         "Match",
         "UI",
         "Pathfinding",
-        "Online"
+        "Online",
+        "Decor"
     ],
     "includePlatforms": [
         "Editor"

@@ -134,23 +134,21 @@ public class MatchSimulatorTest
     }
 
     [UnityTest]
-    public IEnumerator LockedUnitsNeedTheArenasOfTheVillage()
+    public IEnumerator LockedUnitsNeedTheirBuildingInTheVillage()
     {
         yield return null;
         UnitObject ninja = simulator.Unit("Ninja Variant");
         Assert.IsNotNull(ninja);
-        Assert.Greater(ninja.RequiredArenas, 0);
-        VillageData arenas = new VillageData { buildings = new VillageBuildingData[ninja.RequiredArenas] };
-        for (int i = 0; i < arenas.buildings.Length; i++) arenas.buildings[i] = Entry("Arene", 4 + 8 * i, 4);
-        VillageData missingOne = new VillageData { buildings = new VillageBuildingData[ninja.RequiredArenas - 1] };
-        System.Array.Copy(arenas.buildings, missingOne.buildings, missingOne.buildings.Length);
+        Assert.IsTrue(ninja.NeedsBuilding);
+        VillageData withDojo = new VillageData { buildings = new[] { Entry(ninja.RequiredBuilding, 4, 4) } };
+        VillageData wrongBuilding = new VillageData { buildings = new[] { Entry("Chapiteau", 4, 4) } };
 
         string[] army = { "Ninja Variant" };
-        Assert.IsFalse(simulator.Army(new DemandeArmee { nourriture = 10000, unites = army }).ok, "Sans village : aucune arène.");
-        ResultatArmee refused = simulator.Army(new DemandeArmee { nourriture = 10000, unites = army, village = missingOne });
+        Assert.IsFalse(simulator.Army(new DemandeArmee { nourriture = 10000, unites = army }).ok, "Sans village : aucun bâtiment.");
+        ResultatArmee refused = simulator.Army(new DemandeArmee { nourriture = 10000, unites = army, village = wrongBuilding });
         Assert.IsFalse(refused.ok);
-        StringAssert.Contains("arène", refused.raison);
-        Assert.IsTrue(simulator.Army(new DemandeArmee { nourriture = 10000, unites = army, village = arenas }).ok);
+        StringAssert.Contains(ninja.RequiredBuilding, refused.raison);
+        Assert.IsTrue(simulator.Army(new DemandeArmee { nourriture = 10000, unites = army, village = withDojo }).ok);
     }
 
     // ------------------------------------------------------------------ manche

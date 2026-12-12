@@ -16,6 +16,8 @@ public class Projectile : MonoBehaviour
     [SerializeField] private bool rotateTowardsTarget = true;
     [Tooltip("Hauteur de la courbe (0 = tir tendu). Donne un effet de tir en cloche.")]
     [SerializeField, Min(0f)] private float arcHeight;
+    [Tooltip("Couleur de l'onde des dégâts de zone.")]
+    [SerializeField] private Color impactColor = new Color(1f, 0.8f, 0.3f, 0.6f);
 
     private static readonly List<Combattant> splashHits = new List<Combattant>();
 
@@ -31,6 +33,12 @@ public class Projectile : MonoBehaviour
     private float traveled;
 
     protected Combattant Target => target;
+    public float ArcHeight => arcHeight;
+    public float SplashRadius => splashRadius;
+
+    /// <summary>Hauteur de la courbe du tir (0 = tir tendu).</summary>
+    public void SetArcHeight(float height) => arcHeight = Mathf.Max(0f, height);
+    public void SetImpactColor(Color color) => impactColor = color;
     protected int TeamId => teamId;
 
     /// <summary>
@@ -146,11 +154,7 @@ public class Projectile : MonoBehaviour
                 OnHit(hit);
             }
 
-            ImpactEffect.Play(
-                lastTargetPosition,
-                splashRadius,
-                new Color(1f, 0.8f, 0.3f, 0.6f)
-            );
+            ImpactEffect.Play(lastTargetPosition, splashRadius, impactColor);
         }
         else if (target != null && target.IsAlive)
         {

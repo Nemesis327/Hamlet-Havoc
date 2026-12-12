@@ -9,6 +9,10 @@ using UnityEngine;
 ///
 /// Les coordonnées utilisées ici sont des INDICES (0..width-1, 0..height-1).
 /// La conversion case Unity -> indice (case - GridManager.Origin) est faite par HybridPathfinder.
+///
+/// Une case bloquée peut recevoir un coût de traversée (penaltyAt) : elle devient franchissable,
+/// mais chaque passage coûte ce supplément. Sert aux remparts, que l'unité doit détruire pour passer.
+/// Un passage en diagonale n'est jamais permis entre deux cases bloquées, même franchissables.
 /// </summary>
 public class FlowField
 {
@@ -25,6 +29,7 @@ public class FlowField
     private readonly int[] distance;
     private readonly int[] origin;
     private readonly bool[] walkable;
+    private readonly int[] penalty;
     private readonly bool[] isSource;
     private readonly MinHeap heap = new MinHeap();
 
@@ -39,6 +44,7 @@ public class FlowField
         distance = new int[count];
         origin = new int[count];
         walkable = new bool[count];
+        penalty = new int[count];
         isSource = new bool[count];
         Reset();
     }
@@ -54,6 +60,7 @@ public class FlowField
             distance[i] = UNREACHABLE;
             origin[i] = NO_ORIGIN;
             walkable[i] = false;
+            penalty[i] = 0;
             isSource[i] = false;
         }
     }
@@ -63,17 +70,29 @@ public class FlowField
     /// isWalkable : vrai si une unité peut marcher sur la case (indices).
     /// sources : cases des cibles (l'emprise des bâtiments, même si elle n'est pas marchable).
     /// sourceIds : pour chaque source, un numéro (ex. index du bâtiment dans une liste).
-    /// extraCost (optionnel) : coût ajouté pour entrer sur une case (ex. un rempart à casser).
+    /// </summary>
+    public void Compute(Func<int, int, bool> isWalkable, IList<Vector2Int> sources, IList<int> sourceIds)
+    {
+        Compute(isWalkable, sources, sourceIds, null);
+    }
+
+    /// <summary>
+    /// Comme Compute, avec un coût de traversée : penaltyAt(x, y) &gt; 0 rend franchissable une case bloquée
+    /// (ce coût s'ajoute à chaque passage). La distance d'une case compte le coût de la case elle-même.
     /// </summary>
     public void Compute(Func<int, int, bool> isWalkable, IList<Vector2Int> sources, IList<int> sourceIds,
-                        Func<int, int, int> extraCost = null)
+                        Func<int, int, int> penaltyAt)
     {
         Reset();
         heap.Clear();
 
         for (int y = 0; y < height; y++)
         for (int x = 0; x < width; x++)
-            walkable[Index(x, y)] = isWalkable(x, y);
+        {
+            int i = Index(x, y);
+            walkable[i] = isWalkable(x, y);
+            if (!walkable[i] && penaltyAt != null) penalty[i] = Mathf.Max(0, penaltyAt(x, y));
+        }
 
         for (int s = 0; s < sources.Count; s++)
         {
@@ -100,11 +119,10 @@ public class FlowField
                 int ny = cy + DY[d];
                 if (!IsInside(nx, ny)) continue;
                 int n = Index(nx, ny);
-                if (!walkable[n]) continue;
+                if (!walkable[n] && penalty[n] <= 0) continue;
                 if (!CanMove(cx, cy, d)) continue;
 
-                int newDistance = currentDistance + (d < 4 ? STRAIGHT_COST : DIAGONAL_COST)
-                                  + (extraCost != null ? extraCost(nx, ny) : 0);
+                int newDistance = currentDistance + (d < 4 ? STRAIGHT_COST : DIAGONAL_COST) + penalty[n];
                 if (newDistance < distance[n])
                 {
                     distance[n] = newDistance;
@@ -123,12 +141,21 @@ public class FlowField
         return walkable[i] || isSource[i];
     }
 
+    /// <summary>Case où l'on peut entrer : passable, ou bloquée mais franchissable (avec son coût).</summary>
+    private bool CanEnter(int x, int y)
+    {
+        return IsPassable(x, y) || penalty[Index(x, y)] > 0;
+    }
+
     /// <summary>Règle des coins : pas de diagonale si une des deux cases voisines est bloquée.</summary>
     private bool CanMove(int x, int y, int direction)
     {
         if (direction < 4) return true;
         return IsPassable(x + DX[direction], y) && IsPassable(x, y + DY[direction]);
     }
+
+    /// <summary>Coût de traversée de la case (0 si elle est libre).</summary>
+    public int GetPenalty(int x, int y) => IsInside(x, y) ? penalty[Index(x, y)] : 0;
 
     public int GetDistance(int x, int y) => IsInside(x, y) ? distance[Index(x, y)] : UNREACHABLE;
 
@@ -159,7 +186,7 @@ public class FlowField
         {
             int nx = x + DX[d];
             int ny = y + DY[d];
-            if (!IsPassable(nx, ny) || !CanMove(x, y, d)) continue;
+            if (!IsInside(nx, ny) || !CanEnter(nx, ny) || !CanMove(x, y, d)) continue;
             int nd = distance[Index(nx, ny)];
             if (nd < best)
             {

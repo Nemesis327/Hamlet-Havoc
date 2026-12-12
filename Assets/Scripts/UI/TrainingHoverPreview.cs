@@ -4,19 +4,19 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// En construction, survoler une de ses arènes posées affiche au-dessus d'elle les troupes
-/// débloquées par ses arènes. Ajouté par <see cref="SelectionBar"/> : rien à câbler dans la scène.
+/// En construction, survoler un de ses bâtiments de troupe posés affiche au-dessus de lui la troupe
+/// qu'il débloque. Ajouté par <see cref="SelectionBar"/> : rien à câbler dans la scène.
 /// </summary>
-public class ArenaHoverPreview : MonoBehaviour
+public class TrainingHoverPreview : MonoBehaviour
 {
     private SelectionBar bar;
     private PlacementSystem placementSystem;
     private RectTransform panel;
     private UnitPreviewStrip strip;
 
-    public static ArenaHoverPreview Create(SelectionBar bar, PlacementSystem placementSystem)
+    public static TrainingHoverPreview Create(SelectionBar bar, PlacementSystem placementSystem)
     {
-        ArenaHoverPreview preview = bar.gameObject.AddComponent<ArenaHoverPreview>();
+        TrainingHoverPreview preview = bar.gameObject.AddComponent<TrainingHoverPreview>();
         preview.bar = bar;
         preview.placementSystem = placementSystem;
         preview.Build();
@@ -25,7 +25,7 @@ public class ArenaHoverPreview : MonoBehaviour
 
     private void Build()
     {
-        Image background = UIFactory.CreateImage("Arena Preview", transform, new Color(0.05f, 0.06f, 0.08f, 0.95f));
+        Image background = UIFactory.CreateImage("Training Preview", transform, new Color(0.05f, 0.06f, 0.08f, 0.95f));
         background.raycastTarget = false;
         background.gameObject.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.15f);
         panel = background.rectTransform;
@@ -39,20 +39,20 @@ public class ArenaHoverPreview : MonoBehaviour
     private void Update()
     {
         if (panel == null) return;
-        ArenaBuilding arena = HoveredArena();
-        List<UnitObject> units = arena != null ? bar.UnitsUnlockedByArenas(1, bar.OwnedArenas) : null;
+        TrainingBuilding training = HoveredTraining();
+        List<UnitObject> units = training != null ? bar.UnitsTrainedBy(training) : null;
         bool visible = units != null && units.Count > 0;
         if (panel.gameObject.activeSelf != visible) panel.gameObject.SetActive(visible);
         if (!visible) return;
 
-        strip.Show("NOUVEAU :", units);
+        strip.Show("DÉBLOQUE :", units);
         panel.sizeDelta = new Vector2(Mathf.Max(160f, UnitPreviewStrip.WidthFor(units.Count) + 24f),
             UnitPreviewStrip.Height + 18f);
-        Place(arena);
+        Place(training);
     }
 
-    /// <summary>Arène du joueur actif sous la souris, hors action en cours.</summary>
-    private ArenaBuilding HoveredArena()
+    /// <summary>Bâtiment de troupe du joueur actif sous la souris, hors action en cours.</summary>
+    private TrainingBuilding HoveredTraining()
     {
         if (placementSystem == null || !placementSystem.CanBuildNow || placementSystem.BuildingInHand != null) return null;
         if (PlacementCoordinator.InputLocked || PlacementCoordinator.CurrentMode != PlacementCoordinator.Mode.None) return null;
@@ -62,19 +62,19 @@ public class ArenaHoverPreview : MonoBehaviour
         Vector2 position = view.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         foreach (Collider2D hit in Physics2D.OverlapPointAll(position))
         {
-            ArenaBuilding arena = hit.GetComponentInParent<ArenaBuilding>();
-            if (arena != null && arena.TeamId == placementSystem.PlayerTeam) return arena;
+            TrainingBuilding training = hit.GetComponentInParent<TrainingBuilding>();
+            if (training != null && training.TeamId == placementSystem.PlayerTeam) return training;
         }
         return null;
     }
 
-    /// <summary>Panneau centré au-dessus de l'arène.</summary>
-    private void Place(ArenaBuilding arena)
+    /// <summary>Panneau centré au-dessus du bâtiment.</summary>
+    private void Place(TrainingBuilding training)
     {
-        Collider2D box = arena.GetComponent<Collider2D>();
+        Collider2D box = training.GetComponent<Collider2D>();
         Vector3 top = box != null
             ? new Vector3(box.bounds.center.x, box.bounds.max.y, 0f)
-            : arena.transform.position;
+            : training.transform.position;
         Canvas canvas = GetComponentInParent<Canvas>();
         Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
         RectTransform root = (RectTransform)transform;

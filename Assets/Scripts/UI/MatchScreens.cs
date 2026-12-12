@@ -22,10 +22,8 @@ public class MatchScreens : MonoBehaviour
     [Header("Apparence")]
     [SerializeField] private Color screenColor = new Color(0.08f, 0.09f, 0.12f, 1f);
     [SerializeField] private Color overlayColor = new Color(0f, 0f, 0f, 0.7f);
-    [SerializeField] private Color panelColor = new Color(0.13f, 0.15f, 0.2f, 1f);
-    [SerializeField] private Color buttonColor = new Color(0.27f, 0.31f, 0.42f, 1f);
-    [SerializeField] private Color mainButtonColor = new Color(0.25f, 0.6f, 0.3f, 1f);
-    [SerializeField] private Color dangerButtonColor = new Color(0.65f, 0.2f, 0.2f, 1f);
+
+    private static readonly Color ResumeFill = new Color32(58, 128, 56, 255);
 
     private PlacementSystem placementSystem;
 
@@ -86,39 +84,41 @@ public class MatchScreens : MonoBehaviour
         RulesView.Build(rules.transform, menuBattle, () => ShowRules(false));
 
         // Transition entre deux joueurs : fond opaque pour cacher le jeu.
-        UnityEngine.UI.Image transition = UIFactory.CreateImage("Handover", transform, PixelUI.Night);
-        UIFactory.Stretch(transition.rectTransform);
+        UnityEngine.UI.Image transition = PixelUI.CreateBackdrop("Handover", transform);
         handoverScreen = transition.gameObject;
         handover = handoverScreen.AddComponent<HandoverScreen>();
 
         // Pause
-        RectTransform pause = CreateScreen("Pause", overlayColor, out pauseScreen, 0.32f, 0.2f);
-        AddText(pause, "<b>Pause</b>", 44f, Color.white, 70f);
-        pauseBody = AddText(pause, "", 20f, new Color(1f, 1f, 1f, 0.75f), 60f);
-        AddButton(pause, "Reprendre", mainButtonColor, () => { if (match != null) match.SetPaused(false); });
-        AddButton(pause, "Règles du jeu", buttonColor, () => ShowRules(true));
-        AddButton(pause, "Abandonner la partie", dangerButtonColor, () =>
+        RectTransform pause = CreateScreen("Pause", overlayColor, out pauseScreen, 560f, 545f);
+        AddTitle(pause, PixelUI.PauseIcon, "PAUSE");
+        pauseBody = AddText(pause, "", 22f, PixelUI.Muted, 36f);
+        AddButton(pause, "REPRENDRE", ResumeFill, PixelUI.GoldBorder, PixelUI.ArrowIcon,
+            () => { if (match != null) match.SetPaused(false); });
+        AddButton(pause, "RÈGLES", PixelUI.SlateFill, PixelUI.WoodBorder, PixelUI.BookIcon, () => ShowRules(true));
+        AddButton(pause, "ABANDONNER", PixelUI.DangerFill, PixelUI.WoodBorder, PixelUI.FlameIcon, () =>
             AskConfirmation("Abandonner ? Votre adversaire remportera la partie.", () => { if (match != null) match.Forfeit(); }));
-        AddButton(pause, "Menu principal", buttonColor, () =>
+        AddButton(pause, "MENU PRINCIPAL", PixelUI.SlateFill, PixelUI.WoodBorder, PixelUI.HouseIcon, () =>
             AskConfirmation("Revenir au menu ? La partie en cours sera perdue.", () => { if (match != null) match.ReturnToMenu(); }));
 
         // Fin de partie
-        UnityEngine.UI.Image end = UIFactory.CreateImage("Game Over", transform, PixelUI.Night);
-        UIFactory.Stretch(end.rectTransform);
+        UnityEngine.UI.Image end = PixelUI.CreateBackdrop("Game Over", transform);
         gameOverScreen = end.gameObject;
         gameOver = gameOverScreen.AddComponent<GameOverScreen>();
 
         // Confirmation (au-dessus de tout)
-        RectTransform confirm = CreateScreen("Confirm", overlayColor, out confirmScreen, 0.32f, 0.3f);
-        confirmText = AddText(confirm, "", 26f, Color.white, -1f);
-        AddButton(confirm, "Oui", dangerButtonColor, () =>
+        RectTransform confirm = CreateScreen("Confirm", overlayColor, out confirmScreen, 620f, 330f);
+        AddTitle(confirm, null, "CONFIRMER");
+        confirmText = AddText(confirm, "", 24f, PixelUI.Parchment, -1f);
+        RectTransform choices = PixelLayout.Row(confirm, 20f);
+        choices.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 70f;
+        AddChoice(choices, "OUI", PixelUI.DangerFill, () =>
         {
             confirmScreen.SetActive(false);
             System.Action action = confirmAction;
             confirmAction = null;
             action?.Invoke();
         });
-        AddButton(confirm, "Non", buttonColor, () => confirmScreen.SetActive(false));
+        AddChoice(choices, "NON", PixelUI.SlateFill, () => confirmScreen.SetActive(false));
 
         rulesScreen.transform.SetAsLastSibling();
         confirmScreen.transform.SetAsLastSibling();
@@ -127,24 +127,23 @@ public class MatchScreens : MonoBehaviour
     }
 
     /// <summary>
-    /// Écran plein écran (fond qui bloque les clics) avec un panneau centré dont les marges
-    /// sont des fractions de l'écran : il s'adapte à toutes les tailles de fenêtre.
+    /// Écran plein écran (voile qui bloque les clics) avec un panneau encadré centré de taille fixe
+    /// (le Canvas s'adapte à la taille de la fenêtre).
     /// </summary>
-    private RectTransform CreateScreen(string name, Color background, out GameObject screen, float marginX, float marginY)
+    private RectTransform CreateScreen(string name, Color background, out GameObject screen, float width, float height)
     {
         UnityEngine.UI.Image backgroundImage = UIFactory.CreateImage(name, transform, background);
         UIFactory.Stretch(backgroundImage.rectTransform);
         screen = backgroundImage.gameObject;
 
-        UnityEngine.UI.Image panel = UIFactory.CreateImage("Panel", backgroundImage.transform, panelColor);
+        UnityEngine.UI.Image panel = PixelUI.CreateFrame("Panel", backgroundImage.transform, PixelUI.PanelFill, PixelUI.GoldBorder);
         RectTransform rect = panel.rectTransform;
-        rect.anchorMin = new Vector2(marginX, marginY);
-        rect.anchorMax = new Vector2(1f - marginX, 1f - marginY);
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        panel.gameObject.AddComponent<UnityEngine.UI.Outline>().effectColor = new Color(1f, 1f, 1f, 0.15f);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.sizeDelta = new Vector2(width, height);
+        rect.anchoredPosition = Vector2.zero;
 
         UnityEngine.UI.VerticalLayoutGroup column = panel.gameObject.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
-        column.padding = new RectOffset(36, 36, 28, 28);
+        column.padding = new RectOffset(48, 48, 36, 40);
         column.spacing = 14f;
         column.childAlignment = TextAnchor.UpperCenter;
         column.childControlWidth = true;
@@ -152,6 +151,17 @@ public class MatchScreens : MonoBehaviour
         column.childForceExpandWidth = true;
         column.childForceExpandHeight = false;
         return rect;
+    }
+
+    /// <summary>Titre doré du panneau, avec une icône facultative de chaque côté.</summary>
+    private static void AddTitle(RectTransform parent, string[] icon, string text)
+    {
+        RectTransform row = PixelLayout.Row(parent, 18f);
+        row.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 60f;
+        if (icon != null) PixelLayout.Icon(row, icon, PixelUI.Gold, 36f);
+        TextMeshProUGUI title = PixelUI.CreateTitle("Title", row, text, 44f, PixelUI.Gold);
+        UIFactory.SetSize(title, title.preferredWidth + 8f, 56f);
+        if (icon != null) PixelLayout.Icon(row, icon, PixelUI.Gold, 36f);
     }
 
     /// <summary>Texte du panneau ; une hauteur négative le laisse occuper la place restante.</summary>
@@ -175,22 +185,17 @@ public class MatchScreens : MonoBehaviour
         return label;
     }
 
-    private UnityEngine.UI.Button AddButton(RectTransform parent, string text, Color color, UnityEngine.Events.UnityAction onClick)
+    private static void AddButton(RectTransform parent, string text, Color fill, Color border, string[] icon,
+        UnityEngine.Events.UnityAction onClick)
     {
-        UnityEngine.UI.Image background = UIFactory.CreateImage(text + " Button", parent, color);
-        UIFactory.SetSize(background, -1f, 58f);
-        background.gameObject.AddComponent<UnityEngine.UI.Outline>().effectColor = new Color(0f, 0f, 0f, 0.5f);
-        UnityEngine.UI.Button button = background.gameObject.AddComponent<UnityEngine.UI.Button>();
-        button.targetGraphic = background;
-        button.onClick.AddListener(onClick);
+        PixelUI.CreateButton(parent, text, fill, border, icon, 70f, 30f, onClick);
+    }
 
-        TextMeshProUGUI label = UIFactory.CreateText("Label", background.transform, text, 24f, Color.white,
-            TextAlignmentOptions.Center, FontStyles.Bold);
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 14f;
-        label.fontSizeMax = 24f;
-        UIFactory.Stretch(label.rectTransform, 10f, 10f, 0f, 0f);
-        return button;
+    /// <summary>Bouton d'un choix Oui / Non, côte à côte.</summary>
+    private static void AddChoice(RectTransform row, string text, Color fill, UnityEngine.Events.UnityAction onClick)
+    {
+        UnityEngine.UI.Button button = PixelUI.CreateButton(row, text, fill, PixelUI.WoodBorder, null, 66f, 30f, onClick);
+        UIFactory.SetSize(button, 220f, 66f);
     }
 
     // ------------------------------------------------------------------
