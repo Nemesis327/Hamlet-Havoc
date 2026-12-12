@@ -30,6 +30,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Version fixe : « latest » casse la CI quand une release de game-ci/cli est publiée sans ses fichiers (v0.1.80)
+  GAME_CI_CLI: v0.1.79
+
 jobs:
   # Vérifications rapides du dépôt, sans licence Unity : tourne sur chaque push/PR.
   quality:
@@ -195,6 +199,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: ${{ env.GAME_CI_CLI }}
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Résultats des tests Unity
@@ -296,6 +301,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: ${{ env.GAME_CI_CLI }}
           targetPlatform: ${{ matrix.targetPlatform }}
           buildName: SAE-BUT3
           versioning: Semantic
