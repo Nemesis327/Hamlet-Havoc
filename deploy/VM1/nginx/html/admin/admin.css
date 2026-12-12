@@ -1,39 +1,58 @@
-:root {
-  color-scheme: light dark;
-  --fond: light-dark(#f4f5f0, #191c18); --carte: light-dark(#fff, #242923);
-  --texte: light-dark(#20261f, #e8ece4); --doux: light-dark(#5a6457, #a3ad9e); --trait: light-dark(#cdd3c8, #414a3f);
-  --accent: light-dark(#2f6b34, #8fce8f); --sur-accent: light-dark(#fff, #132013); --danger: light-dark(#a32020, #ff9d94);
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.5 system-ui, sans-serif; }
-header, main { max-width: 64rem; margin: auto; padding: 1rem; }
-header, nav, .actions { display: flex; align-items: center; gap: .75rem; }
-header { justify-content: space-between; }
-h1 { font-size: 1.25rem; margin: 0; }
-h1 span { color: var(--doux); font-weight: 400; }
-h2 { font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
-label { display: grid; gap: .25rem; font-size: .9rem; color: var(--doux); }
-input, button { font: inherit; color: var(--texte); background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; padding: .5rem .75rem; }
-input { width: 100%; }
-button { cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--accent); }
-button:disabled { opacity: .5; cursor: default; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.principal { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
-.danger { color: var(--danger); border-color: var(--danger); }
-#connexion { display: grid; gap: 1rem; max-width: 22rem; margin: 3rem auto; }
-#recherche { display: flex; align-items: end; gap: .75rem; }
-#recherche label { flex: 1; max-width: 26rem; }
-.defile { position: relative; overflow-x: auto; margin: 1rem 0; background: var(--carte); border: 1px solid var(--trait); border-radius: 6px; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-caption { text-align: left; padding: .6rem .75rem; color: var(--doux); }
-th, td { text-align: left; padding: .5rem .75rem; border-top: 1px solid var(--trait); white-space: nowrap; }
-th { color: var(--doux); font-size: .85rem; }
-[role=status] { padding: .6rem .75rem; border: 1px solid var(--accent); border-radius: 6px; margin: 0; overflow-wrap: anywhere; }
-[role=status].erreur { border-color: var(--danger); color: var(--danger); }
-dialog { width: min(32rem, calc(100vw - 2rem)); background: var(--fond); color: var(--texte); border: 1px solid var(--trait); border-radius: 8px; padding: 1.25rem; }
-dialog::backdrop { background: #0008; }
+body { min-height: 100svh; }
+body > header, main { width: min(72rem, 100% - 2rem); margin-inline: auto; }
+body > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: 1rem; }
+.marque { display: flex; align-items: center; gap: .7rem; min-height: 44px; font: 700 1.15rem/1.2 var(--titre); color: var(--or); text-decoration: none; }
+#session { display: flex; align-items: center; gap: 1rem; color: var(--doux); font-size: .9rem; }
+#quitter { white-space: nowrap; }
+main { padding-bottom: 3rem; }
+h1 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem); }
+
+label { display: grid; gap: .3rem; font-size: .9rem; color: var(--doux); }
+input { width: 100%; min-height: 44px; padding: .5rem .75rem; font: 1rem/1.4 system-ui, sans-serif; color: var(--parchemin);
+  background: var(--nuit); border: 2px solid #79839c; border-radius: 0; }
+input:focus-visible { outline-offset: 0; }
+input[aria-invalid=true] { border-color: var(--danger); }
+
+.message { padding: .7rem .9rem; background: var(--carte); border-left: 4px solid var(--vert); overflow-wrap: anywhere; }
+.message.erreur { border-color: var(--danger); color: var(--danger); }
+
+#connexion { display: grid; gap: 1.1rem; width: min(26rem, 100% - 8px); margin: clamp(1rem, 8vh, 5rem) auto; padding: clamp(1.25rem, 4vw, 2rem); }
+.aide { color: var(--doux); }
+
+.entete { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+#recherche { display: flex; align-items: end; gap: .75rem; flex: 0 1 28rem; }
+#recherche label { flex: 1; min-width: 0; }
+#comptes { display: grid; gap: 1.25rem; padding-top: 1rem; }
+#liste { transition: opacity .15s; }
+#liste[aria-busy=true] { opacity: .55; }
+tbody tr:hover { background: var(--carte); }
+td { overflow-wrap: anywhere; }
+td:last-child { text-align: right; width: 1%; white-space: nowrap; overflow-wrap: normal; }
+#pages { display: flex; align-items: center; gap: 1rem; }
+
+dialog { width: min(36rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); padding: clamp(1rem, 4vw, 1.6rem); border: 0; color: var(--parchemin); overflow: auto; overscroll-behavior: contain; }
+dialog.cadre { margin: auto; }
+dialog::backdrop { background: #0b0d12cc; }
+dialog h2 { font-size: 1.35rem; }
 #edition { display: grid; gap: 1rem; }
-fieldset { display: flex; flex-wrap: wrap; gap: .5rem; border: 1px solid var(--trait); border-radius: 6px; padding: .75rem; margin: 0; }
-.cache { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+#edition .entete { flex-wrap: nowrap; align-items: start; }
+#edition > .principal { justify-self: start; }
+#nouveauMdp { display: grid; gap: .6rem; padding: .9rem; background: var(--carte); border-left: 4px solid var(--or); }
+#nouveauMdp div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+#mdp { font: 1.2rem/1.4 ui-monospace, Consolas, monospace; user-select: all; overflow-wrap: anywhere; }
+#fiche h3 { margin-top: 1.75rem; font-size: 1.1rem; }
+#fiche ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+#fiche li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .7rem; border-top: 1px solid var(--joint); }
+#fiche li p { color: var(--doux); font-size: .95rem; }
+#fiche li .bouton { flex: none; min-width: 8.5rem; }
+#confirmation { width: min(28rem, 100vw - 2rem); }
+#confirmation form { display: grid; gap: 1rem; }
+#confirmation p { color: var(--doux); }
+.choix { display: flex; flex-wrap: wrap; justify-content: end; gap: .75rem; }
+
+/* Petit écran : l'email, l'id et la date se lisent dans la fiche */
+@media (max-width: 46rem) {
+  .large { display: none; }
+  th, td { padding-inline: .7rem; }
+  #recherche { flex-basis: 100%; }
+}
