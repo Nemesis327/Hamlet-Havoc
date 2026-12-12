@@ -26,14 +26,17 @@ Jeu vidéo multijoueur en ligne de création et attaque de village d’un autre 
 
 Les joueurs se connectent à leur compte et lancent une partie. Une fois leur adversaire trouvé par Matchmaking, ces deux joueurs se voient s’affronter dans une partie en plusieurs manches.
 
-**Version actuelle** : la partie se joue en 1 contre 1 **local, au tour par tour, sur la même machine**. Les comptes, le matchmaking et le jeu en ligne ne sont pas encore branchés au jeu. Un écran de transition cache le jeu entre les tours des deux joueurs.
+**Deux modes de jeu**, en 1 contre 1 :
 
-**Ordre d'une manche** : le joueur A construit puis recrute, ensuite le joueur B, puis A attaque, puis B attaque. Le joueur qui commence (A) change à chaque manche. Un joueur ne voit pas les choix secrets de l'autre : les bombes adverses sont cachées.
+- **En ligne** (bouton « EN LIGNE ») : avec un compte, contre un adversaire trouvé par le matchmaking. Les deux joueurs jouent chaque phase en même temps. Le serveur est sur le réseau de l'IUT.
+- **Local** (bouton « COMBAT ») : au tour par tour sur la même machine. Un écran de transition cache le jeu entre les tours des deux joueurs.
+
+**Ordre d'une manche en local** : le joueur A construit puis recrute, ensuite le joueur B, puis A attaque, puis B attaque. Le joueur qui commence (A) change à chaque manche. Un joueur ne voit pas les choix secrets de l'autre : les bombes adverses sont cachées.
 
 **1 manche = 3 phases (pour chaque joueur) :**
 
 1. **Construction** : placement des bâtiments sur la grille avec l'**argent** (gardé d'une manche à l'autre).
-2. **Préparation des troupes** : achat des troupes avec la **nourriture** sur un écran gris qui cache le village adverse (ration de la manche, perdue si elle n'est pas utilisée). Les troupes ne sont pas encore posées.
+2. **Préparation des troupes** : achat des troupes avec la **nourriture** sur un écran plein qui cache le village adverse (ration de la manche, perdue si elle n'est pas utilisée). Les troupes ne sont pas encore posées.
 3. **Attaque** (90 s) : le joueur pose ses troupes achetées où il veut, sauf à 3 cases ou moins d'un bâtiment (cases éclaircies), puis elles attaquent seules. L'attaque se termine plus tôt s'il ne reste ni troupe à poser ni troupe en vie.
 
 
@@ -46,7 +49,7 @@ Après les deux attaques (90 s chacune), le joueur qui a gagné le plus de **bad
 - 1 badge pour avoir détruit la Maison (bâtiment central) ;
 - 1 badge pour avoir tout détruit.
 
-Les remparts et les bombes ne comptent pas. À nombre de badges égal, le meilleur pourcentage de bâtiments détruits l'emporte. À pourcentage égal, c'est le plus rapide à l'atteindre. En cas d'égalité parfaite, la manche est rejouée : villages restaurés, argent restant gardé, même ration de nourriture, ni dotation ni bonus.
+Les remparts et les pièges ne comptent pas. À nombre de badges égal, le meilleur pourcentage de bâtiments détruits l'emporte. À pourcentage égal, c'est le plus rapide à l'atteindre. En cas d'égalité parfaite, la manche est rejouée : villages restaurés, argent restant gardé, même ration de nourriture, ni dotation ni bonus.
 
 Plus de ressources sont attribuées à chaque manche pour faire des villages plus grands et/ou plus sophistiqués.
 Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la partie.
@@ -55,14 +58,15 @@ Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la
 
 *Lancer le jeu :*
 
+- Sans Unity : télécharger la [dernière version](https://github.com/Nemesis327/Hamlet-Havoc/releases/latest) pour Windows ou Linux.
 - Dans Unity **6000.6.0f1** : ouvrir `Assets/Scenes/SampleScene.unity`, puis Play.
-- Version Windows : menu `SAE > Construire le jeu (Windows)`, puis lancer `Builds/Windows/SAE-BUT3.exe`.
+- Construire la version Windows : menu `SAE > Construire le jeu (Windows)`, puis lancer `Builds/Windows/SAE-BUT3.exe`.
 
 Commandes : clic gauche pour poser, clic droit pour annuler ou revendre, touches 1 à 9 pour choisir dans la barre, Entrée pour confirmer un écran de transition, Échap pour annuler ou mettre en pause.
 
 
 
-**Comment nous envisageons le projet :**
+**Organisation du projet :**
 
 *Partie dev :*
 
@@ -77,6 +81,8 @@ UI/UX
 
 • Calcul de parcours de graphes pour gérer le mouvement des unités (cibles prioritaires, cibles plus proches…)
 
+• Détails : [backend/README.md](backend/README.md)
+
 *Partie réseau :*
 
 • Jeu en ligne
@@ -87,5 +93,9 @@ UI/UX
 
 • Sécurisation du Matchmaking pour que personne ne puisse y interférer
 
-• Eventuellement : Création de divers types de matchmaking (partie rapide, privée, classée…)
+• Site web : accueil, classement et administration des comptes
+
+• Détails : [API](backend/api/README.md), [matchmaking](backend/matchmaking/README.md), [serveur VM1](deploy/VM1/README.md)
+
+• Éventuellement : création de divers types de matchmaking (partie rapide, privée, classée…)
 
