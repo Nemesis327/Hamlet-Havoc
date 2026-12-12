@@ -1,0 +1,49 @@
+.large { width: min(72rem, 100% - 2rem); margin-inline: auto; }
+section.large { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.intro { color: var(--doux); max-width: 62ch; margin-top: .6rem; }
+
+/* Scène d'attaque : à droite le village, à gauche l'herbe où se pose le panneau */
+.hero { background: #52883f url(scene.webp) right center / cover; border-bottom: 4px solid var(--bois); }
+.hero .large { display: grid; align-items: center; min-height: min(44rem, 86svh); padding-block: 2rem; }
+.panneau { display: grid; gap: 1.1rem; justify-items: start; width: min(27rem, 100% - 8px); padding: clamp(1.25rem, 3vw, 2rem); }
+.panneau h1 { font-size: clamp(2.3rem, 1.6rem + 3vw, 3.3rem); color: var(--or); }
+.panneau .accroche { font-size: 1.15rem; }
+.panneau .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.panneau small { color: var(--doux); font-size: .875rem; }
+#etat { display: flex; align-items: center; gap: .6rem; min-height: 1.6rem; font-size: .95rem; }
+#etat::before { content: ""; flex: none; width: 10px; height: 10px; background: var(--doux); }
+#etat.ok::before { background: var(--vert); }
+#etat.panne::before { background: var(--danger); }
+
+.phases { list-style: none; counter-reset: phase; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.phases li { counter-increment: phase; border-top: 4px solid var(--bois); padding-top: 1rem; }
+.phases h3::before { content: counter(phase) ". "; color: var(--or); }
+.phases p, .troupes p { color: var(--doux); margin-top: .35rem; }
+.victoire { margin-top: 2.25rem; max-width: 68ch; }
+
+.troupes { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: 2rem 2.5rem; }
+.troupes li { display: grid; grid-template-columns: 96px 1fr; gap: 1rem; align-items: center; }
+.troupes .portrait { width: 96px; height: 96px; object-fit: contain; }
+.troupes .caserne { display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--parchemin); }
+.caserne img { width: 32px; height: 32px; object-fit: contain; }
+
+.classement { margin-top: 1.5rem; max-width: 44rem; min-height: 8rem; }
+.classement td:nth-child(2) { overflow-wrap: anywhere; }
+#etatClassement { padding: 1.25rem 1rem; color: var(--doux); }
+
+footer { border-top: 4px solid var(--bois); background: var(--pierre); }
+footer .large { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding-block: 1.5rem; color: var(--doux); }
+footer a { display: inline-block; padding-block: .4rem; }
+
+@media (max-width: 72rem) {
+  /* Panneau au-dessus, scène en dessous : il ne cache ni les troupes ni le village */
+  .hero { background: none; }
+  .hero::after { content: ""; display: block; height: clamp(15rem, 36vw, 26rem); background: url(scene.webp) 94% center / cover; }
+  .hero .large { min-height: 0; padding-block: 1.25rem; }
+  .panneau { width: calc(100% - 8px); }
+}
+@media (max-width: 46rem) {
+  .phases { grid-template-columns: 1fr; gap: 1.5rem; }
+  th, td { padding-inline: .6rem; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
