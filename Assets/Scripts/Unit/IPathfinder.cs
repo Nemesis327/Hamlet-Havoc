@@ -19,6 +19,13 @@ public interface IPathfinder
     /// ou null s'il n'y en a aucun d'accessible.
     /// </summary>
     BuildingObject FindClosestBuildingByPath(UnitObject unit, bool defensesOnly);
+
+    /// <summary>
+    /// Quand aucun bâtiment n'est accessible (village fermé par des remparts) :
+    /// le rempart à casser, c'est-à-dire le premier sur le chemin qui en traverse le moins.
+    /// Null s'il y a un chemin libre ou aucun rempart à casser.
+    /// </summary>
+    BuildingObject FindWallToBreak(UnitObject unit);
 }
 
 /// <summary>Point d'accès au calcul de trajet actif dans la scène (null s'il n'y en a pas).</summary>

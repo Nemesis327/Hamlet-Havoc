@@ -63,8 +63,10 @@ public class FlowField
     /// isWalkable : vrai si une unité peut marcher sur la case (indices).
     /// sources : cases des cibles (l'emprise des bâtiments, même si elle n'est pas marchable).
     /// sourceIds : pour chaque source, un numéro (ex. index du bâtiment dans une liste).
+    /// extraCost (optionnel) : coût ajouté pour entrer sur une case (ex. un rempart à casser).
     /// </summary>
-    public void Compute(Func<int, int, bool> isWalkable, IList<Vector2Int> sources, IList<int> sourceIds)
+    public void Compute(Func<int, int, bool> isWalkable, IList<Vector2Int> sources, IList<int> sourceIds,
+                        Func<int, int, int> extraCost = null)
     {
         Reset();
         heap.Clear();
@@ -101,7 +103,8 @@ public class FlowField
                 if (!walkable[n]) continue;
                 if (!CanMove(cx, cy, d)) continue;
 
-                int newDistance = currentDistance + (d < 4 ? STRAIGHT_COST : DIAGONAL_COST);
+                int newDistance = currentDistance + (d < 4 ? STRAIGHT_COST : DIAGONAL_COST)
+                                  + (extraCost != null ? extraCost(nx, ny) : 0);
                 if (newDistance < distance[n])
                 {
                     distance[n] = newDistance;

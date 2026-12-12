@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections;
 using UnityEngine;
 
@@ -427,26 +427,50 @@ public abstract class UnitObject : Combattant
 
             case TargetType.Building:
             {
-                // Le plus proche EN MARCHE ; sinon à vol d'oiseau.
+                // Le plus proche EN MARCHE ; sinon le rempart qui bloque ; sinon à vol d'oiseau.
                 Combattant byPath = ClosestBuildingByPath(false);
-                return byPath != null ? byPath : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+                if (byPath != null)
+                    return byPath;
+
+                Combattant wall = WallToBreak();
+                return wall != null ? wall : FindClosestEnemy(IsMainTarget);
             }
             case TargetType.Defense:
             {
                 Combattant defense = ClosestBuildingByPath(true);
-                if (defense == null)
-                    defense = FindClosestEnemy(c => c is BuildingObject building && building.IsDefensive && !(c is TrapBuilding));
                 if (defense != null)
                     return defense;
 
                 Combattant any = ClosestBuildingByPath(false);
-                return any != null ? any : FindClosestEnemy(c => c.IsBuilding && !(c is TrapBuilding));
+                if (any != null)
+                    return any;
+
+                Combattant wall = WallToBreak();
+                if (wall != null)
+                    return wall;
+
+                defense = FindClosestEnemy(c => IsMainTarget(c) && c is BuildingObject building && building.IsDefensive);
+                return defense != null ? defense : FindClosestEnemy(IsMainTarget);
             }
 
             default:
                 return FindClosestEnemy(c =>
-                    !(c is TrapBuilding));
+                    !(c is TrapBuilding) &&
+                    !(c is WallBuilding));
         }
+    }
+
+    /// <summary>Bâtiment visé normalement : ni piège (invisible), ni rempart (on le contourne).</summary>
+    private static bool IsMainTarget(Combattant c)
+    {
+        return c.IsBuilding && !(c is TrapBuilding) && !(c is WallBuilding);
+    }
+
+    /// <summary>Rempart à casser quand aucun bâtiment n'est accessible (null sans calcul de trajet).</summary>
+    private Combattant WallToBreak()
+    {
+        IPathfinder pathfinder = PathfinderLocator.Current;
+        return pathfinder != null ? pathfinder.FindWallToBreak(this) : null;
     }
 
     /// <summary>Bâtiment ennemi le plus proche en distance de marche (null sans calcul de trajet).</summary>
