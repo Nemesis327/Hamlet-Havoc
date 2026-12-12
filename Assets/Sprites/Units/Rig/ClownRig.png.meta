@@ -1,0 +1,293 @@
+fileFormatVersion: 2
+guid: 7c19f51b80ac1e54ea033041f4b8eef1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1126675138812343877
+    second: ClownRig_0
+  - first:
+      213: -4060497910227973097
+    second: ClownRig_1
+  - first:
+      213: 6307802922022278896
+    second: ClownRig_2
+  - first:
+      213: -1920867763926017521
+    second: ClownRig_3
+  - first:
+      213: -999041122670454881
+    second: ClownRig_4
+  - first:
+      213: 311183188140758137
+    second: ClownRig_5
+  - first:
+      213: -7696566181886757305
+    second: ClownRig_6
+  - first:
+      213: -5545018151344266665
+    second: ClownRig_7
+  - first:
+      213: -6536433889685394374
+    second: ClownRig_8
+  - first:
+      213: -2303009499702487956
+    second: ClownRig_9
+  - first:
+      213: -9165466540951265905
+    second: ClownRig_10
+  - first:
+      213: -7894577279816753544
+    second: ClownRig_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Clown_Weapon
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 292
+        width: 124
+        height: 168
+      alignment: 9
+      pivot: {x: 0, y: 0.42261904}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d414ae1e1de68584cbea9967182e3bf1
+      internalID: 613276693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Clown_FrontLeg
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 339
+        width: 148
+        height: 121
+      alignment: 9
+      pivot: {x: 0.8581081, y: 0.88429755}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24222862957e9684cb0d895342855bbf
+      internalID: 1641673979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Clown_BackLeg
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 347
+        width: 122
+        height: 113
+      alignment: 9
+      pivot: {x: 0.3114754, y: 0.94690263}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9118124fce32c5944aafbefd673feced
+      internalID: -147599477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Clown_Cape
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 367
+        width: 157
+        height: 93
+      alignment: 9
+      pivot: {x: 0.84713376, y: 0.24731183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3d571f58e984e94eb6a54710d4f95e0
+      internalID: 1138147320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Clown_Body
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 119
+        width: 266
+        height: 341
+      alignment: 9
+      pivot: {x: 0.59398496, y: 0.3431085}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89ccf623361ed1746926f3399ec72c78
+      internalID: -934107108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Clown_Halo
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 4
+        width: 456
+        height: 456
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54780baec7b9af54fa2eff6170a6d291
+      internalID: -1988590343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: dbb25123691a7974d9a6f391550c44db
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Clown_BackLeg: -147599477
+      Clown_Body: -934107108
+      Clown_Cape: 1138147320
+      Clown_FrontLeg: 1641673979
+      Clown_Halo: -1988590343
+      Clown_Weapon: 613276693
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

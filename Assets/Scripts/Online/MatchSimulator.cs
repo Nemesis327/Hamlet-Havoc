@@ -153,24 +153,24 @@ public class MatchSimulator
     // Armée
     // ------------------------------------------------------------------
 
-    /// <summary>Vérifie l'armée achetée : unités connues, débloquées par les arènes du village, coût couvert par la nourriture.</summary>
+    /// <summary>Vérifie l'armée achetée : unités connues, débloquées par les bâtiments de troupe du village, coût couvert par la nourriture.</summary>
     public ResultatArmee Army(DemandeArmee request)
     {
         string[] names = request.unites ?? new string[0];
         if (names.Length > MaxUnits) return new ResultatArmee { ok = false, raison = "Trop de troupes (" + MaxUnits + " au plus)." };
 
-        int arenas = 0;
+        var trainingBuildings = new HashSet<string>();
         if (request.village != null && request.village.buildings != null)
             foreach (VillageBuildingData entry in request.village.buildings)
-                if (entry != null && Building(entry.prefabName) is ArenaBuilding) arenas++;
+                if (entry != null && Building(entry.prefabName) is TrainingBuilding training) trainingBuildings.Add(training.GetName());
 
         int cost = 0;
         foreach (string name in names)
         {
             UnitObject prefab = Unit(name);
             if (prefab == null) return new ResultatArmee { ok = false, raison = "Unité inconnue : « " + name + " »." };
-            if (!prefab.IsUnlockedWith(arenas))
-                return new ResultatArmee { ok = false, raison = "« " + VillageSerializer.CleanName(prefab.name) + " » nécessite " + prefab.ArenaRequirement + "." };
+            if (!prefab.IsUnlockedBy(trainingBuildings))
+                return new ResultatArmee { ok = false, raison = "« " + VillageSerializer.CleanName(prefab.name) + " » nécessite le bâtiment « " + prefab.RequiredBuilding + " »." };
             cost += prefab.GetPrice();
         }
         if (cost > request.nourriture)

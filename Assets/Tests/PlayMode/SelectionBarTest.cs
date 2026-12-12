@@ -17,6 +17,7 @@ public class SelectionBarTest
     private WallBuilding wall;
     private TrapBuilding bomb;
     private BaseBuilding farm;
+    private TrainingBuilding dojo;
     private Paladin paladin;
 
     [UnitySetUp]
@@ -34,12 +35,14 @@ public class SelectionBarTest
         wall = Create<WallBuilding>("Rempart");
         bomb = Create<TrapBuilding>("Bombe");
         farm = Create<BaseBuilding>("Ferme");
+        // Un onglet vide est caché : il faut un bâtiment de troupe pour l'onglet « Casernes ».
+        dojo = Create<TrainingBuilding>("Dojo");
         paladin = Create<Paladin>("Paladin");
 
         barObject = new GameObject("Bar", typeof(RectTransform), typeof(Canvas));
         barObject.SetActive(false);
         bar = barObject.AddComponent<SelectionBar>();
-        SetField("buildingPrefabs", new BuildingObject[] { cannon, bomb, wall, farm });
+        SetField("buildingPrefabs", new BuildingObject[] { cannon, bomb, wall, farm, dojo });
         SetField("unitPrefabs", new UnitObject[] { paladin });
         barObject.SetActive(true);
         yield return null;

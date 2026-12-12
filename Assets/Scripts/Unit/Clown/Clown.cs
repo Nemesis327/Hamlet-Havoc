@@ -133,4 +133,12 @@ public class Clown : UnitObject
 
         base.Die();
     }
+
+    public override void FillPassives(List<InfoLine> passives)
+    {
+        if (bombePrefab != null)
+            passives.Add(InfoLine.Passive(InfoIcon.Bomb, "Bombes qui explosent en zone", InfoLine.Number(bombePrefab.ExplosionRadius) + " cases"));
+        passives.Add(InfoLine.Passive(InfoIcon.Taunt, "Attire les ennemis proches", InfoLine.Seconds(tauntDuration)));
+        base.FillPassives(passives);
+    }
 }
