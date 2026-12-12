@@ -98,6 +98,39 @@ public class PathfindingTest
     }
 
     [Test]
+    public void FlowField_CoutSupplementaireTraverseLeMur()
+    {
+        // Le mur complet devient traversable, mais chaque case de mur coûte 100.
+        var field = new FlowField(10, 10);
+        field.Compute((x, y) => true, new[] { new Vector2Int(8, 0) }, new[] { 0 },
+                      (x, y) => x == 5 ? 100 : 0);
+        Assert.AreEqual(8 * FlowField.STRAIGHT_COST + 100, field.GetDistance(0, 0));
+    }
+
+    [Test]
+    public void FlowField_PrefereLeMoinsDeRemparts()
+    {
+        // Rempart en x = 5 sur toute la hauteur, doublé en x = 6 sous y = 5 :
+        // le chemin doit passer par le haut, où il n'y a qu'une épaisseur.
+        Func<int, int, bool> isWall = (x, y) => x == 5 || (x == 6 && y < 5);
+        var field = new FlowField(10, 10);
+        field.Compute((x, y) => true, new[] { new Vector2Int(9, 2) }, new[] { 0 },
+                      (x, y) => isWall(x, y) ? 100 : 0);
+
+        Vector2Int cell = new Vector2Int(0, 2);
+        int wallsCrossed = 0;
+        bool reached = false;
+        for (int step = 0; step < 100 && !reached; step++)
+        {
+            Assert.IsTrue(field.TryGetNextCell(cell.x, cell.y, out Vector2Int next, out reached));
+            if (isWall(next.x, next.y)) wallsCrossed++;
+            cell = next;
+        }
+        Assert.IsTrue(reached);
+        Assert.AreEqual(1, wallsCrossed);
+    }
+
+    [Test]
     public void AStar_PasDeChemin()
     {
         var aStar = new AStar(10, 10);

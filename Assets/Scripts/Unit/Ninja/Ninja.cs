@@ -68,7 +68,8 @@ public class Ninja : UnitObject
 
         return FindClosestEnemy(c =>
             c.IsBuilding &&
-            !(c is TrapBuilding));
+            !(c is TrapBuilding) &&
+            !(c is WallBuilding));
     }
 
     protected override void Attack(Combattant attackTarget)
