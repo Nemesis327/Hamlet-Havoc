@@ -10,7 +10,8 @@ public sealed record Parametres(
     string DbHost, int DbPort, string DbName, string DbUser, string DbPassword,
     string RedisEndpoint, string RedisPassword,
     byte[] JwtSecret, string JwtIssuer, string JwtAudience,
-    TimeSpan DureeAcces, TimeSpan DureeRefresh)
+    TimeSpan DureeAcces, TimeSpan DureeRefresh,
+    IReadOnlySet<long> Admins)
 {
     public static Parametres Charger(IConfiguration c)
     {
@@ -30,7 +31,10 @@ public sealed record Parametres(
             JwtIssuer: c["Jwt:Issuer"] ?? "sae-but3-api",
             JwtAudience: c["Jwt:Audience"] ?? "sae-but3",
             DureeAcces: TimeSpan.FromMinutes(int.Parse(c["Jwt:AccessMinutes"] ?? "15")),
-            DureeRefresh: TimeSpan.FromDays(int.Parse(c["Jwt:RefreshDays"] ?? "7")));
+            DureeRefresh: TimeSpan.FromDays(int.Parse(c["Jwt:RefreshDays"] ?? "7")),
+            // Ids de joueurs séparés par des virgules ; vide = administration fermée à tous
+            Admins: (c["Admin:Joueurs"] ?? "").Split(',')
+                .Select(x => long.TryParse(x, out var id) ? id : 0).Where(id => id > 0).ToHashSet());
     }
 
     /// <summary>Lit "Cle" ou, à défaut, le fichier désigné par "CleFile".</summary>
@@ -46,5 +50,5 @@ public sealed record Parametres(
 
     // Les secrets ne doivent jamais apparaître dans les journaux
     public override string ToString() =>
-        $"Db={DbUser}@{DbHost}:{DbPort}/{DbName} Redis={RedisEndpoint} Jwt={JwtIssuer}/{JwtAudience}";
+        $"Db={DbUser}@{DbHost}:{DbPort}/{DbName} Redis={RedisEndpoint} Jwt={JwtIssuer}/{JwtAudience} Admins=[{string.Join(',', Admins)}]";
 }

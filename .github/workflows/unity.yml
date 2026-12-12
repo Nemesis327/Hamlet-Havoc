@@ -195,6 +195,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.78 # fixe : « latest » casse la CI quand une release sort sans ses fichiers (v0.1.80)
           testMode: all
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Résultats des tests Unity
@@ -296,6 +297,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.78 # fixe : « latest » casse la CI quand une release sort sans ses fichiers (v0.1.80)
           targetPlatform: ${{ matrix.targetPlatform }}
           buildName: SAE-BUT3
           versioning: Semantic
