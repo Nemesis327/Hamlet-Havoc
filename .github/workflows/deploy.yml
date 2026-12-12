@@ -30,7 +30,8 @@ env:
 
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # 'push' : une PR venue d'une branche v* (fork compris) ne doit pas redéployer
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: [self-hosted, vm1]
     environment: production
     timeout-minutes: 15
