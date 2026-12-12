@@ -57,7 +57,11 @@ builder.Services
         o.MapInboundClaims = false;           // garder "sub" et "pseudo" tels quels
         o.TokenValidationParameters = new ServiceJetons(p).Validation();
     });
-builder.Services.AddAuthorization();
+// Admin : connecté avec son mot de passe (claim absent des jetons issus d'un refresh) ET toujours dans la liste
+builder.Services.AddAuthorization(o => o.AddPolicy(AdminEndpoints.Politique, a => a
+    .RequireClaim("admin", "true")
+    // Évaluée même sans jeton : "sub" peut manquer
+    .RequireAssertion(c => long.TryParse(c.User.FindFirst("sub")?.Value, out var id) && p.Admins.Contains(id))));
 
 // Corps de requête limité (nginx limite déjà à 1 Mo)
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = 64 * 1024);
@@ -88,6 +92,7 @@ app.MapGet("/api/health", async (DepotJoueurs depot, IConnectionMultiplexer redi
 
 app.MapAuth();
 app.MapJoueurs();
+app.MapAdmin();
 
 app.Run();
 return 0;
