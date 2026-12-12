@@ -1,0 +1,3 @@
+# VM1 se déploie sans Git LFS : ces images doivent être versionnées normalement
+*.webp -filter -diff -merge -text
+*.png  -filter -diff -merge -text
