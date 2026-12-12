@@ -26,6 +26,7 @@ concurrency:
 
 env:
   COMPOSE_FILE: deploy/VM1/compose.yml
+  ADMIN_JOUEURS: ${{ vars.ADMIN_JOUEURS }} # ids des joueurs administrateurs, ex. "1,4"
 
 jobs:
   deploy:
