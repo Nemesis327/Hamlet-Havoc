@@ -16,6 +16,7 @@ rôle limité `serveur_jeu`. Redis (VM2) : refresh tokens et verrouillage après
 | GET  | `/api/joueurs/moi` | oui | Profil : id, pseudo, email, mmr, date de création |
 | GET  | `/api/classement?limite=50` | — | Vue `v_classement` |
 | GET  | `/api/catalogue` | — | Vue `v_catalogue_json` (stats des unités et bâtiments) |
+| — | `/api/admin/…` | admin | Gestion des comptes, voir ci-dessous |
 
 Réponse de connexion :
 ```json
@@ -37,11 +38,34 @@ Erreurs : `{ "erreur": "code", "message": "texte en français" }`.
 | Base de données | Rôle `serveur_jeu` (pas de DELETE sur `joueur`, catalogue en lecture seule), requêtes paramétrées |
 | Conteneur | Utilisateur non root, système de fichiers en lecture seule, aucun port publié |
 
+## Administration des comptes
+
+Page : `https://10.1.136.46/admin/` (fichiers dans `deploy/VM1/nginx/html/admin/`). On s'y connecte avec son compte de jeu.
+
+Les administrateurs sont les ids de joueurs de la variable GitHub `ADMIN_JOUEURS` (ex. `1,4`), transmise par `deploy.yml`.
+Elle est vide par défaut : personne n'a accès. Après l'avoir changée, relancer le workflow « Deploy VM1 ».
+L'id d'un joueur est visible dans `/api/classement` (`joueurId`).
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET    | `/api/admin/joueurs?recherche=&page=1` | Comptes, 25 par page |
+| PUT    | `/api/admin/joueurs/{id}` | `{pseudo, email, mmr}` |
+| POST   | `/api/admin/joueurs/{id}/mot-de-passe` | Nouveau mot de passe aléatoire, montré une seule fois ; sessions révoquées |
+| POST   | `/api/admin/joueurs/{id}/deconnexion` | Révoque toutes les sessions |
+| POST   | `/api/admin/joueurs/{id}/deblocage` | Lève le blocage après 5 échecs |
+| DELETE | `/api/admin/joueurs/{id}` | Anonymise le compte (définitif), les parties restent |
+
+- Le droit d'administration n'est donné que par une connexion avec mot de passe, jamais par un refresh token :
+  la session gardée par le jeu ne suffit pas. Il dure 15 min, puis il faut se reconnecter.
+- Le compte d'un administrateur ne peut être modifié que par lui-même, et ne peut pas être supprimé.
+- Un joueur déconnecté ou supprimé garde son jeton d'accès jusqu'à son expiration (15 min au plus).
+- Chaque action est écrite dans les journaux de `sae-api` avec l'id de l'administrateur.
+
 ## Configuration (variables d'environnement)
 
 `Db__Host`, `Db__Port`, `Db__Database`, `Db__Username`, `Db__PasswordFile`,
 `Redis__Endpoint`, `Redis__PasswordFile`, `Jwt__SecretFile` (≥ 32 caractères),
-`Jwt__AccessMinutes` (15), `Jwt__RefreshDays` (7). En local, `Db__Password`, `Redis__Password`
+`Jwt__AccessMinutes` (15), `Jwt__RefreshDays` (7), `Admin__Joueurs` (ids des administrateurs). En local, `Db__Password`, `Redis__Password`
 et `Jwt__Secret` peuvent remplacer les fichiers.
 
 ## Lancer en local (PC de développement)
@@ -57,6 +81,8 @@ dotnet run
 ```bash
 bash backend/api/tests/smoke.sh        # 18 vérifications à travers nginx et TLS
 ```
+
+`tests/admin.sh` teste l'administration, aussi sur une pile jetable.
 
 `tests/securite.sh` teste la concurrence et les contournements (blocage, rejeu de jeton, limite nginx).
 À lancer sur une pile jetable, jamais en production : il bloque des comptes.
