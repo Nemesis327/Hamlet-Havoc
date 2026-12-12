@@ -40,6 +40,7 @@ services:
       Redis__Endpoint: 10.1.136.61:6379
       Redis__PasswordFile: /run/secrets/redis_password
       Jwt__SecretFile: /run/secrets/jwt_secret
+      Admin__Joueurs: ${ADMIN_JOUEURS:-}     # ids des administrateurs (/admin/), variable GitHub ; vide = personne
     secrets: [db_password, redis_password, jwt_secret]
     expose: ["8080"]                         # joignable uniquement par nginx, réseau sae-app
     networks: [sae-app]

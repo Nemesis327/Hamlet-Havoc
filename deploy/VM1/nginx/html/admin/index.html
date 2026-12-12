@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hamlet Havoc : administration</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Hamlet Havoc <span>Administration</span></h1>
+    <button id="quitter" type="button" hidden>Se déconnecter</button>
+  </header>
+  <main>
+    <p id="message" role="status" hidden></p>
+
+    <form id="connexion">
+      <h2>Connexion</h2>
+      <label>Pseudo ou email <input name="identifiant" autocomplete="username" required maxlength="255"></label>
+      <label>Mot de passe <input name="motDePasse" type="password" autocomplete="current-password" required maxlength="128"></label>
+      <button class="principal">Se connecter</button>
+    </form>
+
+    <section id="comptes" hidden>
+      <form id="recherche" role="search">
+        <label>Rechercher un pseudo ou un email <input name="recherche" type="search" maxlength="255"></label>
+        <button>Rechercher</button>
+      </form>
+      <div class="defile">
+        <table>
+          <caption id="total"></caption>
+          <thead><tr><th>Id</th><th>Pseudo</th><th>Email</th><th>MMR</th><th>Créé le</th><th><span class="cache">Action</span></th></tr></thead>
+          <tbody id="lignes"></tbody>
+        </table>
+      </div>
+      <nav aria-label="Pages">
+        <button id="precedent" type="button">Précédent</button>
+        <span id="page"></span>
+        <button id="suivant" type="button">Suivant</button>
+      </nav>
+    </section>
+  </main>
+
+  <dialog id="fiche" aria-labelledby="titre">
+    <form id="edition">
+      <h2 id="titre"></h2>
+      <p id="messageFiche" role="status" hidden></p>
+      <label>Pseudo <input name="pseudo" required minlength="3" maxlength="32"></label>
+      <label>Email <input name="email" type="email" required maxlength="255"></label>
+      <label>MMR <input name="mmr" type="number" required min="0" max="2147483647" step="1"></label>
+      <div class="actions">
+        <button class="principal">Enregistrer</button>
+        <button id="fermer" type="button">Fermer</button>
+      </div>
+      <fieldset>
+        <legend>Accès au compte</legend>
+        <button type="button" data-action="deblocage">Débloquer la connexion</button>
+        <button type="button" data-action="deconnexion">Déconnecter partout</button>
+        <button type="button" data-action="mot-de-passe">Nouveau mot de passe</button>
+        <button type="button" data-action="supprimer" class="danger">Supprimer le compte</button>
+      </fieldset>
+    </form>
+  </dialog>
+</body>
+</html>

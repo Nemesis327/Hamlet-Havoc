@@ -16,13 +16,14 @@ public sealed class DepotJoueurs(DbDataSource db)
     public enum Conflit { Aucun, Pseudo, Email }
 
     /// <summary>Pseudo comparé sans tenir compte de la casse : « Noa » et « noa » ne peuvent pas coexister.</summary>
-    public async Task<Conflit> Existe(string pseudo, string email)
+    public async Task<Conflit> Existe(string pseudo, string email, long saufId = 0)
     {
         await using var cmd = db.CreateCommand(
-            "SELECT exists(SELECT 1 FROM joueur WHERE lower(pseudo) = lower($1)), " +
-            "       exists(SELECT 1 FROM joueur WHERE email = $2)");
+            "SELECT exists(SELECT 1 FROM joueur WHERE lower(pseudo) = lower($1) AND id <> $3), " +
+            "       exists(SELECT 1 FROM joueur WHERE email = $2 AND id <> $3)");
         cmd.Parameters.Add(Param(cmd, pseudo));
         cmd.Parameters.Add(Param(cmd, email));
+        cmd.Parameters.Add(Param(cmd, saufId));
         await using var r = await cmd.ExecuteReaderAsync();
         await r.ReadAsync();
         return r.GetBoolean(0) ? Conflit.Pseudo : r.GetBoolean(1) ? Conflit.Email : Conflit.Aucun;
@@ -73,6 +74,61 @@ public sealed class DepotJoueurs(DbDataSource db)
         cmd.Parameters.Add(Param(cmd, hashMdp));
         await cmd.ExecuteNonQueryAsync();
     }
+
+    // ------------------------------------------------------- administration
+
+    /// <summary>Empreinte d'un compte supprimé : aucun mot de passe ne peut lui correspondre.</summary>
+    private const string HashSupprime = "!";
+
+    /// <summary>Une page de comptes, du plus récent au plus ancien, et le nombre total de résultats.</summary>
+    public async Task<(long Total, List<Joueur> Joueurs)> Lister(string recherche, int page, int taille)
+    {
+        const string filtre = "FROM joueur WHERE hash_mdp <> $1 " +
+            "AND (strpos(lower(pseudo), lower($2)) > 0 OR strpos(email, lower($2)) > 0)";
+        await using var total = db.CreateCommand("SELECT count(*) " + filtre);
+        total.Parameters.Add(Param(total, HashSupprime));
+        total.Parameters.Add(Param(total, recherche));
+        var nombre = (long)(await total.ExecuteScalarAsync())!;
+
+        await using var cmd = db.CreateCommand($"SELECT {Colonnes} {filtre} ORDER BY id DESC LIMIT $3 OFFSET $4");
+        cmd.Parameters.Add(Param(cmd, HashSupprime));
+        cmd.Parameters.Add(Param(cmd, recherche));
+        cmd.Parameters.Add(Param(cmd, taille));
+        cmd.Parameters.Add(Param(cmd, (page - 1L) * taille));
+        await using var r = await cmd.ExecuteReaderAsync();
+        var joueurs = new List<Joueur>();
+        while (await r.ReadAsync()) joueurs.Add(Lire(r));
+        return (nombre, joueurs);
+    }
+
+    /// <summary>False si le pseudo ou l'email a été pris entre-temps.</summary>
+    public async Task<bool> Modifier(long id, string pseudo, string email, int mmr)
+    {
+        await using var cmd = db.CreateCommand("UPDATE joueur SET pseudo = $2, email = $3, mmr = $4 WHERE id = $1");
+        cmd.Parameters.Add(Param(cmd, id));
+        cmd.Parameters.Add(Param(cmd, pseudo));
+        cmd.Parameters.Add(Param(cmd, email));
+        cmd.Parameters.Add(Param(cmd, mmr));
+        try { await cmd.ExecuteNonQueryAsync(); return true; }
+        catch (DbException e) when (e.SqlState == "23505") { return false; }
+    }
+
+    /// <summary>
+    /// Suppression par anonymisation : serveur_jeu n'a pas le droit DELETE et les parties jouées référencent le joueur.
+    /// </summary>
+    public async Task Anonymiser(long id)
+    {
+        var nom = $"supprime-{id}-{Guid.NewGuid().ToString("N")[..6]}";
+        await using var cmd = db.CreateCommand(
+            "UPDATE joueur SET pseudo = $2, email = $3, hash_mdp = $4, mmr = 0 WHERE id = $1");
+        cmd.Parameters.Add(Param(cmd, id));
+        cmd.Parameters.Add(Param(cmd, nom));
+        cmd.Parameters.Add(Param(cmd, nom + "@supprime.invalid"));
+        cmd.Parameters.Add(Param(cmd, HashSupprime));
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    public static bool EstSupprime(Joueur j) => j.HashMdp == HashSupprime;
 
     public async Task<List<LigneClassement>> Classement(int limite)
     {
