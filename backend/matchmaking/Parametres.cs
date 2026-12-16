@@ -7,7 +7,7 @@ namespace SaeMatchmaking;
 /// </summary>
 public sealed record Parametres(
     byte[] JwtSecret, string JwtIssuer, string JwtAudience,
-    Uri SimulateurUrl,
+    Uri SimulateurUrl, Uri ApiUrl,
     TimeSpan Construction, TimeSpan Armee, TimeSpan Attaque, TimeSpan Poses,
     TimeSpan Marge, TimeSpan Reconnexion, TimeSpan DelaiAuth,
     int MancheGagnantes)
@@ -23,6 +23,7 @@ public sealed record Parametres(
             JwtIssuer: c["Jwt:Issuer"] ?? "sae-but3-api",
             JwtAudience: c["Jwt:Audience"] ?? "sae-but3",
             SimulateurUrl: new Uri(c["Simulateur:Url"] ?? "http://simulateur:8082/"),
+            ApiUrl: new Uri(c["Api:Url"] ?? "http://api:8080/"),             // parties classées
             Construction: Secondes(c, "Durees:Construction", 60),
             Armee: Secondes(c, "Durees:Armee", 30),
             Attaque: Secondes(c, "Durees:Attaque", 90),
@@ -48,5 +49,5 @@ public sealed record Parametres(
 
     // Le secret ne doit jamais apparaître dans les journaux
     public override string ToString() =>
-        $"Jwt={JwtIssuer}/{JwtAudience} Simulateur={SimulateurUrl} Durées={Construction.TotalSeconds}/{Armee.TotalSeconds}/{Attaque.TotalSeconds}s";
+        $"Jwt={JwtIssuer}/{JwtAudience} Simulateur={SimulateurUrl} Api={ApiUrl} Durées={Construction.TotalSeconds}/{Armee.TotalSeconds}/{Attaque.TotalSeconds}s";
 }

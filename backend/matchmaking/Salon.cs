@@ -8,9 +8,11 @@ namespace SaeMatchmaking;
 /// <summary>
 /// Accueil des joueurs : authentification, file d'attente, création des parties, reconnexion.
 /// Une seule session par compte : une nouvelle connexion remplace l'ancienne (c'est ainsi qu'on revient).
+/// Deux files : partie classée (change le MMR) ou amicale ; elles ne se mélangent jamais.
+/// shortcut: appariement dans l'ordre d'arrivée, sans tenir compte du MMR ; écarts de niveau si les joueurs deviennent nombreux.
 /// shortcut: file et parties en mémoire, une seule instance du service ; passer à Redis pour en lancer plusieurs.
 /// </summary>
-public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory journaux)
+public sealed class Salon(Parametres p, ISimulateur simulateur, IResultats resultats, ILoggerFactory journaux)
 {
     private readonly ILogger log = journaux.CreateLogger<Salon>();
     private readonly JsonWebTokenHandler jetons = new();
@@ -25,7 +27,8 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
 
     private readonly Lock verrou = new();
     private readonly Dictionary<long, Session> sessions = [];
-    private readonly List<Session> file = [];
+    private readonly List<Session> fileAmicale = [];
+    private readonly List<Session> fileClassee = [];
     private readonly Dictionary<long, Partie> parties = [];
 
     /// <summary>Nombre de parties en cours (supervision et tests).</summary>
@@ -42,7 +45,7 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
         {
             sessions.TryGetValue(session.JoueurId, out ancienne);
             sessions[session.JoueurId] = session;
-            if (ancienne is not null) file.Remove(ancienne);
+            if (ancienne is not null) QuitterFiles(ancienne);
             parties.TryGetValue(session.JoueurId, out partie);
         }
         if (ancienne is not null)
@@ -61,9 +64,12 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
                     ? t.GetString()! : "";
                 switch (type)
                 {
-                    case "chercher": await Chercher(session); break;
+                    case "chercher":
+                        // Sans mode (jeu antérieur à 1.4.0) : partie amicale
+                        await Chercher(session, Texte(doc.RootElement, "mode") == "classee");
+                        break;
                     case "annuler":
-                        lock (verrou) file.Remove(session);
+                        lock (verrou) QuitterFiles(session);
                         await session.Envoyer(new { type = "file_quittee" });
                         break;
                     default:
@@ -81,7 +87,7 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
             Partie? courante = null;
             lock (verrou)
             {
-                file.Remove(session);
+                QuitterFiles(session);
                 if (sessions.TryGetValue(session.JoueurId, out var s) && s == session)
                 {
                     sessions.Remove(session.JoueurId);
@@ -139,7 +145,14 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
     private static string? Texte(JsonElement e, string nom) =>
         e.TryGetProperty(nom, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
-    private async Task Chercher(Session session)
+    /// <summary>À appeler sous le verrou.</summary>
+    private void QuitterFiles(Session s)
+    {
+        fileAmicale.Remove(s);
+        fileClassee.Remove(s);
+    }
+
+    private async Task Chercher(Session session, bool classee)
     {
         // Argent de départ lu avant l'appariement : apparier et inscrire la partie se font ensuite d'un seul bloc
         // sous le verrou, sans attente entre les deux (sinon l'adversaire, sorti de la file mais pas encore en
@@ -159,14 +172,16 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
         lock (verrou)
         {
             dejaEnPartie = parties.ContainsKey(session.JoueurId);
+            var file = classee ? fileClassee : fileAmicale;
             if (!dejaEnPartie && !file.Contains(session))
             {
+                QuitterFiles(session);   // déjà dans l'autre file : il change de mode
                 adversaire = file.FirstOrDefault();
                 if (adversaire is null) file.Add(session);
                 else
                 {
                     file.Remove(adversaire);
-                    partie = new Partie(adversaire, session, info.ArgentDepart, p, simulateur, Terminer,
+                    partie = new Partie(adversaire, session, info.ArgentDepart, classee, p, simulateur, resultats, Terminer,
                         journaux.CreateLogger<Partie>());
                     parties[adversaire.JoueurId] = partie;
                     parties[session.JoueurId] = partie;
@@ -175,9 +190,9 @@ public sealed class Salon(Parametres p, ISimulateur simulateur, ILoggerFactory j
         }
 
         if (dejaEnPartie) { await session.Erreur("deja_en_partie", "Vous êtes déjà dans une partie."); return; }
-        if (partie is null) { await session.Envoyer(new { type = "en_file" }); return; }
+        if (partie is null) { await session.Envoyer(new { type = "en_file", mode = classee ? "classee" : "amicale" }); return; }
 
-        log.LogInformation("Partie créée : {J1} contre {J2}", adversaire!.JoueurId, session.JoueurId);
+        log.LogInformation("Partie {Mode} créée : {J1} contre {J2}", classee ? "classée" : "amicale", adversaire!.JoueurId, session.JoueurId);
         partie.Demarrer();
     }
 

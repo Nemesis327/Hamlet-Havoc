@@ -17,6 +17,7 @@ public sealed class PartieTests : IDisposable
 {
     internal const string Secret = "secret-de-test-assez-long-pour-hs256-0123456789";
     private readonly FauxSimulateur simulateur = new();
+    private readonly FauxResultats resultats = new();
     private readonly WebApplicationFactory<Program> usine;
 
     public PartieTests()
@@ -32,7 +33,11 @@ public sealed class PartieTests : IDisposable
             b.UseSetting("Durees:Marge", "0.2");
             b.UseSetting("Durees:Reconnexion", "1");
             b.UseSetting("Durees:Auth", "2");
-            b.ConfigureTestServices(s => s.AddSingleton<ISimulateur>(simulateur));
+            b.ConfigureTestServices(s =>
+            {
+                s.AddSingleton<ISimulateur>(simulateur);
+                s.AddSingleton<IResultats>(resultats);
+            });
         });
     }
 
@@ -86,15 +91,16 @@ public sealed class PartieTests : IDisposable
         return client;
     }
 
-    private async Task<(Client, Client)> DeuxJoueursEnPartie()
+    private async Task<(Client, Client)> DeuxJoueursEnPartie(string? mode = null)
     {
+        object chercher = mode is null ? new { type = "chercher" } : new { type = "chercher", mode };
         var a = await Connecter(1, "alice");
         await a.Attendre("auth_ok");
-        await a.Envoyer(new { type = "chercher" });
+        await a.Envoyer(chercher);
         await a.Attendre("en_file");
         var b = await Connecter(2, "bob");
         await b.Attendre("auth_ok");
-        await b.Envoyer(new { type = "chercher" });
+        await b.Envoyer(chercher);
         Assert.Equal("bob", (await a.Attendre("partie_trouvee")).GetProperty("adversaire").GetProperty("pseudo").GetString());
         Assert.Equal(2, (await b.Attendre("partie_trouvee")).GetProperty("numero").GetInt32());
         return (a, b);
@@ -283,5 +289,73 @@ public sealed class PartieTests : IDisposable
         Assert.Equal("attaque", (await a.Attendre("phase")).GetProperty("phase").GetString());
         Assert.Equal(0, (await a.Attendre("manche_finie")).GetProperty("vainqueur").GetInt32());
         Assert.Empty(simulateur.Manches.First().Joueurs[0].Armee);
+    }
+
+    // ------------------------------------------------------------------ parties classées
+
+    [Fact]
+    public async Task LesFilesClasseeEtAmicaleNeSeMelangentPas()
+    {
+        var a = await Connecter(1, "alice");
+        await a.Attendre("auth_ok");
+        await a.Envoyer(new { type = "chercher", mode = "classee" });
+        Assert.Equal("classee", (await a.Attendre("en_file")).GetProperty("mode").GetString());
+
+        var b = await Connecter(2, "bob");
+        await b.Attendre("auth_ok");
+        await b.Envoyer(new { type = "chercher", mode = "amicale" });
+        Assert.Equal("amicale", (await b.Attendre("en_file")).GetProperty("mode").GetString());
+
+        var c = await Connecter(3, "carol");
+        await c.Attendre("auth_ok");
+        await c.Envoyer(new { type = "chercher", mode = "classee" });
+        var trouvee = await a.Attendre("partie_trouvee");
+        Assert.Equal("carol", trouvee.GetProperty("adversaire").GetProperty("pseudo").GetString());
+        Assert.True(trouvee.GetProperty("classee").GetBoolean());
+    }
+
+    [Fact]
+    public async Task UnePartieClasseeEnregistreLeResultatUneFois()
+    {
+        var (a, b) = await DeuxJoueursEnPartie("classee");
+        for (int manche = 1; manche <= 3; manche++) await JouerManche(a, b, posesA: 2, posesB: 1);
+        var finA = await a.Attendre("partie_finie");
+        var finB = await b.Attendre("partie_finie");
+
+        var appel = Assert.Single(resultats.Appels);
+        Assert.Equal(new FauxResultats.Appel(1, 2, 1), appel);
+        Assert.Equal(1020, finA.GetProperty("classement").GetProperty("nouveau").GetInt32());
+        Assert.Equal(980, finB.GetProperty("classement").GetProperty("nouveau").GetInt32());
+    }
+
+    [Fact]
+    public async Task LAbandonEnClasseeCompteCommeUneDefaite()
+    {
+        var (a, b) = await DeuxJoueursEnPartie("classee");
+        await a.Envoyer(new { type = "abandon" });
+        var fin = await b.Attendre("partie_finie");
+        Assert.Equal(2, fin.GetProperty("vainqueur").GetInt32());
+        Assert.Equal(new FauxResultats.Appel(1, 2, 2), Assert.Single(resultats.Appels));
+    }
+
+    [Fact]
+    public async Task UnePartieAmicaleNeChangePasLeMmr()
+    {
+        var (a, b) = await DeuxJoueursEnPartie();   // sans mode : amicale (jeu antérieur à 1.4.0)
+        await a.Envoyer(new { type = "abandon" });
+        var fin = await b.Attendre("partie_finie");
+        Assert.Equal(JsonValueKind.Null, fin.GetProperty("classement").ValueKind);
+        Assert.Empty(resultats.Appels);
+    }
+
+    [Fact]
+    public async Task SiLApiNeRepondPasLaPartieSeTermineQuandMeme()
+    {
+        resultats.EnPanne = true;
+        var (a, b) = await DeuxJoueursEnPartie("classee");
+        await a.Envoyer(new { type = "abandon" });
+        var fin = await b.Attendre("partie_finie");
+        Assert.Equal(2, fin.GetProperty("vainqueur").GetInt32());
+        Assert.Equal(JsonValueKind.Null, fin.GetProperty("classement").ValueKind);
     }
 }

@@ -13,17 +13,36 @@ rôle limité `serveur_jeu`. Redis (VM2) : refresh tokens et verrouillage après
 | POST | `/api/auth/refresh` | — | `{refreshToken}` → nouveaux jetons (l'ancien est invalidé) |
 | POST | `/api/auth/deconnexion` | — | `{refreshToken}` → 204 |
 | POST | `/api/auth/deconnexion-partout` | oui | Révoque toutes les sessions du joueur |
-| GET  | `/api/joueurs/moi` | oui | Profil : id, pseudo, email, mmr, date de création |
-| GET  | `/api/classement?limite=50` | — | Vue `v_classement` |
+| GET  | `/api/joueurs/moi` | oui | Profil : id, pseudo, email, mmr, palier, date de création |
+| GET  | `/api/classement?limite=50` | — | Vue `v_classement`, avec le palier |
 | GET  | `/api/catalogue` | — | Vue `v_catalogue_json` (stats des unités et bâtiments) |
 | — | `/api/admin/…` | admin | Gestion des comptes, voir ci-dessous |
+| POST | `/interne/parties-classees` | service | Matchmaking seulement, voir « Parties classées » |
 
 Réponse de connexion :
 ```json
 { "accessToken": "eyJ...", "tokenType": "Bearer", "expiresIn": 900,
-  "refreshToken": "q3X...Zk.Hn7...pA", "joueur": { "id": 1, "pseudo": "Noa", "mmr": 1000 } }
+  "refreshToken": "q3X...Zk.Hn7...pA", "joueur": { "id": 1, "pseudo": "Noa", "mmr": 1000, "palier": "Argent" } }
 ```
 Erreurs : `{ "erreur": "code", "message": "texte en français" }`.
+
+## Parties classées
+
+À la fin d'une partie classée qui a un vainqueur, le matchmaking appelle `POST /interne/parties-classees`
+avec `{joueur1, joueur2, vainqueur, dureeSecondes}` (ids des joueurs). L'API, dans une seule transaction :
+1. relit et verrouille le MMR des deux joueurs ;
+2. applique l'Elo (`Donnees/Elo.cs`, K = 32) : le vainqueur gagne ce que perd le perdant, au moins 1 point, et le MMR ne descend pas sous 0 ;
+3. ajoute la partie à la table `partie` (statut `terminee`, BO5).
+
+La réponse donne, pour chaque joueur, `ancien`, `nouveau`, `ancienPalier` et `palier`.
+
+Seules les parties classées sont enregistrées : la vue `v_classement` (parties jouées, victoires) ne compte donc qu'elles.
+Paliers (`Elo.Palier`, seule source des seuils) : Bronze < 950 ≤ Argent < 1100 ≤ Or < 1250 ≤ Platine < 1400 ≤ Diamant.
+Un compte neuf (1000) est en Argent.
+
+La route est hors de `/api/` : nginx ne la transmet pas (404), seul le réseau Docker `sae-app` la joint. Le
+matchmaking présente un jeton signé du secret JWT commun, d'audience `sae-but3-interne` et de sujet `matchmaking` :
+un jeton de joueur y est refusé, et ce jeton est refusé sur les routes des joueurs.
 
 ## Sécurité
 
@@ -86,3 +105,7 @@ bash backend/api/tests/smoke.sh        # 18 vérifications à travers nginx et T
 
 `tests/securite.sh` teste la concurrence et les contournements (blocage, rejeu de jeton, limite nginx).
 À lancer sur une pile jetable, jamais en production : il bloque des comptes.
+
+`tests/classee.sh` teste les parties classées : jetons refusés sur la route interne, Elo, paliers, classement, et
+(avec l'adresse de nginx) que la route interne n'est pas exposée. Il lit le secret JWT pour signer le jeton du
+matchmaking : à lancer sur une pile jetable, jamais en production (il change des MMR).
