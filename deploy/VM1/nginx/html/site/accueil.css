@@ -29,6 +29,11 @@ section.large { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 
 .classement { margin-top: 1.5rem; max-width: 44rem; min-height: 8rem; }
 .classement td:nth-child(2) { overflow-wrap: anywhere; }
+.palier-bronze { color: #c07a45; }
+.palier-argent { color: #c9d1d9; }
+.palier-or { color: #f6be4a; }
+.palier-platine { color: #6fd6c8; }
+.palier-diamant { color: #8fb8ff; }
 #etatClassement { padding: 1.25rem 1rem; color: var(--doux); }
 
 footer { border-top: 4px solid var(--bois); background: var(--pierre); }

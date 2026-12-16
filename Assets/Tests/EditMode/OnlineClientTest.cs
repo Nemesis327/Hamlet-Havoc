@@ -209,4 +209,44 @@ public class OnlineClientTest
         Assert.IsFalse(OnlineTls.Validate(null, null, null, System.Net.Security.SslPolicyErrors.RemoteCertificateChainErrors));
         Assert.IsTrue(OnlineTls.Validate(null, null, null, System.Net.Security.SslPolicyErrors.None), "Autres serveurs : vérification normale.");
     }
+
+    [Test]
+    public void ARankedGameEndIsRead()
+    {
+        // Format de Partie.Finir (System.Text.Json, camelCase) en partie classée
+        const string json = "{\"type\":\"partie_finie\",\"vainqueur\":1,\"raison\":\"victoire\",\"victoires\":[3,1],"
+            + "\"classement\":{\"id\":7,\"ancien\":1090,\"nouveau\":1106,\"ancienPalier\":\"Argent\",\"palier\":\"Or\"}}";
+
+        ServerMessage m = JsonUtility.FromJson<ServerMessage>(json);
+
+        Assert.AreEqual(1106, m.classement.nouveau);
+        string change = OnlineRank.Change(m.classement);
+        StringAssert.Contains("+16 MMR", change);
+        StringAssert.Contains("Nouveau palier", change);
+        StringAssert.Contains(">Or</color>", change);
+    }
+
+    [Test]
+    public void AFriendlyGameEndShowsNoRankChange()
+    {
+        ServerMessage m = JsonUtility.FromJson<ServerMessage>(
+            "{\"type\":\"partie_finie\",\"vainqueur\":2,\"raison\":\"abandon\",\"victoires\":[0,0],\"classement\":null}");
+        Assert.IsNull(OnlineRank.Change(m.classement));
+    }
+
+    [Test]
+    public void ALossKeepsTheSignAndNamesTheLowerTier()
+    {
+        var e = new EvolutionMmr { ancien = 960, nouveau = 944, ancienPalier = "Argent", palier = "Bronze" };
+        string change = OnlineRank.Change(e);
+        StringAssert.Contains("-16 MMR", change);
+        StringAssert.Contains("Palier perdu", change);
+    }
+
+    [Test]
+    public void TheSearchMessageCarriesTheMode()
+    {
+        Assert.AreEqual("{\"type\":\"chercher\",\"mode\":\"classee\"}", JsonUtility.ToJson(new MessageChercher(true)));
+        Assert.AreEqual("amicale", new MessageChercher(false).mode);
+    }
 }

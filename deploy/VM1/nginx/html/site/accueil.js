@@ -19,16 +19,20 @@ async function etat() {
   }
 }
 
+const PALIERS = ['Bronze', 'Argent', 'Or', 'Platine', 'Diamant'];
+
 async function classement() {
   try {
     // Comptes supprimés : anonymisés en « supprime-<id>-… » par l'API
     const joueurs = (await lire('/api/classement?limite=10')).filter(j => !/^supprime-\d+-/.test(j.pseudo));
     $('lignes').replaceChildren(...joueurs.map(j => {
       const ligne = document.createElement('tr');
-      [j.rang, j.pseudo, j.mmr].forEach((valeur, i) => {
+      [j.rang, j.pseudo, j.palier, j.mmr].forEach((valeur, i) => {
         const cellule = ligne.insertCell();
         cellule.textContent = valeur;
-        if (i === 2) cellule.className = 'nombre';
+        // Palier calculé par l'API ; couleur seulement pour les noms connus
+        if (i === 2 && PALIERS.includes(valeur)) cellule.className = 'palier-' + valeur.toLowerCase();
+        if (i === 3) cellule.className = 'nombre';
       });
       return ligne;
     }));

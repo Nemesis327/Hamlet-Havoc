@@ -56,6 +56,9 @@ public sealed class Partie
     private readonly Joueur[] joueurs;
     private readonly Parametres p;
     private readonly ISimulateur simulateur;
+    private readonly IResultats resultats;
+    private readonly bool classee;
+    private readonly Stopwatch duree = new();
     private readonly Action<Partie> terminer;
     private readonly ILogger log;
     private readonly Channel<object> evenements = Channel.CreateUnbounded<object>(new() { SingleReader = true });
@@ -68,13 +71,15 @@ public sealed class Partie
     private TimeSpan dureePhase;
     private int graine;
 
-    public Partie(Session s1, Session s2, int argentDepart, Parametres p, ISimulateur simulateur,
-        Action<Partie> terminer, ILogger<Partie> log)
+    public Partie(Session s1, Session s2, int argentDepart, bool classee, Parametres p, ISimulateur simulateur,
+        IResultats resultats, Action<Partie> terminer, ILogger<Partie> log)
     {
         joueurs = [new Joueur(s1, 1), new Joueur(s2, 2)];
         foreach (var j in joueurs) j.Argent = argentDepart;
         this.p = p;
         this.simulateur = simulateur;
+        this.resultats = resultats;
+        this.classee = classee;
         this.terminer = terminer;
         this.log = log;
     }
@@ -94,7 +99,8 @@ public sealed class Partie
         try
         {
             manche = 1;
-            await Tous(j => new { type = "partie_trouvee", numero = j.Numero, adversaire = new { pseudo = Autre(j).Pseudo } });
+            duree.Start();
+            await Tous(j => new { type = "partie_trouvee", numero = j.Numero, classee, adversaire = new { pseudo = Autre(j).Pseudo } });
             await DebutManche();
             await foreach (var e in evenements.Reader.ReadAllAsync())
             {
@@ -128,7 +134,7 @@ public sealed class Partie
                 j.Session = x.Session;
                 j.Absence++;
                 await Autre(j).Envoyer(new { type = "adversaire_reconnecte" });
-                await j.Envoyer(new { type = "partie_trouvee", numero = j.Numero, adversaire = new { pseudo = Autre(j).Pseudo } });
+                await j.Envoyer(new { type = "partie_trouvee", numero = j.Numero, classee, adversaire = new { pseudo = Autre(j).Pseudo } });
                 await j.Envoyer(MessagePhase(j));
                 break;
 
@@ -347,7 +353,17 @@ public sealed class Partie
         if (phase == Phase.Finie) return;
         phase = Phase.Finie;
         etape++;
-        await Tous(j => new { type = "partie_finie", vainqueur, raison, victoires = joueurs.Select(x => x.Victoires) });
+        // Partie classée avec un vainqueur (abandon et déconnexion compris) : MMR mis à jour par l'API.
+        // Sans vainqueur (erreur ou arrêt du serveur), rien ne change.
+        EvolutionMmr[]? mmr = null;
+        if (classee && vainqueur is 1 or 2)
+            mmr = await resultats.PartieClassee(joueurs[0].Id, joueurs[1].Id, joueurs[vainqueur - 1].Id,
+                (int)duree.Elapsed.TotalSeconds, CancellationToken.None);
+        await Tous(j => new
+        {
+            type = "partie_finie", vainqueur, raison, victoires = joueurs.Select(x => x.Victoires),
+            classement = mmr?.FirstOrDefault(e => e.Id == j.Id),
+        });
         log.LogInformation("Partie finie : vainqueur {Vainqueur} ({Raison})", vainqueur, raison);
     }
 

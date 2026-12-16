@@ -47,6 +47,14 @@ public class OnlineClient : IDisposable
     public bool IsConnected => socket != null && socket.State == WebSocketState.Open;
     public static bool IsLoggedIn => refreshToken != null && account != null;
     public static JoueurPublic Account => account;
+
+    /// <summary>Nouveau MMR après une partie classée (le profil n'est relu qu'à la connexion suivante).</summary>
+    public static void UpdateRank(int mmr, string palier)
+    {
+        if (account == null) return;
+        account.mmr = mmr;
+        account.palier = palier;
+    }
     /// <summary>Fichier de la session, dans le dossier de données du joueur par défaut ; les tests le remplacent.</summary>
     public static string SessionFile { get; set; }
 

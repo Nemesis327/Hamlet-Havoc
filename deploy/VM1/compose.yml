@@ -74,6 +74,7 @@ services:
     environment:
       Jwt__SecretFile: /run/secrets/jwt_secret
       Simulateur__Url: http://simulateur:8082/
+      Api__Url: http://api:8080/             # parties classées : route interne de l'API, jamais exposée par nginx
     secrets: [jwt_secret]
     expose: ["8081"]                         # joignable uniquement par nginx, réseau sae-app
     networks: [sae-app]

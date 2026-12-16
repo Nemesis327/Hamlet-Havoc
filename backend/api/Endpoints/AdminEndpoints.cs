@@ -91,5 +91,5 @@ public static class AdminEndpoints
         });
     }
 
-    private static Profil Public(Joueur j) => new(j.Id, j.Pseudo, j.Email, j.Mmr, j.DateCreation);
+    private static Profil Public(Joueur j) => new(j.Id, j.Pseudo, j.Email, j.Mmr, Elo.Palier(j.Mmr), j.DateCreation);
 }
