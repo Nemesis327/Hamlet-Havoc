@@ -11,7 +11,7 @@ le matchmaking est arrêté, nginx répond `503 {"error":"service_unavailable"}`
 ## Première installation (sur VM1)
 ```bash
 sudo bash deploy/tools/make-certs.sh          # CA interne + certificat, affiche le PIN
-sudo bash deploy/tools/make-api-secrets.sh    # mots de passe PostgreSQL et Redis, secret des jetons
+sudo bash deploy/tools/make-api-secrets.sh    # mots de passe PostgreSQL (serveur_jeu, sae_migrations) et Redis, secret des jetons
 sudo bash deploy/tools/install-runner.sh      # runner GitHub, réservé à deploy.yml sur main
 sudo bash deploy/tools/install-vm1-alert.sh   # facultatif : alertes Discord
 ```
@@ -23,10 +23,24 @@ docker ps
 
 ## Déploiement
 VM1 se redéploie seule, ce qui **coupe les parties en cours** :
-- à une fusion dans `main` qui touche `deploy/VM1/`, `backend/api/`, `backend/matchmaking/` ou `deploy.yml` ;
+- à une fusion dans `main` qui touche `deploy/VM1/`, `backend/api/`, `backend/matchmaking/`, `backend/db/init/` ou `deploy.yml` ;
 - après la publication d'une release (tag `v*`).
 
 Avant de fusionner, vérifier que `https://10.1.136.46/ws/sante` indique `"parties":0`.
+
+### Migrations SQL
+Avant de remplacer les conteneurs, le déploiement passe sur la base de VM2 les scripts de `backend/db/init/` qui
+n'y sont pas encore (`migrations.sh`, service `migrations` du compose, profil `migrations`). Un script en échec
+arrête le déploiement : les conteneurs en service ne changent pas.
+- Rôle `sae_migrations` : propriétaire des tables, vues et fonctions, mais ni superutilisateur ni `admin`. Créé
+  une fois sur VM2 par `bash deploy/VM2/migrations.sh` (à relancer si la base est recréée), mot de passe
+  recopié sur VM1 par `make-api-secrets.sh`. Connexion en TLS `verify-full`, comme l'API.
+- La table `migration` garde le nom des scripts passés. `01_schema.sql` et `02_regles.sql` y sont inscrits
+  sans être lancés ; `03_roles.sh` n'est jamais lancé.
+- À partir de `04`, un script doit pouvoir être rejoué (`IF NOT EXISTS`, `CREATE OR REPLACE`) : il est inscrit
+  après sa réussite, pas dans la même transaction.
+- L'ancienne API tourne pendant la migration : n'ajouter que ce qu'elle tolère (nouvelle table, colonne avec
+  valeur par défaut). Une nouvelle table a besoin de son `GRANT` à `serveur_jeu`.
 
 ## Site et administration
 Les pages sont dans `nginx/html/` : l'accueil (`index.html`, `site/`) et l'administration des comptes (`admin/`).

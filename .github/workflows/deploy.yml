@@ -9,6 +9,7 @@ on:
       - "deploy/VM1/**"
       - "backend/api/**"
       - "backend/matchmaking/**"
+      - "backend/db/init/**"
       - ".github/workflows/deploy.yml"
   # Nouvelle release (tag v*) construite : le simulateur passe à la nouvelle version du jeu
   workflow_run:
@@ -43,6 +44,7 @@ jobs:
             deploy
             backend/api
             backend/matchmaking
+            backend/db/init
 
       # Le simulateur des parties en ligne est le build Linux de la dernière release : la version des joueurs
       - name: Télécharger le build Linux du jeu
@@ -65,6 +67,10 @@ jobs:
           docker compose config -q
           docker compose build
           docker compose run --rm --no-deps -T proxy nginx -t
+
+      # Scripts SQL pas encore passés sur la base de VM2 ; un échec arrête le déploiement avant les conteneurs
+      - name: Migrations SQL
+        run: docker compose --profile migrations run --rm -T migrations
 
       # --force-recreate : Compose ne voit pas un nginx.conf modifié (fichier monté)
       - name: Déployer
