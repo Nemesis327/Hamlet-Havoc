@@ -1,43 +1,28 @@
 fileFormatVersion: 2
-guid: c3c0ae479611b5f47a781cb0a867399b
+guid: a69fa29b421fd9b46b220654b723e4cd
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8049842824652796894
-    second: PlombierRig_0
+      213: -2627023724245829671
+    second: OgreRig_0
   - first:
-      213: -2076048494651893771
-    second: PlombierRig_1
+      213: 6251602951451835142
+    second: OgreRig_1
   - first:
-      213: 6545674053891659412
-    second: PlombierRig_2
+      213: -2675712306091872045
+    second: OgreRig_2
   - first:
-      213: 2631900413119344865
-    second: PlombierRig_3
+      213: -4735476539772547213
+    second: OgreRig_3
   - first:
-      213: -1802015028762657720
-    second: PlombierRig_4
+      213: 3375867257059041345
+    second: OgreRig_4
   - first:
-      213: 5009350377843109831
-    second: PlombierRig_5
+      213: 7335700840676064537
+    second: OgreRig_5
   - first:
-      213: -3408621627049242515
-    second: PlombierRig_6
-  - first:
-      213: -1498773703824366299
-    second: PlombierRig_7
-  - first:
-      213: -7704810374913712291
-    second: PlombierRig_8
-  - first:
-      213: -3227244719955954842
-    second: PlombierRig_9
-  - first:
-      213: -1421878941215109560
-    second: PlombierRig_10
-  - first:
-      213: -4332187819286087591
-    second: PlombierRig_11
+      213: 5163961951027640756
+    second: OgreRig_6
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -84,7 +69,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 50
+  spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -135,123 +120,101 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Plombier_Weapon
+      name: Ogre_Weapon
       rect:
         serializedVersion: 2
         x: 4
-        y: 383
-        width: 180
-        height: 237
+        y: 120
+        width: 380
+        height: 380
       alignment: 9
-      pivot: {x: 0.25555557, y: 0.2658228}
+      pivot: {x: 0.80263156, y: 0.21052632}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f8266dcb7bbb64b4397f4901179a1671
-      internalID: 319429114
+      spriteID: c61dc7b4f6c7536489a0d6bc50cd88e0
+      internalID: -80365146
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Plombier_FrontLeg
+      name: Ogre_FrontLeg
       rect:
         serializedVersion: 2
-        x: 188
-        y: 462
-        width: 134
-        height: 158
+        x: 388
+        y: 400
+        width: 80
+        height: 100
       alignment: 9
-      pivot: {x: 0.31343284, y: 0.9683544}
+      pivot: {x: 0.5, y: 0.92}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 943b61e4c7cdd9e408fab8d30fddbcbd
-      internalID: -1786038463
+      spriteID: 1f33edbfad6dacb40a602271e031c711
+      internalID: -170170415
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Plombier_BackLeg
+      name: Ogre_BackLeg
       rect:
         serializedVersion: 2
-        x: 326
-        y: 477
-        width: 118
-        height: 143
+        x: 472
+        y: 392
+        width: 107
+        height: 108
       alignment: 9
-      pivot: {x: 0.5423729, y: 0.96503496}
+      pivot: {x: 0.6542056, y: 0.9444444}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 84018947d957a174a8f6e94a9277f7b2
-      internalID: -1684760618
+      spriteID: 7a5da93d777069645a5dd5b0e5761907
+      internalID: 19603899
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Plombier_Body
+      name: Ogre_Body
       rect:
         serializedVersion: 2
-        x: 448
-        y: 61
-        width: 517
-        height: 559
+        x: 583
+        y: 91
+        width: 320
+        height: 409
       alignment: 9
-      pivot: {x: 0.4893617, y: 0.28801432}
+      pivot: {x: 0.5, y: 0.25183374}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 673149b987efd84499df163f83c33d86
-      internalID: 831846867
+      spriteID: 6ec85958de38eca4a9cc084f7617d715
+      internalID: 1369893566
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Plombier_Slash
+      name: Ogre_Halo
       rect:
         serializedVersion: 2
-        x: 969
-        y: 172
-        width: 448
-        height: 448
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 37602c313ba56274ea7d224dfb95495a
-      internalID: 1597535309
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Plombier_Halo
-      rect:
-        serializedVersion: 2
-        x: 1421
+        x: 907
         y: 4
-        width: 616
-        height: 616
+        width: 496
+        height: 496
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -260,8 +223,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f70cc4c52be3f044ba06bf85b3da497b
-      internalID: 1805938965
+      spriteID: f3471e065df38de44ba8bba5df22fe9b
+      internalID: 1073652271
       vertices: []
       indices: 
       edges: []
@@ -270,7 +233,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 3943fcd13bc54654da467b1d18f991fb
+    spriteID: 46f344117a358e144811a149f4608319
     internalID: 0
     vertices: []
     indices: 
@@ -280,12 +243,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Plombier_BackLeg: -1684760618
-      Plombier_Body: 831846867
-      Plombier_FrontLeg: -1786038463
-      Plombier_Halo: 1805938965
-      Plombier_Slash: 1597535309
-      Plombier_Weapon: 319429114
+      Ogre_BackLeg: 19603899
+      Ogre_Body: 1369893566
+      Ogre_FrontLeg: -170170415
+      Ogre_Halo: 1073652271
+      Ogre_Weapon: -80365146
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

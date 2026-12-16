@@ -124,29 +124,35 @@ UNITS = {
         ],
         "anim": {"attackStyle": "Thrust", "thrustReach": 0.045},
     },
-    "Plombier": {
-        "image": "Assets/Sprites/Units/Plombier_ia.png",
-        "scale": 0.5,
+    "Ogre": {
+        "image": "Assets/Sprites/Units/Ogre.png",
         "parts": [
-            # Clé et main droite ; articulation = la poignée.
-            {"name": "Weapon", "role": "Weapon", "order": 6, "joint": (880, 780),
-             "poly": [(858, 420), (1165, 420), (1165, 905), (800, 905), (788, 702)],
+            # Masse, manche et poing avant, articulés au poing avant. La main gauche reste sur le corps :
+            # le manche passe dessous, d'où trois polygones (tête et haut du manche, milieu, poing et pommeau).
+            {"name": "Weapon", "role": "Weapon", "order": 6, "joint": (305, 300),
+             "polys": [
+                 [(0, 0), (171, 0), (171, 82), (158, 90), (138, 100), (138, 122), (168, 154), (180, 166),
+                  (172, 176), (150, 163), (126, 143), (110, 143),
+                  (100, 172), (0, 172)],
+                 [(222, 218), (282, 262), (286, 272), (262, 290), (214, 240)],
+                 [(276, 262), (326, 262), (332, 300), (340, 316), (388, 318), (388, 382), (330, 382), (326, 342),
+                  (300, 338), (274, 330), (268, 290)],
+             ],
+             "holes": [[(118, 118), (182, 150), (174, 176), (108, 150)],
+                       [(222, 214), (286, 262), (290, 274), (262, 294), (210, 242)]]},
+            {"name": "FrontLeg", "role": "FrontLeg", "order": 3, "joint": (304, 352),
+             "poly": [(280, 344), (338, 344), (350, 452), (258, 452), (268, 396)],
              "holes": []},
-            {"name": "FrontLeg", "role": "FrontLeg", "order": 3, "joint": (722, 890),
-             "poly": [(640, 880), (862, 880), (905, 1100), (905, 1195), (628, 1195)],
-             "holes": []},
-            {"name": "BackLeg", "role": "BackLeg", "order": 1, "joint": (500, 890),
-             "poly": [(378, 880), (602, 880), (612, 1195), (348, 1195), (358, 1060)],
+            {"name": "BackLeg", "role": "BackLeg", "order": 1, "joint": (166, 350),
+             "poly": [(124, 344), (200, 344), (204, 452), (92, 452), (104, 400)],
              "holes": []},
         ],
-        "body": {"name": "Body", "role": "Body", "order": 4, "joint": (620, 880)},
+        "body": {"name": "Body", "role": "Body", "order": 4, "joint": (232, 330)},
         "effects": [
-            {"name": "Slash", "role": "SlashEffect", "order": 7, "joint": (905, 720), "kind": "slash", "radius": 420},
-            {"name": "Halo", "role": "HaloEffect", "order": -1, "joint": (640, 620), "kind": "halo", "radius": 620},
+            {"name": "Halo", "role": "HaloEffect", "order": -1, "joint": (230, 230), "kind": "halo", "radius": 250},
         ],
-        # La main bouge peu (petit arc près de sa place) : c'est la clé qui tourne, du haut vers l'avant-bas.
-        "anim": {"attackStyle": "Swing", "arcCenter": (0.02, 0.05), "arcRadius": 0.06, "arcStart": 100,
-                 "arcEnd": -40, "bladeAngle": 57},
+        # Coup de masse : levée en arrière (et tenue pendant la charge devant un rempart), puis abattue devant.
+        "anim": {"attackStyle": "Throw", "throwWindup": 22, "throwSwing": -115},
     },
     "Ninja": {
         "image": "Assets/Sprites/Units/Ninja.png",
@@ -201,16 +207,23 @@ def scaled(cfg):
         return (p[0] * k, p[1] * k)
 
     out = dict(cfg)
-    out["parts"] = [dict(p, joint=pt(p["joint"]), poly=[pt(q) for q in p["poly"]],
+    out["parts"] = [dict(p, joint=pt(p["joint"]), polys=[[pt(q) for q in poly] for poly in polygons(p)],
                          holes=[[pt(q) for q in h] for h in p["holes"]]) for p in cfg["parts"]]
     out["body"] = dict(cfg["body"], joint=pt(cfg["body"]["joint"]))
     out["effects"] = [dict(e, joint=pt(e["joint"]), radius=int(e["radius"] * k)) for e in cfg.get("effects", [])]
     return out
 
 
-def polygon_mask(size, poly):
+def polygons(part):
+    """Polygones d'un morceau : "poly" (un seul) ou "polys" (plusieurs, réunis)."""
+    return part["polys"] if "polys" in part else [part["poly"]]
+
+
+def polygon_mask(size, *polys):
     mask = Image.new("L", size, 0)
-    ImageDraw.Draw(mask).polygon(poly, fill=255)
+    draw = ImageDraw.Draw(mask)
+    for poly in polys:
+        draw.polygon(poly, fill=255)
     return mask
 
 
@@ -224,7 +237,7 @@ def cut(unit):
     taken = Image.new("L", (w, h), 0)
     layers = []
     for part in cfg["parts"]:
-        mask = polygon_mask((w, h), part["poly"])
+        mask = polygon_mask((w, h), *polygons(part))
         # Seulement les pixels pas encore pris par un morceau précédent.
         free = Image.eval(taken, lambda v: 255 - v)
         mask = Image.composite(mask, Image.new("L", (w, h), 0), free)

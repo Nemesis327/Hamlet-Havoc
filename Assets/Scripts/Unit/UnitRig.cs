@@ -78,6 +78,8 @@ public class UnitRig : MonoBehaviour
     private float deathTint;
     private bool weaponBehind;
     private int weaponOrder = int.MinValue;
+    private string lastState;
+    private bool attackFromCharge;
 
     /// <summary>Câblage par l'outil éditeur.</summary>
     public void Configure(Transform root, RigPart[] rigParts, float rigHeight, Vector2 pivot)
@@ -114,6 +116,12 @@ public class UnitRig : MonoBehaviour
         if (rigRoot == null || states == null) return;
         pose.Clear();
         weaponBehind = false;
+        if (states.Current != lastState)
+        {
+            // Un coup qui suit une charge part de l'arme déjà levée (pas de retour au repos entre les deux).
+            attackFromCharge = states.Current == UnitAnimator.Attack && lastState == UnitAnimator.Charge;
+            lastState = states.Current;
+        }
         float t = states.StateTime;
         float rootAngle = 0f;
         Color tint = Color.white;
@@ -127,6 +135,9 @@ public class UnitRig : MonoBehaviour
                 break;
             case UnitAnimator.Attack:
                 slash = AttackByStyle(t / Mathf.Max(0.05f, states.StateDuration));
+                break;
+            case UnitAnimator.Charge:
+                Charge(t);
                 break;
             case UnitAnimator.Death:
                 rootAngle = Death(t);
@@ -234,7 +245,7 @@ public class UnitRig : MonoBehaviour
     private float Throw(float u)
     {
         float arm;
-        if (u < 0.08f) arm = Mathf.Lerp(0f, throwWindup, EaseOut(u / 0.08f));
+        if (u < 0.08f) arm = attackFromCharge ? throwWindup : Mathf.Lerp(0f, throwWindup, EaseOut(u / 0.08f));
         else if (u < 0.22f) arm = Mathf.Lerp(throwWindup, throwSwing, EaseIn((u - 0.08f) / 0.14f));
         else if (u < 0.4f) arm = throwSwing;
         else arm = Mathf.Lerp(throwSwing, 0f, EaseInOut((u - 0.4f) / 0.6f));
@@ -245,6 +256,20 @@ public class UnitRig : MonoBehaviour
         Add(RigRole.BackLeg, Vector2.zero, -4f * push);
         Add(RigRole.Cape, Vector2.zero, -8f * push);
         return 0f;
+    }
+
+    /// <summary>
+    /// Charge sur place (Ogre devant un rempart) : l'arme monte jusqu'à l'armé du lancer et y reste, le corps
+    /// se cambre et tremble de plus en plus fort jusqu'au coup.
+    /// </summary>
+    private void Charge(float t)
+    {
+        float raise = EaseOut(Mathf.Clamp01(t / 0.35f));
+        float shake = Mathf.Sin(t * 55f) * Mathf.Clamp01(t / 2f);
+        Add(RigRole.Weapon, Vector2.zero, throwWindup * raise + 2.5f * shake);
+        Add(RigRole.Torso, new Vector2((-0.02f * raise + 0.004f * shake) * height, 0f), 5f * raise + 1.5f * shake);
+        Add(RigRole.FrontLeg, Vector2.zero, -3f * raise);
+        Add(RigRole.BackLeg, Vector2.zero, 3f * raise);
     }
 
     /// <summary>Piqûre : l'arme part droit devant puis revient ; une lueur jaillit au bout.</summary>

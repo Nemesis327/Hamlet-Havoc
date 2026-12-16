@@ -784,8 +784,19 @@ public abstract class UnitObject : Combattant, ISummonable, ISlowable
         attackTimer = GetAtkSpeed();
 
         Attack(target);
-        Attacked?.Invoke();
+        // Une attaque qui commence par une charge (Ogre) n'est annoncée qu'au moment du coup.
+        if (!IsCharging)
+            RaiseAttacked();
     }
+
+    /// <summary>Annonce un coup porté (animation d'attaque).</summary>
+    protected void RaiseAttacked() => Attacked?.Invoke();
+
+    /// <summary>Vrai pendant qu'une unité charge un coup sur place (Ogre devant un rempart).</summary>
+    public virtual bool IsCharging => false;
+
+    /// <summary>Multiplicateur du délai entre deux attaques (givre &gt; 1, bonus du Médecin &lt; 1).</summary>
+    protected float AttackDelayMultiplier => atkSpeedMultiplier;
 
     // INTERFACE
 

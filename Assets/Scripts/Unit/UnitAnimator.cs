@@ -12,6 +12,8 @@ public class UnitAnimator : MonoBehaviour
     public const string Idle = "Idle";
     public const string Walk = "Marche";
     public const string Attack = "Attaque";
+    /// <summary>Coup chargé sur place avant de frapper (Ogre devant un rempart).</summary>
+    public const string Charge = "Charge";
     public const string Death = "Mort";
     public const string Revive = "Reanimation";
 
@@ -110,6 +112,7 @@ public class UnitAnimator : MonoBehaviour
 
         if (reviveTimer > 0f) Show(Revive);
         else if (attackTimer > 0f) Show(Attack);
+        else if (unit.IsCharging) Show(Charge);
         else Show(walkTimer > 0f ? Walk : Idle);
     }
 
