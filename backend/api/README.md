@@ -1,4 +1,4 @@
-# API comptes — SAE BUT3
+# API comptes — Hamlet Havoc
 
 ASP.NET Core (.NET 10), derrière le reverse proxy nginx de VM1. Base : schéma de Tarik (`sae_jeu`),
 rôle limité `serveur_jeu`. Redis (VM2) : refresh tokens et verrouillage après échecs.

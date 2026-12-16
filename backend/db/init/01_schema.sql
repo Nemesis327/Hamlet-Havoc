@@ -1,5 +1,5 @@
 -- =====================================================================
---  SAE BUT3 - Base de données du jeu
+--  Hamlet Havoc - Base de données du jeu
 --  01_schema.sql : création des tables et des index
 -- ---------------------------------------------------------------------
 --  Schéma v2, aligné sur le code Unity.
