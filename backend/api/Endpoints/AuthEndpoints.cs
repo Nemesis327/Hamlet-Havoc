@@ -65,6 +65,7 @@ public static partial class AuthEndpoints
             }
 
             await verrou.Reussite(identifiant, joueur.Id);
+            await depot.MarquerConnexion(joueur.Id);
             log.LogInformation("Connexion du joueur {JoueurId}", joueur.Id);
             return Results.Ok(await Emettre(joueur, jetons, refresh, p.Admins.Contains(joueur.Id)));
         });

@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 /// Met les bâtiments à jour sans éditer les fichiers à la main :
 /// - nouveaux sprites (Assets/Sprites/Buildings) sur les prefabs ;
 /// - l'Extracteur d'élixir devient la Ferme (nourriture), création de la Banque (argent) ;
-/// - bâtiments de troupe : Chapiteau (Clown), Laboratoire (Médecin de peste), Atelier (Plombier), Dojo (Ninja),
+/// - bâtiments de troupe : Chapiteau (Clown), Laboratoire (Médecin de peste), Atelier (Ogre), Dojo (Ninja),
 ///   Chapelle (Prêtre) ; chacun débloque sa troupe ;
 /// - défenses ajoutées : Mortier mystique (dégâts de zone, angle mort), Arène (invoque un Paladin) et
 ///   Baliste magique (carreau qui transperce), créées à partir du Canon ; Brasero de givre (piège qui ralentit),
@@ -59,8 +59,8 @@ public static class BuildingSetupTool
             Description = "Débloque le Clown au recrutement." },
         new Training { Name = Laboratoire, Unit = "Médecin de peste", Size = new Vector2Int(2, 2), Price = 250, Hp = 500,
             Description = "Débloque le Médecin de peste au recrutement." },
-        new Training { Name = Atelier, Unit = "Plombier", Size = new Vector2Int(2, 2), Price = 250, Hp = 500,
-            Description = "Débloque le Plombier au recrutement." },
+        new Training { Name = Atelier, Unit = "Ogre", Size = new Vector2Int(2, 2), Price = 250, Hp = 500,
+            Description = "Débloque l'Ogre au recrutement." },
         new Training { Name = Dojo, Unit = "Ninja", Size = new Vector2Int(3, 3), Price = 350, Hp = 650,
             Description = "Débloque le Ninja au recrutement." },
         new Training { Name = Chapelle, Unit = "Prêtre", Size = new Vector2Int(2, 2), Price = 350, Hp = 550,
@@ -99,7 +99,7 @@ public static class BuildingSetupTool
 
         EditPrefab(MaisonPath, root => Configure(root, "Maison",
             "Bâtiment principal du village, posé automatiquement au centre. Le détruire donne un badge à l'attaquant.",
-            "Maison", new Vector2Int(4, 4), price: 0, hp: 3000, score: 5, maxCount: 1, central: true, money: 0, food: 0));
+            "Maison", new Vector2Int(4, 4), price: 0, hp: 1500, score: 5, maxCount: 1, central: true, money: 0, food: 0));
 
         EditPrefab(FermePath, root => Configure(root, "Ferme",
             "Produit de la nourriture pour recruter des unités pendant la phase de préparation.",

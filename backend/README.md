@@ -32,6 +32,7 @@ backend/
 │       ├── 01_schema.sql         création des tables et index
 │       ├── 02_regles.sql         règles du jeu (triggers) + vues v_classement, v_village
 │       ├── 03_roles.sh           utilisateur limité pour le serveur de jeu
+│       ├── 04_rgpd.sql           RGPD : dernière connexion, anonymisation, purge des inactifs
 │       └── 04_donnees_test.sql   catalogue provisoire + 3 joueurs + 1 partie d'exemple
 └── network/              ← Réseau (Nginx, Redis…) — responsable : Noa
 ```
