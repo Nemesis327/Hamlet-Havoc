@@ -40,7 +40,7 @@ public static class JoueurEndpoints
             if (!await hacheur.Verifier(d.MotDePasse ?? "", j.HashMdp))
                 return AuthEndpoints.Erreur(401, "identifiants_invalides", "Mot de passe incorrect.");
 
-            await depot.Anonymiser(j.Id);       // même anonymisation que la suppression par un admin
+            await depot.Anonymiser(j.Id, DepotJoueurs.ParJoueur(j.Id));   // même anonymisation que par un admin
             await refresh.RevoquerTout(j.Id);   // déconnecte toutes ses sessions
             return Results.NoContent();
         }).RequireAuthorization();
