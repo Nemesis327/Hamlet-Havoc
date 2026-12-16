@@ -1,7 +1,7 @@
 'use strict';
 // Le jeton reste en mémoire : recharger la page ou attendre 15 min demande de se reconnecter.
 const $ = id => document.getElementById(id);
-let jeton = null, expiration = 0, page = 1, recherche = '', joueur = null;
+let jeton = null, expiration = 0, page = 1, recherche = '', joueur = null, demande = 0;
 
 function dire(texte, erreur = false) {
   const zone = $($('fiche').open ? 'messageFiche' : jeton ? 'message' : 'messageConnexion');
@@ -35,9 +35,13 @@ async function api(methode, chemin, corps) {
 
 // Exécute une action, bouton désactivé pendant l'appel, et affiche son erreur éventuelle
 async function agir(bouton, action) {
+  const actif = document.activeElement === bouton;
   bouton.disabled = true;
   dire('');
-  try { await action(); } catch (e) { dire(e.message, true); return e; } finally { bouton.disabled = false; }
+  try { await action(); } catch (e) { dire(e.message, true); return e; } finally {
+    bouton.disabled = false;
+    if (actif && document.activeElement === document.body) bouton.focus();   // désactiver le bouton lui retire le focus
+  }
 }
 
 function confirmer(question, detail, accord) {
@@ -52,6 +56,7 @@ function confirmer(question, detail, accord) {
 
 function fermerSession() {
   clearTimeout(expiration);
+  demande++;   // ignore une liste encore en chargement
   jeton = joueur = null;
   $('confirmation').close();
   $('fiche').close();
@@ -61,12 +66,19 @@ function fermerSession() {
   $('connexion').elements.identifiant.focus();
 }
 
-async function charger() {
+// Page et recherche ne changent qu'une fois la liste reçue. Rend false si une demande plus récente l'a remplacée.
+async function charger(p = page, texte = recherche) {
+  const n = ++demande;
   $('liste').setAttribute('aria-busy', 'true');
   try {
-    const r = await api('GET', `/admin/joueurs?page=${page}&recherche=${encodeURIComponent(recherche)}`);
+    const r = await api('GET', `/admin/joueurs?page=${p}&recherche=${encodeURIComponent(texte)}`);
+    if (n !== demande) return false;
     const pages = Math.max(1, Math.ceil(r.total / r.taille));
-    if (page > pages) { page = pages; return await charger(); }   // dernière ligne de la dernière page supprimée
+    if (p > pages) return await charger(pages, texte);   // dernière ligne de la dernière page supprimée
+    page = p;
+    recherche = texte;
+    const actif = document.activeElement;
+    const dansListe = $('lignes').contains(actif), dansPages = $('pages').contains(actif);
     $('lignes').replaceChildren(...r.joueurs.map(ligne));
     $('total').textContent = r.total ? `${r.total} compte${r.total > 1 ? 's' : ''}`
       : recherche ? `Aucun compte ne correspond à « ${recherche} ».` : 'Aucun compte inscrit.';
@@ -74,7 +86,23 @@ async function charger() {
     $('pages').hidden = pages === 1;
     $('precedent').disabled = page <= 1;
     $('suivant').disabled = page >= pages;
-  } finally { $('liste').removeAttribute('aria-busy'); }
+    if (dansListe) viserCompte();
+    else if (dansPages && pages === 1) $('recherche').elements.recherche.focus();
+    else if (dansPages && actif.disabled) $(actif.id === 'suivant' ? 'precedent' : 'suivant').focus();
+    return true;
+  } finally { if (n === demande) $('liste').removeAttribute('aria-busy'); }
+}
+
+// Charge une autre liste et l'ajoute à l'historique : le bouton Retour rend la précédente.
+// La recherche peut être un email : elle reste dans l'état de l'historique, pas dans l'URL.
+async function aller(p, texte) {
+  const avant = [page, recherche];
+  if (await charger(p, texte) && (page !== avant[0] || recherche !== avant[1])) history.pushState({ page, recherche }, '');
+}
+
+// Les lignes sont recréées à chaque chargement : rend le focus au compte ouvert en dernier, sinon à la recherche
+function viserCompte() {
+  ($('gerer-' + joueur?.id) ?? $('recherche').elements.recherche).focus();
 }
 
 function ligne(j) {
@@ -91,6 +119,7 @@ function ligne(j) {
   cellule(new Date(j.dateCreation).toLocaleDateString('fr-FR'), 'large');
   const bouton = document.createElement('button');
   bouton.type = 'button';
+  bouton.id = 'gerer-' + j.id;
   bouton.className = 'bouton';
   bouton.textContent = 'Gérer';
   bouton.setAttribute('aria-label', 'Gérer ' + j.pseudo);
@@ -104,10 +133,17 @@ function ouvrir(j) {
   $('titre').textContent = `${j.pseudo} (n° ${j.id})`;
   const champs = $('edition').elements;
   for (const nom of ['pseudo', 'email', 'mmr']) {
-    champs[nom].value = j[nom];
+    champs[nom].value = champs[nom].defaultValue = j[nom];
     champs[nom].removeAttribute('aria-invalid');
   }
   if (!$('fiche').open) $('fiche').showModal();
+}
+
+async function fermerFiche() {
+  const champs = $('edition').elements;
+  const modifie = ['pseudo', 'email', 'mmr'].some(nom => champs[nom].value !== champs[nom].defaultValue);
+  if (!modifie || await confirmer('Abandonner les modifications ?',
+    `Les changements du compte ${joueur.pseudo} ne sont pas enregistrés.`, 'Abandonner')) $('fiche').close();
 }
 
 $('connexion').onsubmit = e => {
@@ -119,9 +155,9 @@ $('connexion').onsubmit = e => {
     // Le refresh token ne sert pas ici : révoqué tout de suite
     api('POST', '/auth/deconnexion', { refreshToken: r.refreshToken }).catch(() => {});
     jeton = r.accessToken;
-    page = 1;
-    recherche = $('recherche').elements.recherche.value = '';
-    try { await charger(); } catch (erreur) { jeton = null; throw erreur; }
+    $('recherche').elements.recherche.value = '';
+    try { await charger(1, ''); } catch (erreur) { jeton = null; throw erreur; }
+    history.replaceState({ page, recherche }, '');
     const duree = r.expiresIn * 1000;
     expiration = setTimeout(() => { fermerSession(); dire('Session expirée, reconnectez-vous.', true); }, duree);
     $('fin').textContent = "Session ouverte jusqu'à " +
@@ -133,17 +169,25 @@ $('connexion').onsubmit = e => {
 };
 
 $('quitter').onclick = () => { fermerSession(); dire('Vous êtes déconnecté.'); };
-$('fermer').onclick = () => $('fiche').close();
-$('fiche').onclose = () => { $('nouveauMdp').hidden = true; $('mdp').textContent = ''; };
+$('fermer').onclick = fermerFiche;
+// Échap : Chrome ne laisse annuler « cancel » qu'une fois d'affilée, d'où la touche. « cancel » reste pour le geste Retour d'Android.
+$('fiche').onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); fermerFiche(); } };
+$('fiche').oncancel = e => { e.preventDefault(); fermerFiche(); };
+$('fiche').onclose = () => { $('nouveauMdp').hidden = true; $('mdp').textContent = ''; viserCompte(); };
 $('recherche').onsubmit = e => {
   e.preventDefault();
-  recherche = e.target.elements.recherche.value.trim();
-  page = 1;
-  agir(e.target.querySelector('button'), charger);
+  agir(e.target.querySelector('button'), () => aller(1, e.target.elements.recherche.value.trim()));
 };
+$('recherche').oninput = e => { if (!e.target.value && recherche) parcourir(aller(1, '')); };
 // Pas agir() : charger() décide lui-même si ces boutons restent actifs
-$('precedent').onclick = () => { page--; charger().catch(e => dire(e.message, true)); };
-$('suivant').onclick = () => { page++; charger().catch(e => dire(e.message, true)); };
+const parcourir = chargement => { dire(''); chargement.catch(e => dire(e.message, true)); };
+$('precedent').onclick = () => parcourir(aller(page - 1, recherche));
+$('suivant').onclick = () => parcourir(aller(page + 1, recherche));
+window.onpopstate = e => {
+  if (!jeton || !e.state) return;
+  $('recherche').elements.recherche.value = e.state.recherche;
+  parcourir(charger(e.state.page, e.state.recherche));
+};
 $('copier').onclick = () => navigator.clipboard.writeText($('mdp').textContent)
   .then(() => dire('Mot de passe copié.'), () => dire('Copie impossible : sélectionnez le mot de passe à la main.', true));
 
