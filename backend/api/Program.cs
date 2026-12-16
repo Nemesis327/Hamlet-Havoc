@@ -31,6 +31,9 @@ builder.Services.AddSingleton(_ => new NpgsqlDataSourceBuilder(new NpgsqlConnect
     Username = p.DbUser, Password = p.DbPassword,
     MaxPoolSize = 20, Timeout = 5, CommandTimeout = 10,
     ApplicationName = "sae-api",
+    // TLS obligatoire et certificat de VM2 vérifié (autorité et adresse) dès que Db__CaFile est donné
+    SslMode = p.DbCaFile is null ? SslMode.Prefer : SslMode.VerifyFull,
+    RootCertificate = p.DbCaFile,
 }.ConnectionString).Build());
 builder.Services.AddSingleton<System.Data.Common.DbDataSource>(sp => sp.GetRequiredService<NpgsqlDataSource>());
 
@@ -41,6 +44,12 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
     options.AbortOnConnectFail = false;     // l'API démarre même si VM2 redémarre
     options.ConnectTimeout = 5000;
     options.ClientName = "sae-api";
+    if (p.RedisCaFile is not null)
+    {
+        options.Ssl = true;                                     // nom vérifié : l'adresse de l'endpoint
+        options.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
+        options.TrustIssuer(p.RedisCaFile);                     // seule autorité acceptée : celle de VM2
+    }
     return ConnectionMultiplexer.Connect(options);
 });
 
