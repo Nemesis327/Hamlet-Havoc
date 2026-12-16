@@ -327,6 +327,12 @@ public class MatchController : MonoBehaviour
         });
     }
 
+    /// <summary>Partie en ligne : manche terminée par le serveur, ajoutée au résumé de fin de partie.</summary>
+    public void RecordRound(RoundRecord record)
+    {
+        if (record != null) rounds.Add(record);
+    }
+
     private void HandleGameEnded(int winner)
     {
         UnitPlacementSystem.RemoveAllTroops();
