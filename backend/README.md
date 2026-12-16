@@ -33,6 +33,8 @@ backend/
 │       ├── 02_regles.sql         règles du jeu (triggers) + vues v_classement, v_village
 │       ├── 03_roles.sh           utilisateur limité pour le serveur de jeu
 │       ├── 04_rgpd.sql           RGPD : dernière connexion, anonymisation, purge des inactifs
+│       ├── 05_audit.sql          audit : colonnes cree_par / modifie_par, journal_audit
+│       ├── 06_roles_admins.sh    un rôle par administrateur de la base (DB_ADMINS)
 │       └── 04_donnees_test.sql   catalogue provisoire + 3 joueurs + 1 partie d'exemple
 └── network/              ← Réseau (Nginx, Redis…) — responsable : Noa
 ```
@@ -176,6 +178,24 @@ Les tables sont dans *sae_jeu → Schémas → public → Tables*. Clic droit su
 docker compose -f db/compose.yml exec db psql -U admin -d sae_jeu
 ```
 Quelques commandes utiles dans `psql` : `\dt` (lister les tables), `\d joueur` (structure d'une table), `\q` (quitter).
+
+Pour modifier le catalogue, connectez-vous plutôt avec **votre** rôle (créé par `06_roles_admins.sh` depuis `DB_ADMINS`) : le journal d'audit enregistre alors votre nom.
+
+```powershell
+docker compose -f db/compose.yml exec db psql -U tarik -d sae_jeu
+```
+
+Qui a modifié quoi (les plus récents d'abord) :
+
+```sql
+SELECT date, auteur, action, table_nom, ligne, colonnes, details FROM v_journal_audit LIMIT 20;
+```
+
+Maintenance mensuelle (comptes inactifs depuis 3 ans, journal de plus d'un an) :
+
+```sql
+SELECT fn_purger_comptes_inactifs(), fn_purger_journal_audit();
+```
 
 ### Depuis le code (serveur de jeu / API)
 

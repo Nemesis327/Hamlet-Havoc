@@ -46,7 +46,7 @@ public static class AdminEndpoints
             return await suite(ctx);
         });
 
-        compte.MapPut("", async (long id, DemandeModification d, DepotJoueurs depot) =>
+        compte.MapPut("", async (long id, DemandeModification d, ClaimsPrincipal user, DepotJoueurs depot) =>
         {
             var pseudo = d.Pseudo?.Trim() ?? "";
             var email = d.Email?.Trim().ToLowerInvariant() ?? "";
@@ -54,16 +54,17 @@ public static class AdminEndpoints
             if (d.Mmr is not >= 0) return AuthEndpoints.Erreur(400, "mmr_invalide", "MMR : nombre entier positif ou nul.");
             if (await AuthEndpoints.VerifierLibre(depot, pseudo, email, id) is { } pris) return pris;
 
-            return await depot.Modifier(id, pseudo, email, d.Mmr.Value)
+            return await depot.Modifier(id, pseudo, email, d.Mmr.Value,
+                                    DepotJoueurs.ParAdmin(AuthEndpoints.JoueurId(user)))
                 ? Results.Ok(Public((await depot.ParId(id))!))
                 : AuthEndpoints.Erreur(409, "compte_existant", "Ce pseudo ou cet email est déjà utilisé.");
         });
 
-        compte.MapPost("/mot-de-passe", async (long id, DepotJoueurs depot, HacheurMotDePasse hacheur,
+        compte.MapPost("/mot-de-passe", async (long id, ClaimsPrincipal user, DepotJoueurs depot, HacheurMotDePasse hacheur,
                                                MagasinRefresh refresh, VerrouConnexion verrou) =>
         {
             var mdp = RandomNumberGenerator.GetString(Alphabet, 16);
-            await depot.MettreAJourHash(id, await hacheur.Hacher(mdp));
+            await depot.MettreAJourHash(id, await hacheur.Hacher(mdp), DepotJoueurs.ParAdmin(AuthEndpoints.JoueurId(user)));
             await refresh.RevoquerTout(id);
             await verrou.Reussite("", id);
             return Results.Ok(new { motDePasse = mdp });
@@ -85,7 +86,7 @@ public static class AdminEndpoints
         {
             if (id == AuthEndpoints.JoueurId(user))
                 return AuthEndpoints.Erreur(403, "compte_admin", "Vous ne pouvez pas supprimer votre propre compte.");
-            await depot.Anonymiser(id);
+            await depot.Anonymiser(id, DepotJoueurs.ParAdmin(AuthEndpoints.JoueurId(user)));
             await refresh.RevoquerTout(id);
             return Results.NoContent();
         });
