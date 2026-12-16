@@ -95,7 +95,7 @@ public class InfoLinesTest
         Assert.IsNotEmpty(Passives(Create<Paladin>()));
         Assert.IsNotEmpty(Passives(Create<Clown>()));
         Assert.IsNotEmpty(Passives(Create<MedecinDePeste>()));
-        Assert.IsNotEmpty(Passives(Create<Plombier>()));
+        Assert.IsNotEmpty(Passives(Create<Ogre>()));
         Assert.IsNotEmpty(Passives(Create<Ninja>()));
         Assert.IsNotEmpty(Passives(Create<Pretre>()));
     }

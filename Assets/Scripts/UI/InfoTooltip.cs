@@ -302,7 +302,7 @@ public class InfoTooltip : MonoBehaviour
             case InfoIcon.Buff: return PixelUI.UpIcon;
             case InfoIcon.Heal: return PixelUI.PlusIcon;
             case InfoIcon.Resurrect: return PixelUI.AnkhIcon;
-            case InfoIcon.Pipe: return PixelUI.PipeIcon;
+            case InfoIcon.WallBreaker: return PixelUI.HammerIcon;
             case InfoIcon.Crown: return PixelUI.CrownIcon;
             case InfoIcon.Timer: return PixelUI.HourglassIcon;
             case InfoIcon.Drag: return PixelUI.HandIcon;
@@ -331,7 +331,7 @@ public class InfoTooltip : MonoBehaviour
             case InfoIcon.Resurrect:
             case InfoIcon.Crown:
             case InfoIcon.Taunt: return PixelUI.Gold;
-            case InfoIcon.Pipe: return new Color32(120, 200, 110, 255);
+            case InfoIcon.WallBreaker: return new Color32(120, 170, 240, 255);
             default: return PixelUI.Muted;
         }
     }
