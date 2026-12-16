@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 /// <summary>
 /// Troupes face aux remparts, sur une vraie grille avec le calcul de trajet :
 /// contournement quand un passage existe, percée d'un seul rempart quand la cible est encerclée,
-/// tir à distance par-dessus les remparts, et le Plombier qui creuse au lieu de frapper.
+/// tir à distance par-dessus les remparts, et l'Ogre qui abat les remparts d'un coup chargé.
 /// </summary>
 public class WallPathingTest
 {
@@ -202,19 +202,65 @@ public class WallPathingTest
         Assert.AreEqual(HouseHp, enclosed.GetHp());
     }
 
+    /// <summary>Anneau de remparts à <paramref name="radius"/> cases de (cx, cy) (2 = 5x5 sans l'intérieur).</summary>
+    private void Ring(int cx, int cy, int radius)
+    {
+        for (int x = cx - radius; x <= cx + radius; x++)
+        for (int y = cy - radius; y <= cy + radius; y++)
+            if (Mathf.Max(Mathf.Abs(x - cx), Mathf.Abs(y - cy)) == radius) AddWall(x, y);
+    }
+
+    private Ogre AddOgre(int x, int y)
+    {
+        Ogre ogre = AddUnit<Ogre>(x, y);
+        ogre.SetTargetType(TargetType.Building);
+        ogre.SetRange(1f);
+        ogre.SetChargeDuration(2f);
+        return ogre;
+    }
+
     [UnityTest]
-    public IEnumerator PlumberDigsInsteadOfBreakingWalls()
+    public IEnumerator OgreChargesTwoSecondsThenSmashesTheWall()
     {
         BaseBuilding house = AddBuilding<BaseBuilding>(10, 10, HouseHp);
         Encircle(10, 10);
-        Plombier plumber = AddUnit<Plombier>(3, 10);
-        plumber.SetTargetType(TargetType.Building);
-        plumber.SetRange(1f);
-        plumber.SetAtkOnBuilding(50);
+        Ogre ogre = AddOgre(3, 10);
+
+        for (float time = 0f; time < 5f && !ogre.IsCharging; time += Time.deltaTime)
+            yield return null;
+        Assert.IsTrue(ogre.IsCharging, "L'Ogre doit charger devant le rempart qui encercle la Maison.");
+        float start = Time.time;
+        Vector3 chargePosition = ogre.transform.position;
 
         yield return new WaitForSeconds(1.5f);
+        Assert.IsTrue(ogre.IsCharging, "La charge dure 2 s.");
+        Assert.AreEqual(0, DamagedWalls(), "Pendant la charge, le rempart n'est pas touché.");
+        Assert.Less(Vector3.Distance(chargePosition, ogre.transform.position), 0.01f, "L'Ogre ne bouge pas pendant la charge.");
 
-        Assert.AreEqual(0, DamagedWalls(), "Le Plombier ne détruit pas les remparts.");
-        Assert.AreEqual(HouseHp, house.GetHp());
+        while (Time.time - start < 3f && RuinedWalls() == 0)
+            yield return null;
+        Assert.AreEqual(1, RuinedWalls(), "Le rempart doit tomber d'un seul coup à la fin de la charge.");
+        Assert.AreEqual(2f, Time.time - start, 0.3f);
+        Assert.AreEqual(1, DamagedWalls(), "Les autres remparts ne doivent pas être touchés.");
+
+        bool[] targetedWall = { false };
+        yield return RunUntilHit(ogre, house, 10f, targetedWall);
+        Assert.Less(house.GetHp(), HouseHp, "La Maison n'a pas été atteinte après la percée.");
+    }
+
+    [UnityTest]
+    public IEnumerator OgreKeepsBreakingWallsUntilTheTargetIsReachable()
+    {
+        BaseBuilding house = AddBuilding<BaseBuilding>(10, 10, HouseHp);
+        Ring(10, 10, 1);
+        Ring(10, 10, 2);
+        Ogre ogre = AddOgre(3, 10);
+
+        bool[] targetedWall = { false };
+        yield return RunUntilHit(ogre, house, 15f, targetedWall);
+
+        Assert.Less(house.GetHp(), HouseHp, "La Maison n'a pas été atteinte derrière deux anneaux de remparts.");
+        Assert.AreEqual(2, RuinedWalls(), "Un rempart abattu par anneau.");
+        Assert.AreEqual(2, DamagedWalls(), "L'Ogre ne frappe pas les remparts sans les abattre.");
     }
 }
