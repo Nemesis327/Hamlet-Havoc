@@ -12,7 +12,7 @@ on:
       - ".github/workflows/deploy.yml"
   # Nouvelle release (tag v*) construite : le simulateur passe à la nouvelle version du jeu
   workflow_run:
-    workflows: ["SAE-BUT3 CI/CD"]
+    workflows: ["Hamlet Havoc CI/CD"]
     types: [completed]
     branches: ["v*"] # nom du tag pour un push de tag
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
           script: |
             const fs = require('fs');
             const { data: release } = await github.rest.repos.getLatestRelease(context.repo);
-            const asset = release.assets.find(a => a.name.startsWith('SAE-BUT3-StandaloneLinux64-'));
+            const asset = release.assets.find(a => a.name.startsWith('Hamlet-Havoc-StandaloneLinux64-'));
             if (!asset) throw new Error(`Pas de build Linux dans la release ${release.tag_name}`);
             const { data } = await github.rest.repos.getReleaseAsset({
               ...context.repo, asset_id: asset.id, headers: { accept: 'application/octet-stream' }
