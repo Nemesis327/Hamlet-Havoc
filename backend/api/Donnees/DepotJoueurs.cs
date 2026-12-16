@@ -77,6 +77,35 @@ public sealed class DepotJoueurs(DbDataSource db)
         await cmd.ExecuteNonQueryAsync();
     }
 
+    /// <summary>RGPD : date de dernière connexion, utilisée pour purger les comptes inactifs.</summary>
+    public async Task MarquerConnexion(long id)
+    {
+        await using var cmd = db.CreateCommand("UPDATE joueur SET derniere_connexion = now() WHERE id = $1");
+        cmd.Parameters.Add(Param(cmd, id));
+        await cmd.ExecuteNonQueryAsync();
+    }
+
+    /// <summary>RGPD (droit d'accès et portabilité) : toutes les données du joueur, en un seul JSON.</summary>
+    public async Task<string> ExporterDonnees(long id)
+    {
+        await using var cmd = db.CreateCommand("""
+            SELECT json_build_object(
+                'profil', json_build_object(
+                    'id', j.id, 'pseudo', j.pseudo, 'email', j.email, 'mmr', j.mmr,
+                    'date_creation', j.date_creation, 'derniere_connexion', j.derniere_connexion),
+                'parties',      COALESCE((SELECT json_agg(p ORDER BY p.id) FROM partie p
+                                          WHERE j.id IN (p.joueur1_id, p.joueur2_id)), '[]'),
+                'villages',     COALESCE((SELECT json_agg(b) FROM batiment_place b    WHERE b.joueur_id = j.id), '[]'),
+                'armees',       COALESCE((SELECT json_agg(c) FROM composition_armee c WHERE c.joueur_id = j.id), '[]'),
+                'deploiements', COALESCE((SELECT json_agg(d) FROM deploiement d       WHERE d.joueur_id = j.id), '[]'),
+                'resultats',    COALESCE((SELECT json_agg(r) FROM resultat_manche r   WHERE r.joueur_id = j.id), '[]')
+            )::text
+            FROM joueur j WHERE j.id = $1
+            """);
+        cmd.Parameters.Add(Param(cmd, id));
+        return (string?)await cmd.ExecuteScalarAsync() ?? "{}";
+    }
+
     // ------------------------------------------------------- administration
 
     /// <summary>Empreinte d'un compte supprimé : aucun mot de passe ne peut lui correspondre.</summary>
@@ -169,7 +198,7 @@ public sealed class DepotJoueurs(DbDataSource db)
             [perdant] = Math.Max(0, mmr[perdant] - ecart),   // CHECK (mmr >= 0)
         };
         foreach (var (id, valeur) in nouveau)
-            await using (var cmd = Commande(cnx, tx, "UPDATE joueur SET mmr = $2 WHERE id = $1", id, valeur))
+            await using (var cmd = Commande(cnx, tx, "UPDATE joueur SET mmr = $2 WHERE id = $1 AND hash_mdp <> '!'", id, valeur))
                 await cmd.ExecuteNonQueryAsync();
 
         // BO5 sur la grille 40×40 ; la graine des manches n'est pas gardée (0)

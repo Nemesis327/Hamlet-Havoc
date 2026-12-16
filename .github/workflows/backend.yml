@@ -1,6 +1,7 @@
 # Tests du matchmaking (xUnit) : les règles de la partie en ligne côté serveur (BO5, manche nulle,
 # reconnexion, abandon…). Le simulateur Unity y est remplacé par un faux ; les tests avec le vrai
-# simulateur (SIMULATEUR_URL) sont ignorés ici.
+# simulateur (SIMULATEUR_URL) ou la vraie API (API_URL) sont ignorés ici. L'API est seulement compilée :
+# ses tests (backend/api/tests/*.sh) demandent une pile PostgreSQL + Redis jetable.
 name: Backend
 
 on:
@@ -8,11 +9,13 @@ on:
     branches: [main, develop, network]
     paths:
       - "backend/matchmaking/**"
+      - "backend/api/**"
       - ".github/workflows/backend.yml"
   pull_request:
     branches: [main, develop]
     paths:
       - "backend/matchmaking/**"
+      - "backend/api/**"
       - ".github/workflows/backend.yml"
   workflow_dispatch:
 
@@ -31,7 +34,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: backend/matchmaking
+          sparse-checkout: |
+            backend/matchmaking
+            backend/api
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -39,3 +44,6 @@ jobs:
 
       - name: Tests
         run: dotnet test backend/matchmaking/tests --logger "console;verbosity=normal"
+
+      - name: Compilation de l'API
+        run: dotnet build backend/api

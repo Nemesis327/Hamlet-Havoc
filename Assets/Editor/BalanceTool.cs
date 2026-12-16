@@ -43,7 +43,7 @@ public static class BalanceTool
         Stats<Paladin>(       380, 4, 35, 35, 2.2f, 1f,   100, ""),
         Stats<Clown>(         230, 2, 30, 40, 2.2f, 2.5f, 100, BuildingSetupTool.Chapiteau),
         Stats<MedecinDePeste>(180, 0, 0,  0,  2.5f, 1.5f, 100, BuildingSetupTool.Laboratoire),
-        Stats<Plombier>(      150, 0, 0,  50, 2f,   1f,   150, BuildingSetupTool.Atelier),
+        Stats<Ogre>(          300, 2, 0,  45, 1.6f, 1f,   150, BuildingSetupTool.Atelier),
         Stats<Ninja>(         180, 0, 60, 40, 5f,   3f,   80,  BuildingSetupTool.Dojo),
         Stats<Pretre>(        200, 0, 0,  0,  2.3f, 2.5f, 150, BuildingSetupTool.Chapelle),
     };
