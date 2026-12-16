@@ -39,7 +39,7 @@ public static class MatchSetupTool
     };
 
     private const string ScenePath = "Assets/Scenes/SampleScene.unity";
-    private const string BuildPath = "Builds/Windows/SAE-BUT3.exe";
+    private const string BuildPath = "Builds/Windows/Hamlet Havoc.exe";
 
     /// <summary>
     /// Ligne de commande (Unity fermé) : ouvre la scène, applique <see cref="Run"/> et enregistre.

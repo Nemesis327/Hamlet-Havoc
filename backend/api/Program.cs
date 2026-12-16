@@ -1,5 +1,5 @@
 // =============================================================================
-//  API comptes SAE BUT3 — ASP.NET Core (.NET 10)
+//  API comptes Hamlet Havoc — ASP.NET Core (.NET 10)
 //  Derrière nginx (VM1) : /api/... → http://api:8080/api/...
 //  Données : PostgreSQL (rôle serveur_jeu) et Redis, tous deux sur VM2.
 // =============================================================================
