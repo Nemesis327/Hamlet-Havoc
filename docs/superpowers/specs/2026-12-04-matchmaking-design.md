@@ -25,7 +25,7 @@ empêcher la triche.
 
 ## Hors objectifs
 
-- Parties classées, MMR, classement par niveau (plus tard ; `joueur.mmr` existe déjà).
+- ~~Parties classées, MMR, classement par niveau~~ : faits en 1.4.0 (voir `backend/matchmaking/README.md`).
 - Spectateur, rediffusion, discussion.
 - Plusieurs instances du service de matchmaking.
 

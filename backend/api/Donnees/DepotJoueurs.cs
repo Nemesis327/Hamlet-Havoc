@@ -3,7 +3,9 @@ using System.Data.Common;
 namespace SaeApi.Donnees;
 
 public sealed record Joueur(long Id, string Pseudo, string Email, string HashMdp, int Mmr, DateTime DateCreation);
-public sealed record LigneClassement(long Rang, long JoueurId, string Pseudo, int Mmr, long PartiesJouees, long Victoires);
+public sealed record LigneClassement(long Rang, long JoueurId, string Pseudo, int Mmr, string Palier, long PartiesJouees, long Victoires);
+/// <summary>MMR d'un joueur avant et après une partie classée.</summary>
+public sealed record Evolution(long Id, int Ancien, int Nouveau, string AncienPalier, string Palier);
 
 /// <summary>
 /// Accès à la base de Tarik avec le rôle limité serveur_jeu (SELECT/INSERT/UPDATE sur joueur,
@@ -168,8 +170,56 @@ public sealed class DepotJoueurs(DbDataSource db)
         await using var r = await cmd.ExecuteReaderAsync();
         var lignes = new List<LigneClassement>();
         while (await r.ReadAsync())
-            lignes.Add(new(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetInt32(3), r.GetInt64(4), r.GetInt64(5)));
+            lignes.Add(new(r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetInt32(3), Elo.Palier(r.GetInt32(3)), r.GetInt64(4), r.GetInt64(5)));
         return lignes;
+    }
+
+    /// <summary>
+    /// Partie classée terminée : MMR des deux joueurs mis à jour (Elo) et partie ajoutée à l'historique, d'un seul bloc.
+    /// Les MMR sont relus sous verrou : un appel en double compterait deux fois, l'appelant ne doit pas réessayer.
+    /// Null si un des joueurs n'existe pas.
+    /// </summary>
+    public async Task<Evolution[]?> EnregistrerPartieClassee(long joueur1, long joueur2, long vainqueur, int dureeSecondes)
+    {
+        await using var cnx = await db.OpenConnectionAsync();
+        await using var tx = await cnx.BeginTransactionAsync();
+
+        var mmr = new Dictionary<long, int>();
+        await using (var cmd = Commande(cnx, tx, "SELECT id, mmr FROM joueur WHERE id IN ($1, $2) ORDER BY id FOR UPDATE", joueur1, joueur2))
+        await using (var r = await cmd.ExecuteReaderAsync())
+            while (await r.ReadAsync()) mmr[r.GetInt64(0)] = r.GetInt32(1);
+        if (mmr.Count != 2) return null;
+
+        var perdant = vainqueur == joueur1 ? joueur2 : joueur1;
+        var ecart = Elo.Ecart(mmr[vainqueur], mmr[perdant]);
+        var nouveau = new Dictionary<long, int>
+        {
+            [vainqueur] = mmr[vainqueur] + ecart,
+            [perdant] = Math.Max(0, mmr[perdant] - ecart),   // CHECK (mmr >= 0)
+        };
+        foreach (var (id, valeur) in nouveau)
+            await using (var cmd = Commande(cnx, tx, "UPDATE joueur SET mmr = $2 WHERE id = $1 AND hash_mdp <> '!'", id, valeur))
+                await cmd.ExecuteNonQueryAsync();
+
+        // BO5 sur la grille 40×40 ; la graine des manches n'est pas gardée (0)
+        await using (var cmd = Commande(cnx, tx,
+            "INSERT INTO partie (joueur1_id, joueur2_id, format, statut, vainqueur_id, largeur_grille, hauteur_grille, seed, date_debut, date_fin) " +
+            "VALUES ($1, $2, 5, 'terminee', $3, 40, 40, 0, now() - make_interval(secs => $4), now())",
+            joueur1, joueur2, vainqueur, (double)Math.Max(0, dureeSecondes)))
+            await cmd.ExecuteNonQueryAsync();
+
+        await tx.CommitAsync();
+        return [.. new[] { joueur1, joueur2 }.Select(id =>
+            new Evolution(id, mmr[id], nouveau[id], Elo.Palier(mmr[id]), Elo.Palier(nouveau[id])))];
+    }
+
+    private static DbCommand Commande(DbConnection cnx, DbTransaction tx, string sql, params object[] valeurs)
+    {
+        var cmd = cnx.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = sql;
+        foreach (var v in valeurs) cmd.Parameters.Add(Param(cmd, v));
+        return cmd;
     }
 
     /// <summary>Catalogue des unités et bâtiments, déjà mis en JSON par la vue de Tarik.</summary>
