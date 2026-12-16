@@ -13,6 +13,16 @@ public sealed class DepotJoueurs(DbDataSource db)
 {
     private const string Colonnes = "id, pseudo, email, hash_mdp, mmr, date_creation";
 
+    /// <summary>
+    /// Audit (05_audit.sql) : déclare qui agit, pour la seule requête en cours (« serveur_jeu (admin 12) »).
+    /// À mettre dans le FROM d'un UPDATE ou d'un INSERT ... SELECT, avec l'auteur en dernier paramètre.
+    /// </summary>
+    private static string Auteur(int numeroParametre) =>
+        $"(SELECT set_config('sae.auteur', ${numeroParametre}, true)) AS audit";
+
+    public static string ParAdmin(long adminId) => $"admin {adminId}";
+    public static string ParJoueur(long joueurId) => $"joueur {joueurId}";
+
     public enum Conflit { Aucun, Pseudo, Email }
 
     /// <summary>Pseudo comparé sans tenir compte de la casse : « Noa » et « noa » ne peuvent pas coexister.</summary>
@@ -33,10 +43,11 @@ public sealed class DepotJoueurs(DbDataSource db)
     public async Task<Joueur?> Creer(string pseudo, string email, string hashMdp)
     {
         await using var cmd = db.CreateCommand(
-            $"INSERT INTO joueur (pseudo, email, hash_mdp) VALUES ($1, $2, $3) RETURNING {Colonnes}");
+            $"INSERT INTO joueur (pseudo, email, hash_mdp) SELECT $1, $2, $3 FROM {Auteur(4)} RETURNING {Colonnes}");
         cmd.Parameters.Add(Param(cmd, pseudo));
         cmd.Parameters.Add(Param(cmd, email));
         cmd.Parameters.Add(Param(cmd, hashMdp));
+        cmd.Parameters.Add(Param(cmd, "inscription"));
         try
         {
             await using var r = await cmd.ExecuteReaderAsync();
@@ -67,11 +78,12 @@ public sealed class DepotJoueurs(DbDataSource db)
     }
 
     /// <summary>Met à jour l'empreinte (paramètres Argon2 renforcés plus tard).</summary>
-    public async Task MettreAJourHash(long id, string hashMdp)
+    public async Task MettreAJourHash(long id, string hashMdp, string auteur)
     {
-        await using var cmd = db.CreateCommand("UPDATE joueur SET hash_mdp = $2 WHERE id = $1");
+        await using var cmd = db.CreateCommand($"UPDATE joueur SET hash_mdp = $2 FROM {Auteur(3)} WHERE id = $1");
         cmd.Parameters.Add(Param(cmd, id));
         cmd.Parameters.Add(Param(cmd, hashMdp));
+        cmd.Parameters.Add(Param(cmd, auteur));
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -131,13 +143,15 @@ public sealed class DepotJoueurs(DbDataSource db)
     }
 
     /// <summary>False si le pseudo ou l'email a été pris entre-temps.</summary>
-    public async Task<bool> Modifier(long id, string pseudo, string email, int mmr)
+    public async Task<bool> Modifier(long id, string pseudo, string email, int mmr, string auteur)
     {
-        await using var cmd = db.CreateCommand("UPDATE joueur SET pseudo = $2, email = $3, mmr = $4 WHERE id = $1");
+        await using var cmd = db.CreateCommand(
+            $"UPDATE joueur SET pseudo = $2, email = $3, mmr = $4 FROM {Auteur(5)} WHERE id = $1");
         cmd.Parameters.Add(Param(cmd, id));
         cmd.Parameters.Add(Param(cmd, pseudo));
         cmd.Parameters.Add(Param(cmd, email));
         cmd.Parameters.Add(Param(cmd, mmr));
+        cmd.Parameters.Add(Param(cmd, auteur));
         try { await cmd.ExecuteNonQueryAsync(); return true; }
         catch (DbException e) when (e.SqlState == "23505") { return false; }
     }
@@ -145,15 +159,16 @@ public sealed class DepotJoueurs(DbDataSource db)
     /// <summary>
     /// Suppression par anonymisation : serveur_jeu n'a pas le droit DELETE et les parties jouées référencent le joueur.
     /// </summary>
-    public async Task Anonymiser(long id)
+    public async Task Anonymiser(long id, string auteur)
     {
         var nom = $"supprime-{id}-{Guid.NewGuid().ToString("N")[..6]}";
         await using var cmd = db.CreateCommand(
-            "UPDATE joueur SET pseudo = $2, email = $3, hash_mdp = $4, mmr = 0 WHERE id = $1");
+            $"UPDATE joueur SET pseudo = $2, email = $3, hash_mdp = $4, mmr = 0 FROM {Auteur(5)} WHERE id = $1");
         cmd.Parameters.Add(Param(cmd, id));
         cmd.Parameters.Add(Param(cmd, nom));
         cmd.Parameters.Add(Param(cmd, nom + "@supprime.invalid"));
         cmd.Parameters.Add(Param(cmd, HashSupprime));
+        cmd.Parameters.Add(Param(cmd, auteur));
         await cmd.ExecuteNonQueryAsync();
     }
 
