@@ -2,10 +2,16 @@
 # L'API et le matchmaking ne publient aucun port : seul nginx les joint, par le réseau "sae-app".
 name: sae-app
 
+# Journaux des conteneurs dans journald : rsyslog les copie vers VM2 (deploy/journaux). docker logs marche toujours.
+x-journal: &journal
+  driver: journald
+  options: { tag: "{{.Name}}" }
+
 services:
   proxy:
     image: nginx:1.28-alpine
     container_name: sae-proxy
+    logging: *journal
     restart: unless-stopped
     ports:
       - "10.1.136.46:443:443"          # seul port publié de toute l'infra
@@ -30,6 +36,7 @@ services:
     build: ../../backend/api
     image: sae-api:latest
     container_name: sae-api
+    logging: *journal
     restart: unless-stopped
     environment:
       Db__Host: 10.1.136.61
@@ -62,6 +69,7 @@ services:
     build: ../../backend/matchmaking
     image: sae-matchmaking:latest
     container_name: sae-matchmaking
+    logging: *journal
     restart: unless-stopped
     environment:
       Jwt__SecretFile: /run/secrets/jwt_secret
@@ -93,9 +101,7 @@ services:
     tmpfs: [/tmp]
     mem_limit: 1g                            # ~115 Mo au repos, une manche à la fois
     cpus: 2                                  # laisse 2 cœurs à nginx, l'API et le matchmaking
-    logging:                                 # une ligne par requête : fichiers de log bornés
-      driver: json-file
-      options: { max-size: "10m", max-file: "3" }
+    logging: *journal
     healthcheck:                             # pas de curl dans l'image : requête HTTP en bash
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8082 && printf 'GET /version HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"]
       interval: 30s
