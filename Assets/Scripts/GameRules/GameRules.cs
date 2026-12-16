@@ -261,6 +261,13 @@ public class GameRules : MonoBehaviour
         TurnStarted?.Invoke(phase, activePlayer);
     }
 
+    /// <summary>Partie en ligne : manches gagnées annoncées par le serveur à la fin d'une manche.</summary>
+    public void SetExternalWins(int winsPlayer1, int winsPlayer2)
+    {
+        winsP1 = winsPlayer1;
+        winsP2 = winsPlayer2;
+    }
+
     /// <summary>Partie en ligne : fin de partie décidée par le serveur (0 si le vainqueur n'est pas le joueur local ni son adversaire).</summary>
     public void EndExternalGame(int winner, bool forfeit)
     {

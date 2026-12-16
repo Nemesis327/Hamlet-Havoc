@@ -73,6 +73,23 @@ public class RoundScore
     }
 
     /// <summary>
+    /// Fixe d'un coup le résultat de l'attaque d'un joueur (partie en ligne : résultat calculé par le serveur).
+    /// <paramref name="lastDestructionTime"/> : instant de la dernière destruction comptée, négatif si aucune.
+    /// </summary>
+    public void SetAttack(int player, int destroyed, int total, bool central, float lastDestructionTime)
+    {
+        Attack attack = new Attack
+        {
+            Destroyed = destroyed > 0 ? destroyed : 0,
+            Total = total > 0 ? total : 0,
+            Central = central,
+            LastDestructionTime = lastDestructionTime > 0f ? lastDestructionTime : 0f
+        };
+        if (player == 1) attackP1 = attack;
+        else if (player == 2) attackP2 = attack;
+    }
+
+    /// <summary>
     /// Compte la destruction d'un bâtiment d'un joueur, au profit de son adversaire,
     /// <paramref name="time"/> secondes après le début de l'attaque.
     /// </summary>
