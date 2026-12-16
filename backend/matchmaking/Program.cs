@@ -1,5 +1,5 @@
 // =============================================================================
-//  Matchmaking SAE BUT3 — ASP.NET Core (.NET 10)
+//  Matchmaking Hamlet Havoc — ASP.NET Core (.NET 10)
 //  Derrière nginx (VM1) : wss://…/ws/jeu → http://matchmaking:8081/ws/jeu
 //  Calculs de jeu : simulateur Unity (http://simulateur:8082, réseau interne).
 // =============================================================================

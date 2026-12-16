@@ -60,7 +60,7 @@ Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la
 
 - Sans Unity : télécharger la [dernière version](https://github.com/Nemesis327/Hamlet-Havoc/releases/latest) pour Windows ou Linux.
 - Dans Unity **6000.6.0f1** : ouvrir `Assets/Scenes/SampleScene.unity`, puis Play.
-- Construire la version Windows : menu `SAE > Construire le jeu (Windows)`, puis lancer `Builds/Windows/SAE-BUT3.exe`.
+- Construire la version Windows : menu `SAE > Construire le jeu (Windows)`, puis lancer `Builds/Windows/Hamlet Havoc.exe`.
 
 Commandes : clic gauche pour poser, clic droit pour annuler ou revendre, touches 1 à 9 pour choisir dans la barre, Entrée pour confirmer un écran de transition, Échap pour annuler ou mettre en pause.
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # =====================================================================
-#  SAE BUT3 - Base de données du jeu
+#  Hamlet Havoc - Base de données du jeu
 #  03_roles.sh : utilisateur dédié au serveur de jeu (moindre privilège)
 # ---------------------------------------------------------------------
 #  Script shell (et non .sql) car il lit les identifiants dans le .env.
