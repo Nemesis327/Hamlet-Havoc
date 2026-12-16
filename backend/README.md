@@ -208,7 +208,7 @@ Pour savoir si c'est nécessaire, regardez si `git pull` mentionne des fichiers 
 1. **Ne modifiez pas les dossiers d'un autre membre** (`db/` → Tarik, `network/` → Noa). Besoin d'une nouvelle table, d'une colonne, d'une donnée de test ? Demandez au responsable ou ouvrez une *Issue* GitHub.
 2. **Ne commitez jamais `.env`** ni aucun mot de passe réel. Si vous ajoutez une variable dans votre `.env`, ajoutez-la aussi dans `.env.example` avec une valeur factice.
 3. **Fins de ligne :** les fichiers `.sh`, `.sql`, `.yml`, `.conf` et `Dockerfile` doivent être en **LF** (pas CRLF). Dans VS Code, vérifiez en bas à droite. Le `.gitattributes` du dépôt s'en charge normalement à la validation.
-4. **Ne modifiez pas un script SQL déjà fusionné dans `main`** : ajoutez un nouveau fichier numéroté (`04_…sql`) pour que tout le monde puisse suivre l'évolution du schéma.
+4. **Ne modifiez pas un script SQL déjà fusionné dans `main`** : ajoutez un nouveau fichier numéroté (`05_…sql`) pour que tout le monde puisse suivre l'évolution du schéma. Fusionné dans `main`, il est passé sur la base de VM2 au déploiement de VM1 (rôle `sae_migrations`, voir `deploy/VM1/README.md`) : il doit pouvoir être rejoué (`IF NOT EXISTS`, `CREATE OR REPLACE`), ne rien casser pour l'API encore en service, et donner ses droits à `serveur_jeu` (`GRANT`) pour une nouvelle table.
 5. **Testez avant de pousser :** `down -v` puis `up -d` doit fonctionner sans erreur dans les logs.
 6. Toute modification de `backend/` passe par une **pull request** relue par le responsable concerné.
 

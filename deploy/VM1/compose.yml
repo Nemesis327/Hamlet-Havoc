@@ -110,11 +110,36 @@ services:
       retries: 3
       start_period: 30s
 
+  # Migrations SQL de backend/db/init/, lancées par deploy.yml avant chaque déploiement (deploy/VM1/migrations.sh).
+  # Profil « migrations » : jamais démarré par « docker compose up ».
+  migrations:
+    image: postgres:16-alpine
+    profiles: [migrations]
+    entrypoint: ["sh", "/migrations.sh"]
+    environment:
+      PGHOST: 10.1.136.61
+      PGPORT: "5432"
+      PGDATABASE: sae_jeu
+      PGUSER: sae_migrations                 # propriétaire du schéma, ni superutilisateur ni admin (deploy/VM2/migrations.sh)
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /etc/sae-tls/vm2-ca.crt
+      PGCONNECT_TIMEOUT: "10"
+      PGAPPNAME: migrations-vm1
+    volumes:
+      - ./migrations.sh:/migrations.sh:ro
+      - ../../backend/db/init:/sql:ro
+      - ./tls/vm2-ca.crt:/etc/sae-tls/vm2-ca.crt:ro
+    secrets: [db_migrations_password]
+    networks: [sae-app]
+    read_only: true
+    tmpfs: [/tmp]
+
 # Créés par deploy/tools/make-api-secrets.sh (root:1654, 640 : lisibles par l'utilisateur "app" du conteneur)
 secrets:
   db_password:    { file: /etc/sae-but3/secrets/db_password }
   redis_password: { file: /etc/sae-but3/secrets/redis_password }
   jwt_secret:     { file: /etc/sae-but3/secrets/jwt_secret }
+  db_migrations_password: { file: /etc/sae-but3/secrets/db_migrations_password }
 
 networks:
   sae-app:

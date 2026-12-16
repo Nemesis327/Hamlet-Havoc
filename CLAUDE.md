@@ -54,7 +54,7 @@ Ne modifier que le périmètre demandé. Ne pas toucher au code d'un autre domai
 - `main` = version en ligne. `develop` = intégration des développeurs Unity.
 - **Développeurs** (`andy`, `ilyes`, `theo`…) : fusionner `develop` dans sa branche, puis PR vers `develop`. Ils récupèrent eux-mêmes les changements de `main`.
 - **Réseau** (`network`) : PR directement vers `main`, jamais vers `develop`.
-- Une fusion dans `main` qui touche `deploy/VM1/`, `backend/api/`, `backend/matchmaking/` ou `deploy.yml` **redéploie VM1 et coupe les parties en cours**. Demander l'accord avant.
+- Une fusion dans `main` qui touche `deploy/VM1/`, `backend/api/`, `backend/matchmaking/`, `backend/db/init/` ou `deploy.yml` **redéploie VM1 et coupe les parties en cours**, et passe les nouveaux scripts SQL sur la base de VM2 (rôle `sae_migrations`). Demander l'accord avant.
 - Commits en français, préfixe libre (`feature :`, `fix :`…). Ne commiter / pousser que sur demande explicite.
 
 ## Stack technique
