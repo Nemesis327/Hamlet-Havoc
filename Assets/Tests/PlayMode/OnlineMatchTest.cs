@@ -201,11 +201,24 @@ public class OnlineMatchTest
 
         online.Handle(new ServerMessage
         {
-            type = "manche_finie", manche = 2, vainqueur = 2,
-            attaques = new[] { new ResultatAttaque { badges = 1, pourcent = 40 }, new ResultatAttaque { badges = 3, pourcent = 100 } }
+            type = "manche_finie", manche = 2, vainqueur = 2, victoires = new[] { 1, 3 },
+            attaques = new[]
+            {
+                new ResultatAttaque { badges = 1, pourcent = 40, detruits = 2, total = 5, instant = 30f },
+                new ResultatAttaque { badges = 3, pourcent = 100, detruits = 5, total = 5, maison = true, instant = 50f }
+            }
         });
         StringAssert.Contains("gagnée", online.Rounds.Single());
         StringAssert.Contains("Vous 3 badges (100 %)", online.Rounds.Single());
+
+        // Tableau de l'écran de fin (GameOverScreen), vu du joueur local (joueur 1).
+        MatchController.RoundRecord round = scene.Match.Rounds.Single();
+        Assert.AreEqual(2, round.Number);
+        Assert.AreEqual(1, round.Winner);
+        Assert.AreEqual(3, round.Score.GetBadges(1));
+        Assert.AreEqual(40, round.Score.GetPercent(2));
+        Assert.AreEqual(3, scene.Match.Rules.GetWins(1));
+        Assert.AreEqual(1, scene.Match.Rules.GetWins(2));
 
         online.Handle(new ServerMessage { type = "partie_finie", vainqueur = 2, raison = "victoire" });
         Assert.IsTrue(online.Finished);

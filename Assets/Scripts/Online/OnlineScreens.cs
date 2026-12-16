@@ -9,7 +9,8 @@ using UnityEngine.UI;
 /// - salon : connexion ou création du compte (API), palier et MMR, recherche d'un adversaire en partie classée
 ///   (change le MMR) ou amicale (deux files séparées du matchmaking) ;
 /// - en partie : bandeau d'annonces, attente de l'adversaire, reconnexion, préréglages de village et d'armée ;
-/// - fin de partie : vainqueur, évolution du MMR en partie classée, résumé des manches, retour au menu.
+/// - fin de partie : l'écran de fin du combat local (<see cref="GameOverScreen"/>) avec victoire ou défaite, la raison,
+///   l'évolution du MMR en partie classée et le tableau des manches, puis retour au menu ; connexion perdue : texte seul.
 /// Le déroulé de la partie est dans <see cref="OnlineMatch"/>, la connexion dans <see cref="OnlineClient"/>.
 /// Quitter l'écran pendant une partie (retour au menu, fermeture du jeu) l'abandonne.
 /// </summary>
@@ -26,7 +27,8 @@ public class OnlineScreens : MonoBehaviour
     private TMP_InputField loginName, loginPassword, registerPseudo, registerEmail, registerPassword;
     private readonly List<Selectable> lobbyControls = new List<Selectable>();
 
-    private GameObject noticePanel, waitingScreen, reconnectScreen, presetsPanel, endScreen;
+    private GameObject noticePanel, waitingScreen, reconnectScreen, presetsPanel, endScreen, resultScreen;
+    private GameOverScreen result;
     private TextMeshProUGUI noticeText, waitingText, reconnectText, presetsTitle, endTitle, endBody;
     private readonly Button[] loadButtons = new Button[OnlinePresets.Slots];
     private float noticeUntil;
@@ -261,7 +263,14 @@ public class OnlineScreens : MonoBehaviour
         }
         string rank = OnlineRank.Change(online.RankChange);
         if (rank == null && online.Ranked && online.Winner != 0) rank = "Résultat non enregistré au classement (serveur indisponible).";
-        ShowEnd(title, reason + (rank != null ? "\n" + rank : string.Empty) + "\n\n" + string.Join("\n", online.Rounds));
+
+        string body = reason + (rank != null ? "\n" + rank : string.Empty);
+        if (match == null) { ShowEnd(title, body); return; }
+
+        client.InMatch = false;
+        resultScreen.SetActive(true);
+        resultScreen.transform.SetAsLastSibling();
+        result.Show(match, null, BackToMenu, title, body);
     }
 
     private void ShowEnd(string title, string body)
@@ -512,5 +521,10 @@ public class OnlineScreens : MonoBehaviour
         endBody.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
         PixelUI.CreateButton(rect, "MENU PRINCIPAL", PixelUI.FireFill, PixelUI.GoldBorder, PixelUI.DoorIcon, 80f, 30f, BackToMenu);
         endScreen.SetActive(false);
+
+        // Fin normale : même écran que le combat local, sur un fond opaque au-dessus du jeu.
+        resultScreen = PixelUI.CreateBackdrop("Result", transform).gameObject;
+        result = resultScreen.AddComponent<GameOverScreen>();
+        resultScreen.SetActive(false);
     }
 }

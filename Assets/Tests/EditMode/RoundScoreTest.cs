@@ -175,4 +175,18 @@ public class RoundScoreTest
         Assert.AreEqual(GameRules.Draw, score.Winner);
         Assert.AreEqual(2, copy.Winner, "La copie garde le résultat de la manche terminée.");
     }
+
+    [Test]
+    public void SetAttackRebuildsAServerResult()
+    {
+        score.SetAttack(1, 5, 5, true, 42f);
+        score.SetAttack(2, 2, 5, false, -1f);
+        Assert.AreEqual(3, score.GetBadges(1));
+        Assert.AreEqual(100, score.GetPercent(1));
+        Assert.AreEqual(42f, score.GetDestructionTime(1));
+        Assert.AreEqual(0, score.GetBadges(2));
+        Assert.AreEqual(40, score.GetPercent(2));
+        Assert.AreEqual(1, score.Winner);
+        Assert.IsFalse(score.DecidedBySpeed);
+    }
 }

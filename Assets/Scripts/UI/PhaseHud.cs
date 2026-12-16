@@ -76,7 +76,8 @@ public class PhaseHud : MonoBehaviour
     /// <summary>Noms affichés à la place de « Joueur 1 » / « Joueur 2 » (pseudos en ligne) ; vides en local.</summary>
     public static readonly string[] CustomNames = new string[3];
 
-    private static string RawName(int player) =>
+    /// <summary>Nom d'un joueur sans couleur.</summary>
+    public static string RawName(int player) =>
         player >= 1 && player <= 2 && !string.IsNullOrEmpty(CustomNames[player]) ? CustomNames[player] : "Joueur " + player;
 
     private void Start()
