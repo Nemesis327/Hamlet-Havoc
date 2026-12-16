@@ -7,8 +7,7 @@ Chaque pièce est dessinée sur son propre calque puis posée avec son contour (
 Sorties : Assets/Sprites/Buildings/<Nom>.png (ou le dossier passé en argument), 64 px par case.
   Maison 4x4, Banque 3x3, Ferme 2x2, Canon / Bombe / Rempart 1x1, Mortier (mystique) 2x2, Arène (colisée) 3x3,
   Baliste (magique) 2x2, Brasero (de givre) 1x1 ; Canon, Mortier et Baliste = socle + tourelle orientable,
-  bâtiments de troupe : Chapiteau 3x3, Laboratoire 2x2, Atelier 2x2, Dojo 3x3, Chapelle 2x2,
-  Tuyau_ia (tuyau du Plombier, 192x128 agrandi x8 : même taille de fichier que l'ancien).
+  bâtiments de troupe : Chapiteau 3x3, Laboratoire 2x2, Atelier 2x2, Dojo 3x3, Chapelle 2x2.
 Usage : python Tools/ArtGen/buildings.py [dossier] [Nom ...]
 """
 import math
@@ -1003,60 +1002,6 @@ def chapelle():
     return finish(cv, (64, 124, 60, 3))
 
 
-def tuyau():
-    """Tuyau de cuivre en arche entre deux regards de pierre, brides boulonnées et vanne rouge (192x128, x8)."""
-    W, H = 192, 128
-    cv = Canvas(W, H)
-    for cx in (36, 156):                               # regards dans le sol
-        L = layer(W, H)
-        L.ellipse(cx, 112, 28, 11, None, lambda nx, ny: pick(STONE, 4.2 - (ny + 1) * 1.4))
-        for i in range(10):
-            a = i * math.pi / 5
-            for t in range(19, 28):
-                L.set(cx + math.cos(a) * t, 112 + math.sin(a) * t * 0.39, pick(STONE, 1))
-        L.ellipse(cx, 112, 18, 6.5, (12, 10, 18))
-        stamp(cv, L)
-    L = layer(W, H)                                    # arche de cuivre
-    cx, cy, r_out, r_in = 96, 110, 72, 48
-    for y in range(0, 111):
-        for x in range(W):
-            d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.05)
-            if r_in <= d <= r_out:
-                k = (d - (r_in + r_out) / 2) / ((r_out - r_in) / 2)    # -1 dedans .. 1 dehors
-                a = math.atan2(cy - y, x - cx)
-                light = math.cos(a - math.radians(125))
-                tone = 2.8 + light * 1.4 + (-k) * 0.6 * light + (1.2 if -0.2 < k < 0.25 and light > 0 else 0) - (1.4 if abs(k) > 0.9 else 0)
-                L.set(x, y, pick(COPPER, tone))
-    stamp(cv, L)
-    for ang in (14, 50, 130, 166):                     # brides boulonnées
-        L = layer(W, H)
-        a = math.radians(ang)
-        for t in range(r_in - 4, r_out + 5):
-            for w in range(-3, 4):
-                x = cx + math.cos(a) * t - math.sin(a) * w
-                y = cy - (math.sin(a) * t + math.cos(a) * w) / 1.05
-                L.set(x, y, pick(COPPER, 2.2 + (1.4 if w < 0 else 0)))
-        for t in (r_in - 1, (r_in + r_out) // 2, r_out + 1):
-            sphere(L, cx + math.cos(a) * t, cy - math.sin(a) * t / 1.05, 2.2, 2.2, GOLD)
-        stamp(cv, L)
-    L = layer(W, H)                                    # vanne rouge au sommet
-    cylinder(L, (96, 18), (96, 40), 4, 4, IRON)
-    stamp(cv, L)
-    L = layer(W, H)
-    for y in range(H):
-        for x in range(W):
-            e = ((x + 0.5 - 96) / 18) ** 2 + ((y + 0.5 - 16) / 7) ** 2
-            if 0.55 <= e <= 1:
-                L.set(x, y, pick(RED, 4 - (y - 9) / 4))
-    for a in range(6):
-        ang = a * math.pi / 3
-        for t in range(2, 14):
-            L.set(96 + math.cos(ang) * t, 16 + math.sin(ang) * t * 0.39, RED[2])
-    sphere(L, 96, 16, 4, 2.5, IRON[2:])
-    stamp(cv, L)
-    return finish(cv)
-
-
 # ---------------------------------------------------------------- défenses ajoutées : Mortier mystique, Arène
 SAND = [(150, 112, 62), (190, 150, 92), (222, 186, 124), (240, 212, 154), (252, 234, 190)]
 
@@ -1696,7 +1641,7 @@ BUILDINGS = {
     "Maison": (maison, 1), "Banque": (banque, 1), "Ferme": (ferme, 1),
     "Canon": (canon, 1), "Bombe": (bombe, 1), "Rempart": (rempart, 1),
     "Chapiteau": (chapiteau, 1), "Laboratoire": (laboratoire, 1), "Atelier": (atelier, 1),
-    "Dojo": (dojo, 1), "Chapelle": (chapelle, 1), "Tuyau_ia": (tuyau, 8),
+    "Dojo": (dojo, 1), "Chapelle": (chapelle, 1),
     "Mortier": (mortier, 1), "Arene": (arene, 1), "Baliste": (baliste, 1), "Brasero": (brasero, 1),
 }
 

@@ -23,7 +23,7 @@ public enum InfoIcon
     Buff,
     Heal,
     Resurrect,
-    Pipe,
+    WallBreaker,
     Target,
     Crown,
     Timer,
