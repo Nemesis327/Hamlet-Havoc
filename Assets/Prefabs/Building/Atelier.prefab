@@ -109,7 +109,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BaseBuilding
   combattantName: Atelier
-  description: "D\xE9bloque le Plombier au recrutement."
+  description: "D\xE9bloque l'Ogre au recrutement."
   combattantSprite: {fileID: 21300000, guid: c061db2e77fcded4c9e1a9bc76f38af8, type: 3}
   teamId: 1
   armor: 0
@@ -123,7 +123,7 @@ MonoBehaviour:
   isCentral: 0
   moneyPerRound: 0
   foodPerRound: 0
-  trainedUnit: Plombier
+  trainedUnit: Ogre
 --- !u!61 &-3542167968887440110
 BoxCollider2D:
   m_ObjectHideFlags: 0

@@ -1,0 +1,78 @@
+{
+ "unit": "Ogre",
+ "sourceWidth": 392,
+ "sourceHeight": 452,
+ "sourceScale": 1.0,
+ "anim": {
+  "attackStyle": "Throw",
+  "throwWindup": 22,
+  "throwSwing": -115
+ },
+ "parts": [
+  {
+   "name": "Ogre_Weapon",
+   "role": "Weapon",
+   "order": 6,
+   "x": 4,
+   "y": 120,
+   "w": 380,
+   "h": 380,
+   "pivotX": 0.8026315789473685,
+   "pivotY": 0.21052631578947367,
+   "jointX": 109.0,
+   "jointY": -74.0
+  },
+  {
+   "name": "Ogre_FrontLeg",
+   "role": "FrontLeg",
+   "order": 3,
+   "x": 388,
+   "y": 400,
+   "w": 80,
+   "h": 100,
+   "pivotX": 0.5,
+   "pivotY": 0.92,
+   "jointX": 108.0,
+   "jointY": -126.0
+  },
+  {
+   "name": "Ogre_BackLeg",
+   "role": "BackLeg",
+   "order": 1,
+   "x": 472,
+   "y": 392,
+   "w": 107,
+   "h": 108,
+   "pivotX": 0.6542056074766355,
+   "pivotY": 0.9444444444444444,
+   "jointX": -30.0,
+   "jointY": -124.0
+  },
+  {
+   "name": "Ogre_Body",
+   "role": "Body",
+   "order": 4,
+   "x": 583,
+   "y": 91,
+   "w": 320,
+   "h": 409,
+   "pivotX": 0.5,
+   "pivotY": 0.25183374083129584,
+   "jointX": 36.0,
+   "jointY": -104.0
+  },
+  {
+   "name": "Ogre_Halo",
+   "role": "HaloEffect",
+   "order": -1,
+   "x": 907,
+   "y": 4,
+   "w": 496,
+   "h": 496,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
+   "jointX": 34.0,
+   "jointY": -4.0
+  }
+ ]
+}

@@ -1,24 +1,15 @@
 fileFormatVersion: 2
-guid: 27208c2addfc5e94e8fa6088221dd57c
+guid: 2a0e6f5d4ac78e049b23a13782386701
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1011255134757789312
-    second: Tuyau_ia_0
-  - first:
-      213: -3042582411589021270
-    second: Tuyau_ia_1
-  - first:
-      213: -4927753765758021605
-    second: Tuyau_ia_2
-  - first:
-      213: -3260396578736748130
-    second: Tuyau_ia_3
+      213: 2063777203212614812
+    second: Ogre_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
-    mipMapMode: 1
-    enableMipMap: 1
+    mipMapMode: 0
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -57,10 +48,10 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 0
-  alignment: 6
+  spriteMeshType: 1
+  alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 64
+  spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -86,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -111,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Tuyau_ia_0
+      name: Ogre_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 23
-        width: 1461
-        height: 958
+        y: 0
+        width: 427
+        height: 448
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -126,74 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 081e87310dc47f1f0800000000000000
-      internalID: -1011255134757789312
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Tuyau_ia_1
-      rect:
-        serializedVersion: 2
-        x: 376
-        y: 593
-        width: 7
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: aa1926dba6396c5d0800000000000000
-      internalID: -3042582411589021270
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Tuyau_ia_2
-      rect:
-        serializedVersion: 2
-        x: 756
-        y: 127
-        width: 19
-        height: 20
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b105663fe0a1d9bb0800000000000000
-      internalID: -4927753765758021605
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Tuyau_ia_3
-      rect:
-        serializedVersion: 2
-        x: 774
-        y: 133
-        width: 8
-        height: 13
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e994f71069eb0c2d0800000000000000
-      internalID: -3260396578736748130
+      spriteID: c9c79059e6204ac10800000000000000
+      internalID: 2063777203212614812
       vertices: []
       indices: 
       edges: []
@@ -211,7 +136,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Ogre_0: 2063777203212614812
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
