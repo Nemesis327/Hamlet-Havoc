@@ -205,6 +205,23 @@ public class OnlineMatch : IDisposable
         string details = "Vous " + Describe(m, Number) + " – " + OpponentName + " " + Describe(m, 3 - Number);
         Rounds.Add(title + " (" + details + ")");
         Notice?.Invoke(title + "\n" + details);
+
+        // Résumé illustré de fin de partie (GameOverScreen) : le joueur local est le joueur 1.
+        RoundScore score = new RoundScore();
+        SetAttack(score, 1, m, Number);
+        SetAttack(score, 2, m, 3 - Number);
+        match.RecordRound(new MatchController.RoundRecord
+        {
+            Number = m.manche, Replay = m.rejouee, Winner = winner == 0 ? GameRules.Draw : winner, Score = score
+        });
+        rules.SetExternalWins(m.Wins(Number), m.Wins(3 - Number));
+    }
+
+    private static void SetAttack(RoundScore score, int local, ServerMessage m, int player)
+    {
+        if (m.attaques == null || player < 1 || player > m.attaques.Length || m.attaques[player - 1] == null) return;
+        ResultatAttaque a = m.attaques[player - 1];
+        score.SetAttack(local, a.detruits, a.total, a.maison, a.instant);
     }
 
     private static string Describe(ServerMessage m, int player)

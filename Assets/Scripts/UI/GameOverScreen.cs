@@ -8,6 +8,7 @@ using static PixelLayout;
 /// des manches (qui a gagné chacune, avec les badges et le pourcentage détruit des deux joueurs),
 /// puis les boutons « Rejouer » et « Menu principal ».
 /// Créé par <see cref="MatchScreens"/> sur un écran plein ; reconstruit à chaque fin de partie.
+/// En ligne, OnlineScreens l'affiche avec son propre titre (victoire ou défaite), la raison et le MMR, sans « Rejouer ».
 /// </summary>
 public class GameOverScreen : MonoBehaviour
 {
@@ -26,7 +27,11 @@ public class GameOverScreen : MonoBehaviour
 
     private GameObject panel;
 
-    public void Show(MatchController match, UnityEngine.Events.UnityAction onRematch, UnityEngine.Events.UnityAction onMenu)
+    /// <param name="onRematch">Null : pas de bouton « Rejouer ».</param>
+    /// <param name="title">Remplace « VICTOIRE » si non nul.</param>
+    /// <param name="subtitle">Remplace la ligne d'abandon si non nul (raison de la fin, MMR…).</param>
+    public void Show(MatchController match, UnityEngine.Events.UnityAction onRematch, UnityEngine.Events.UnityAction onMenu,
+        string title = null, string subtitle = null)
     {
         if (panel != null)
         {
@@ -44,37 +49,49 @@ public class GameOverScreen : MonoBehaviour
         rect.sizeDelta = new Vector2(Width, Height);
         AddColumn(panel, 10f, new RectOffset(48, 48, 30, 32));
 
-        BuildWinner(rect, rules, winner);
+        BuildWinner(rect, rules, winner, title, subtitle);
         BuildTable(rect, match);
 
         RectTransform footer = Row(rect, 30f);
         UIFactory.SetSize(footer, -1f, 90f);
-        Button rematch = PixelUI.CreateButton(footer, "REJOUER", new Color32(58, 128, 56, 255), PixelUI.GoldBorder,
-            PixelUI.SwordIcon, 90f, 36f, onRematch);
-        UIFactory.SetSize(rematch, 430f, 90f);
+        if (onRematch != null)
+        {
+            Button rematch = PixelUI.CreateButton(footer, "REJOUER", new Color32(58, 128, 56, 255), PixelUI.GoldBorder,
+                PixelUI.SwordIcon, 90f, 36f, onRematch);
+            UIFactory.SetSize(rematch, 430f, 90f);
+        }
         Button menu = PixelUI.CreateButton(footer, "MENU PRINCIPAL", PixelUI.SlateFill, PixelUI.WoodBorder,
             PixelUI.DoorIcon, 90f, 32f, onMenu);
         UIFactory.SetSize(menu, 430f, 90f);
     }
 
     /// <summary>« VICTOIRE », le nom du vainqueur, l'abandon éventuel et le score final.</summary>
-    private static void BuildWinner(Transform parent, GameRules rules, int winner)
+    private static void BuildWinner(Transform parent, GameRules rules, int winner, string titleText, string subtitle)
     {
         RectTransform title = Row(parent, 22f);
         UIFactory.SetSize(title, -1f, 54f);
         Icon(title, PixelUI.CupIcon, PixelUI.Gold, 50f);
-        Label(title, "VICTOIRE", 42f, PixelUI.Gold, 270f);
+        Label(title, titleText ?? "VICTOIRE", 42f, PixelUI.Gold, 420f);
         Icon(title, PixelUI.CupIcon, PixelUI.Gold, 50f);
 
-        Label(parent, "JOUEUR " + winner, 76f, PhaseHud.ColorOf(winner), -1f);
+        // Partie en ligne interrompue par le serveur : pas de vainqueur.
+        if (winner == 1 || winner == 2)
+            Label(parent, PhaseHud.RawName(winner).ToUpperInvariant(), 76f, PhaseHud.ColorOf(winner), -1f);
 
-        if (rules.EndedByForfeit)
+        if (subtitle != null)
+        {
+            TextMeshProUGUI text = UIFactory.CreateText("Subtitle", parent, subtitle, 26f, PixelUI.Parchment);
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            UIFactory.SetSize(text, -1f, 72f);
+        }
+        else if (rules.EndedByForfeit)
         {
             int loser = GameRules.Opponent(winner);
             RectTransform forfeit = Row(parent, 12f);
             UIFactory.SetSize(forfeit, -1f, 36f);
             Icon(forfeit, PixelUI.DoorIcon, PhaseHud.ColorOf(loser), 34f);
-            Label(forfeit, "Le joueur " + loser + " a abandonné", 26f, PhaseHud.ColorOf(loser), 420f);
+            Label(forfeit, PhaseHud.RawName(loser) + " a abandonné", 26f, PhaseHud.ColorOf(loser), 420f);
         }
 
         RectTransform score = Row(parent, 10f);
@@ -93,9 +110,9 @@ public class GameOverScreen : MonoBehaviour
     {
         RectTransform header = Row(parent, 0f);
         UIFactory.SetSize(header, -1f, 34f);
-        Label(header, "JOUEUR 1", 24f, PhaseHud.PlayerOneColor, SideWidth);
+        Label(header, PhaseHud.RawName(1).ToUpperInvariant(), 24f, PhaseHud.PlayerOneColor, SideWidth);
         Label(header, "MANCHES", 22f, PixelUI.Muted, MiddleWidth);
-        Label(header, "JOUEUR 2", 24f, PhaseHud.PlayerTwoColor, SideWidth);
+        Label(header, PhaseHud.RawName(2).ToUpperInvariant(), 24f, PhaseHud.PlayerTwoColor, SideWidth);
 
         RectTransform holder = UIFactory.CreateRect("Table", parent);
         LayoutElement size = holder.gameObject.AddComponent<LayoutElement>();
@@ -169,6 +186,6 @@ public class GameOverScreen : MonoBehaviour
         Transform line = CreateLine(parent, "Forfeit", PixelUI.DangerFill, PixelUI.WoodBorder);
         line.GetComponent<HorizontalLayoutGroup>().spacing = 16f;
         Icon(line, PixelUI.DoorIcon, PixelUI.Parchment, 34f);
-        Label(line, "MANCHE " + Mathf.Max(1, rules.getRound()) + " : abandon du joueur " + loser, 24f, PixelUI.Parchment, 520f);
+        Label(line, "MANCHE " + Mathf.Max(1, rules.getRound()) + " : abandon de " + PhaseHud.RawName(loser), 24f, PixelUI.Parchment, 520f);
     }
 }
