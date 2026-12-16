@@ -6,10 +6,17 @@ Service .NET 10 sur VM1, derrière nginx : `wss://10.1.136.46/ws/jeu`.
 - Le service tient la file, les chronos (60 / 30 / 90 s) et le BO5. Il ne calcule rien lui-même : le simulateur Unity
   (`http://simulateur:8082`, réseau interne) valide les villages et les armées et rejoue les attaques.
 - Une seule instance : la file et les parties sont en mémoire.
+- Deux files qui ne se mélangent pas : `{"type":"chercher","mode":"classee"}` ou `"amicale"` (sans mode : amicale,
+  comme les jeux antérieurs à 1.4.0). Appariement dans l'ordre d'arrivée.
+- Partie classée : à la fin, si elle a un vainqueur (abandon et déconnexion compris), le résultat part à l'API
+  (`Api__Url`, route interne) et `partie_finie` donne à chaque joueur son `classement` : `ancien`, `nouveau`,
+  `ancienPalier`, `palier`. Si l'API ne répond pas, la partie se termine quand même, sans changer le MMR (pas de nouvel
+  essai : le MMR pourrait compter deux fois). Sans vainqueur (arrêt du serveur), rien ne change.
 
 | Fichier | Rôle |
 |---|---|
-| `Salon.cs` | authentification, version du jeu, file d'attente, reconnexion |
+| `Salon.cs` | authentification, version du jeu, files d'attente (classée et amicale), reconnexion |
+| `Resultats.cs` | parties classées : résultat envoyé à l'API, qui met à jour le MMR |
 | `Partie.cs` | déroulé d'une partie (phases, chronos, poses, manche nulle, abandon, déconnexion 30 s) |
 | `Simulateur.cs` | contrat HTTP avec le simulateur Unity |
 | `Session.cs` | une connexion WebSocket |

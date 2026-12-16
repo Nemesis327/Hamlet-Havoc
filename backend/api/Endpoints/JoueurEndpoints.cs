@@ -4,7 +4,7 @@ using SaeApi.Securite;
 
 namespace SaeApi.Endpoints;
 
-public sealed record Profil(long Id, string Pseudo, string Email, int Mmr, DateTime DateCreation);
+public sealed record Profil(long Id, string Pseudo, string Email, int Mmr, string Palier, DateTime DateCreation);
 public sealed record DemandeSuppression(string? MotDePasse);
 
 public static class JoueurEndpoints
@@ -17,7 +17,7 @@ public static class JoueurEndpoints
             var j = await depot.ParId(AuthEndpoints.JoueurId(user));
             return j is null || DepotJoueurs.EstSupprime(j)
                 ? AuthEndpoints.Erreur(404, "joueur_introuvable", "Compte supprimé.")
-                : Results.Ok(new Profil(j.Id, j.Pseudo, j.Email, j.Mmr, j.DateCreation));
+                : Results.Ok(new Profil(j.Id, j.Pseudo, j.Email, j.Mmr, Elo.Palier(j.Mmr), j.DateCreation));
         }).RequireAuthorization();
 
         // RGPD, droit d'accès et portabilité : le joueur télécharge toutes ses données

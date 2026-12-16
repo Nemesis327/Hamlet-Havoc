@@ -9,7 +9,10 @@ namespace SaeApi.Endpoints;
 public sealed record DemandeInscription(string? Pseudo, string? Email, string? MotDePasse);
 public sealed record DemandeConnexion(string? Identifiant, string? MotDePasse);
 public sealed record DemandeRefresh(string? RefreshToken);
-public sealed record JoueurPublic(long Id, string Pseudo, int Mmr);
+public sealed record JoueurPublic(long Id, string Pseudo, int Mmr, string Palier)
+{
+    public JoueurPublic(long id, string pseudo, int mmr) : this(id, pseudo, mmr, Elo.Palier(mmr)) { }
+}
 public sealed record ReponseJetons(string AccessToken, string TokenType, int ExpiresIn, string RefreshToken, JoueurPublic Joueur);
 
 public static partial class AuthEndpoints

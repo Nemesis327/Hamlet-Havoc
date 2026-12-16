@@ -6,9 +6,10 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Interface du mode en ligne, ouverte par le bouton « EN LIGNE » du menu principal et construite en code :
-/// - salon : connexion ou création du compte (API), recherche d'un adversaire (file d'attente du matchmaking) ;
+/// - salon : connexion ou création du compte (API), palier et MMR, recherche d'un adversaire en partie classée
+///   (change le MMR) ou amicale (deux files séparées du matchmaking) ;
 /// - en partie : bandeau d'annonces, attente de l'adversaire, reconnexion, préréglages de village et d'armée ;
-/// - fin de partie : vainqueur, résumé des manches, retour au menu.
+/// - fin de partie : vainqueur, évolution du MMR en partie classée, résumé des manches, retour au menu.
 /// Le déroulé de la partie est dans <see cref="OnlineMatch"/>, la connexion dans <see cref="OnlineClient"/>.
 /// Quitter l'écran pendant une partie (retour au menu, fermeture du jeu) l'abandonne.
 /// </summary>
@@ -21,7 +22,7 @@ public class OnlineScreens : MonoBehaviour
     private MatchController match;
 
     private GameObject lobby, loginView, registerView, accountView, queueView;
-    private TextMeshProUGUI status, accountText;
+    private TextMeshProUGUI status, accountText, searchingText;
     private TMP_InputField loginName, loginPassword, registerPseudo, registerEmail, registerPassword;
     private readonly List<Selectable> lobbyControls = new List<Selectable>();
 
@@ -104,7 +105,7 @@ public class OnlineScreens : MonoBehaviour
         if (error == null) ShowAccount();
     }
 
-    private async void Search()
+    private async void Search(bool ranked)
     {
         if (busy) return;
         SetBusy(true, "Connexion au serveur de jeu…");
@@ -116,7 +117,9 @@ public class OnlineScreens : MonoBehaviour
             if (!OnlineClient.IsLoggedIn) ShowView(loginView);
             return;
         }
-        client.Send(new MessageSimple("chercher"));
+        client.Send(new MessageChercher(ranked));
+        searchingText.text = "Recherche d'un adversaire en partie " + (ranked ? "classée" : "amicale")
+                             + "…\nLa partie commence dès qu'un autre joueur cherche aussi.";
         // Une partie en cours (retour après une coupure) répond tout de suite par « partie_trouvee ».
         if (online == null) ShowView(queueView);
     }
@@ -149,7 +152,9 @@ public class OnlineScreens : MonoBehaviour
 
     private void ShowAccount()
     {
-        accountText.text = "Connecté : <color=#F6BE4A>" + (OnlineClient.Account != null ? OnlineClient.Account.pseudo : "?") + "</color>";
+        JoueurPublic account = OnlineClient.Account;
+        accountText.text = "Connecté : <color=#F6BE4A>" + (account != null ? account.pseudo : "?") + "</color>"
+                           + (account != null ? "\n" + OnlineRank.Label(account.palier, account.mmr) : string.Empty);
         ShowView(accountView);
     }
 
@@ -185,6 +190,7 @@ public class OnlineScreens : MonoBehaviour
             online.Notice += ShowNotice;
             online.Changed += Refresh;
         }
+        online.Ranked = message.classee;
         client.InMatch = true;
         PhaseHud.CustomNames[1] = OnlineClient.Account != null ? OnlineClient.Account.pseudo : "Vous";
         PhaseHud.CustomNames[2] = message.adversaire != null ? message.adversaire.pseudo : "Adversaire";
@@ -253,7 +259,9 @@ public class OnlineScreens : MonoBehaviour
             case "victoire": reason = online.Winner == 1 ? "Vous remportez le duel." : online.OpponentName + " remporte le duel."; break;
             default: reason = "La partie a été interrompue par le serveur."; break;
         }
-        ShowEnd(title, reason + "\n\n" + string.Join("\n", online.Rounds));
+        string rank = OnlineRank.Change(online.RankChange);
+        if (rank == null && online.Ranked && online.Winner != 0) rank = "Résultat non enregistré au classement (serveur indisponible).";
+        ShowEnd(title, reason + (rank != null ? "\n" + rank : string.Empty) + "\n\n" + string.Join("\n", online.Rounds));
     }
 
     private void ShowEnd(string title, string body)
@@ -391,15 +399,16 @@ public class OnlineScreens : MonoBehaviour
 
         accountView = View(rect, "Account");
         accountText = UIFactory.CreateText("Account", accountView.transform, "", 28f, PixelUI.Parchment);
-        UIFactory.SetSize(accountText, -1f, 50f);
-        LobbyButton(accountView.transform, "CHERCHER UN ADVERSAIRE", PixelUI.FireFill, PixelUI.SwordIcon, Search);
+        UIFactory.SetSize(accountText, -1f, 84f);
+        LobbyButton(accountView.transform, "PARTIE CLASSÉE", PixelUI.FireFill, PixelUI.SwordIcon, () => Search(true));
+        LobbyButton(accountView.transform, "PARTIE AMICALE", PixelUI.SlateFill, PixelUI.StarIcon, () => Search(false));
         LobbyButton(accountView.transform, "SE DÉCONNECTER", PixelUI.SlateFill, PixelUI.DoorIcon, Logout);
 
         queueView = View(rect, "Queue");
-        TextMeshProUGUI searching = UIFactory.CreateText("Searching", queueView.transform,
+        searchingText = UIFactory.CreateText("Searching", queueView.transform,
             "Recherche d'un adversaire…\nLa partie commence dès qu'un autre joueur cherche aussi.", 24f, PixelUI.Parchment);
-        searching.textWrappingMode = TextWrappingModes.Normal;
-        UIFactory.SetSize(searching, -1f, 110f);
+        searchingText.textWrappingMode = TextWrappingModes.Normal;
+        UIFactory.SetSize(searchingText, -1f, 110f);
         LobbyButton(queueView.transform, "ANNULER", PixelUI.DangerFill, null, CancelSearch);
 
         RectTransform spacer = UIFactory.CreateRect("Spacer", rect);

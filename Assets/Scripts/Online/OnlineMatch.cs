@@ -46,6 +46,10 @@ public class OnlineMatch : IDisposable
     /// <summary>Vainqueur vu du joueur local : 1 lui, 2 l'adversaire, 0 personne.</summary>
     public int Winner { get; private set; }
     public string EndReason { get; private set; }
+    /// <summary>Partie classée (change le MMR) ou amicale.</summary>
+    public bool Ranked { get; set; }
+    /// <summary>Évolution du MMR du joueur local en fin de partie classée, null sinon.</summary>
+    public EvolutionMmr RankChange { get; private set; }
     /// <summary>Village validé par le serveur au début de la phase (base du coût d'un préréglage).</summary>
     public VillageData ServerVillage { get; private set; } = new VillageData();
     public int ServerMoney { get; private set; }
@@ -216,6 +220,11 @@ public class OnlineMatch : IDisposable
         Waiting = false;
         Winner = Local(m.vainqueur);
         EndReason = m.raison;
+        if (m.classement != null && !string.IsNullOrEmpty(m.classement.palier))
+        {
+            RankChange = m.classement;
+            OnlineClient.UpdateRank(m.classement.nouveau, m.classement.palier);
+        }
         UnitPlacementSystem.RemoveAllTroops();
         endingFromServer = true;
         rules.EndExternalGame(Winner, m.raison == "abandon" || m.raison == "deconnexion");

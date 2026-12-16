@@ -22,6 +22,11 @@ builder.Services.AddSingleton<ISimulateur>(_ => new SimulateurHttp(new HttpClien
     BaseAddress = p.SimulateurUrl,
     Timeout = TimeSpan.FromSeconds(30),   // une manche (deux attaques) se simule en quelques secondes
 }));
+builder.Services.AddHttpClient<IResultats, ResultatsHttp>(h =>
+{
+    h.BaseAddress = p.ApiUrl;
+    h.Timeout = TimeSpan.FromSeconds(10);
+});
 builder.Services.AddSingleton<Salon>();
 
 var app = builder.Build();

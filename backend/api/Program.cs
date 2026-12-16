@@ -102,6 +102,7 @@ app.MapGet("/api/health", async (DepotJoueurs depot, IConnectionMultiplexer redi
 app.MapAuth();
 app.MapJoueurs();
 app.MapAdmin();
+app.MapInterne();
 
 app.Run();
 return 0;
