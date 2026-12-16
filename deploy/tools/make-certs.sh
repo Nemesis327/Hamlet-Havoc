@@ -28,7 +28,7 @@ if [[ ! -s ca.key ]]; then
   echo "==> Création de la CA interne"
   openssl ecparam -name prime256v1 -genkey -noout -out ca.key
   openssl req -x509 -new -key ca.key -sha256 -days 3650 \
-    -subj "/C=FR/O=SAE BUT3 Groupe Arnould/CN=SAE BUT3 Root CA" \
+    -subj "/C=FR/O=Hamlet Havoc Groupe Arnould/CN=Hamlet Havoc Root CA" \
     -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
     -addext "keyUsage=critical,keyCertSign,cRLSign" \
     -addext "subjectKeyIdentifier=hash" \
@@ -51,7 +51,7 @@ subjectAltName=IP:$SERVER_IP,DNS:$SERVER_DNS
 subjectKeyIdentifier=hash
 authorityKeyIdentifier=keyid
 EXT
-openssl req -new -key server.key -subj "/O=SAE BUT3 Groupe Arnould/CN=$SERVER_IP" -out server.csr
+openssl req -new -key server.key -subj "/O=Hamlet Havoc Groupe Arnould/CN=$SERVER_IP" -out server.csr
 openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
   -sha256 -days 825 -extfile server.ext -out server.crt
 openssl verify -CAfile ca.crt server.crt

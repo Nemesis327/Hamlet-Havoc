@@ -1,5 +1,5 @@
 -- =====================================================================
---  SAE BUT3 - Base de données du jeu
+--  Hamlet Havoc - Base de données du jeu
 --  04_rgpd.sql : protection des données personnelles (RGPD)
 -- ---------------------------------------------------------------------
 --  Données personnelles stockées : joueur.pseudo et joueur.email, plus

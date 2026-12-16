@@ -30,5 +30,5 @@ Les tests jouent des parties entières avec deux clients WebSocket scriptés et 
 (`tests/FauxSimulateur.cs`, jamais utilisé en production).
 
 `SimulateurReelTests` joue une partie entière contre le vrai jeu. Il est ignoré sans `SIMULATEUR_URL`. Lancer
-d'abord le jeu construit avec `Builds/Windows/SAE-BUT3.exe -batchmode -nographics -simulateur -port 8092`,
+d'abord le jeu construit avec `"Builds/Windows/Hamlet Havoc.exe" -batchmode -nographics -simulateur -port 8092`,
 puis ajouter `-e SIMULATEUR_URL=http://host.docker.internal:8092/` à la commande `docker run` ci-dessus.

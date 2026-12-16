@@ -1,5 +1,5 @@
 -- =====================================================================
---  SAE BUT3 - Base de données du jeu
+--  Hamlet Havoc - Base de données du jeu
 --  02_regles.sql : règles métier (triggers) et vues
 -- ---------------------------------------------------------------------
 --  Ces triggers sont un filet de sécurité côté base : même si un client

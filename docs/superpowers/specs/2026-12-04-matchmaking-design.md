@@ -157,7 +157,7 @@ armée. Sans envoi à temps (2 s de marge), le serveur garde le village précéd
 
 - `deploy/VM1/compose.yml` : services `matchmaking` (environ 60 Mo) et `simulateur` (`mem_limit: 1g`, `cpus: 2`),
   sans port publié.
-- La build Linux est celle de la dernière release GitHub (`SAE-BUT3-StandaloneLinux64-vX.Y.Z.zip`) : la même
+- La build Linux est celle de la dernière release GitHub (`Hamlet-Havoc-StandaloneLinux64-vX.Y.Z.zip`) : la même
   version que le jeu des joueurs. `deploy.yml` la télécharge à chaque déploiement, et se lance aussi quand la CI
   d'un tag `v*` réussit (`workflow_run`). Tant qu'aucune release ne contient le simulateur, son healthcheck échoue
   et le déploiement aussi. D'où deux PR : service et code Unity d'abord, puis une release, puis l'image

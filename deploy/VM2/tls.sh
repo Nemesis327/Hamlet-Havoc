@@ -22,7 +22,7 @@ ip -o addr | grep -qF " $VM2_IP/" || { echo "Cette machine n'a pas l'adresse $VM
 install -d -m 700 tls
 if [[ ! -s tls/ca.crt ]]; then
   (umask 077; openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out tls/ca.key)
-  openssl req -x509 -new -key tls/ca.key -sha256 -days 3650 -subj "/CN=SAE BUT3 VM2 CA" \
+  openssl req -x509 -new -key tls/ca.key -sha256 -days 3650 -subj "/CN=Hamlet Havoc VM2 CA" \
     -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign -out tls/ca.crt
 fi
 if [[ ! -s tls/server.crt ]] || ! openssl x509 -checkend $((30*86400)) -noout -in tls/server.crt >/dev/null; then
