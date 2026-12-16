@@ -57,6 +57,8 @@ DECLARE
     v_id BIGINT;
     v_nb INTEGER := 0;
 BEGIN
+    -- Auteur enregistré dans le journal d'audit (05_audit.sql)
+    PERFORM set_config('sae.auteur', 'purge automatique', true);
     FOR v_id IN
         SELECT id FROM joueur
          WHERE hash_mdp <> '!'
