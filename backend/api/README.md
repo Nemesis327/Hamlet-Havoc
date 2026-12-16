@@ -14,6 +14,8 @@ rôle limité `serveur_jeu`. Redis (VM2) : refresh tokens et verrouillage après
 | POST | `/api/auth/deconnexion` | — | `{refreshToken}` → 204 |
 | POST | `/api/auth/deconnexion-partout` | oui | Révoque toutes les sessions du joueur |
 | GET  | `/api/joueurs/moi` | oui | Profil : id, pseudo, email, mmr, date de création |
+| GET  | `/api/joueurs/moi/donnees` | oui | RGPD : toutes les données du joueur en JSON (profil, parties, villages, armées, déploiements, résultats) |
+| POST | `/api/joueurs/moi/suppression` | oui | RGPD : `{motDePasse}`, anonymise le compte et révoque ses sessions (204) |
 | GET  | `/api/classement?limite=50` | — | Vue `v_classement` |
 | GET  | `/api/catalogue` | — | Vue `v_catalogue_json` (stats des unités et bâtiments) |
 | — | `/api/admin/…` | admin | Gestion des comptes, voir ci-dessous |
