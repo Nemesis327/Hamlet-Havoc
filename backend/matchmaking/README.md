@@ -1,7 +1,6 @@
 # Matchmaking — file d'attente et parties en ligne
 
-Service .NET 10 sur VM1, derrière nginx : `wss://10.1.136.46/ws/jeu`. Design complet :
-[`docs/superpowers/specs/2026-12-04-matchmaking-design.md`](../../docs/superpowers/specs/2026-12-04-matchmaking-design.md).
+Service .NET 10 sur VM1, derrière nginx : `wss://10.1.136.46/ws/jeu`.
 
 - Le client se connecte avec le jeton d'accès de l'API (premier message `auth`, jamais dans l'URL).
 - Le service tient la file, les chronos (60 / 30 / 90 s) et le BO5. Il ne calcule rien lui-même : le simulateur Unity
