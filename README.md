@@ -1,3 +1,5 @@
+# Hamlet Havoc
+
 **Projet de SAE de Semestre 5 en BUT informatique**
 
 
@@ -28,7 +30,9 @@ Les joueurs se connectent à leur compte et lancent une partie. Une fois leur ad
 
 **Deux modes de jeu**, en 1 contre 1 :
 
-- **En ligne** (bouton « EN LIGNE ») : avec un compte, contre un adversaire trouvé par le matchmaking. Les deux joueurs jouent chaque phase en même temps. Le serveur est sur le réseau de l'IUT.
+- **En ligne** (bouton « EN LIGNE ») : avec un compte, contre un adversaire trouvé par le matchmaking. Les deux joueurs jouent chaque phase en même temps : construction 60 s, armée 30 s, attaque 90 s. En cas de déconnexion, un joueur a 30 s pour revenir. Le serveur vérifie les villages et les armées, puis rejoue les attaques pour empêcher la triche. Il n'est accessible que depuis le réseau de l'IUT.
+  - **Partie classée** : la victoire ou la défaite (abandon et déconnexion compris) change le MMR du joueur, qui donne son palier : Bronze, Argent, Or, Platine ou Diamant.
+  - **Partie amicale** : sans effet sur le MMR.
 - **Local** (bouton « COMBAT ») : au tour par tour sur la même machine. Un écran de transition cache le jeu entre les tours des deux joueurs.
 
 **Ordre d'une manche en local** : le joueur A construit puis recrute, ensuite le joueur B, puis A attaque, puis B attaque. Le joueur qui commence (A) change à chaque manche. Un joueur ne voit pas les choix secrets de l'autre : les bombes adverses sont cachées.
@@ -58,7 +62,7 @@ Chaque partie se joue en BO5 : le premier joueur à remporter 3 manches gagne la
 
 *Lancer le jeu :*
 
-- Sans Unity : télécharger la [dernière version](https://github.com/Nemesis327/Hamlet-Havoc/releases/latest) pour Windows ou Linux.
+- Sans Unity : télécharger la [dernière version](https://github.com/Nemesis327/Hamlet-Havoc/releases/latest) pour Windows ou Linux. Pour jouer en ligne, il faut la même version que le serveur, donc la dernière.
 - Dans Unity **6000.6.0f1** : ouvrir `Assets/Scenes/SampleScene.unity`, puis Play.
 - Construire la version Windows : menu `SAE > Construire le jeu (Windows)`, puis lancer `Builds/Windows/Hamlet Havoc.exe`.
 
@@ -79,23 +83,22 @@ UI/UX
 
 • Stockage des informations de base (infos joueurs, stats…)
 
+• RGPD : export et suppression du compte, purge des comptes inactifs
+
 • Calcul de parcours de graphes pour gérer le mouvement des unités (cibles prioritaires, cibles plus proches…)
 
 • Détails : [backend/README.md](backend/README.md)
 
 *Partie réseau :*
 
-• Jeu en ligne
+• Jeu en ligne : matchmaking, parties classées et amicales, simulateur côté serveur
 
-• Sécurisation des comptes
+• Comptes sécurisés, site web avec classement et administration des comptes
 
-• Installation de l’environnement Docker
+• Deux serveurs : VM1 (nginx, API, matchmaking et simulateur, sous Docker) et VM2 (PostgreSQL et Redis), avec des échanges chiffrés en TLS
 
-• Sécurisation du Matchmaking pour que personne ne puisse y interférer
+• Tests, builds, releases et déploiement de VM1 automatisés avec GitHub Actions
 
-• Site web : accueil, classement et administration des comptes
+• Journaux de VM1 centralisés sur VM2, sauvegarde chiffrée de la base de VM2 sur VM1
 
-• Détails : [API](backend/api/README.md), [matchmaking](backend/matchmaking/README.md), [serveur VM1](deploy/VM1/README.md)
-
-• Éventuellement : création de divers types de matchmaking (partie rapide, privée, classée…)
-
+• Détails : [API](backend/api/README.md), [matchmaking](backend/matchmaking/README.md), [serveur VM1](deploy/VM1/README.md), [journaux](deploy/journaux/README.md), [sauvegarde](deploy/sauvegarde/README.md)
